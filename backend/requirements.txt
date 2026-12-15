@@ -8,7 +8,7 @@ click==8.5.0
 fastapi==0.141.1
 greenlet==3.5.5
 h11==0.16.0
-idna==3.19
+idna==3.22
 numpy==2.5.2
 pandas==3.0.5
 pydantic==2.13.5

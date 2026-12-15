@@ -4,16 +4,20 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC: full-history secret scan
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   backend:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -33,6 +37,7 @@ jobs:
       - run: pip-audit -r requirements.txt
 
   frontend:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -62,11 +67,30 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # On push the action scans <first pushed commit>^..<head>, which fails when the
+      # first pushed commit is the root commit. Detect that case.
+      - name: Check whether the push starts at the root commit
+        id: range
+        if: github.event_name == 'push'
+        run: |
+          first="$(jq -r '.commits[0].id // empty' "$GITHUB_EVENT_PATH")"
+          if [ -n "$first" ] && ! git rev-parse -q --verify "${first}^" >/dev/null; then
+            echo "root=true" >> "$GITHUB_OUTPUT"
+          fi
+      # push: the pushed range. workflow_dispatch and schedule: the full history.
+      # From the root commit, BASE_REF=head makes the action scan the head commit only.
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          BASE_REF: ${{ steps.range.outputs.root == 'true' && github.sha || '' }}
+      # ...then the gitleaks binary the action installed scans every commit from the root.
+      - name: Scan the pushed range from the root commit
+        if: steps.range.outputs.root == 'true'
+        run: gitleaks detect --redact -v --exit-code=2 --log-opts="--no-merges --first-parent ${GITHUB_SHA}"
 
   privacy:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

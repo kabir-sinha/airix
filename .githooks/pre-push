@@ -1,0 +1,5 @@
+#!/bin/sh
+# Blocks outgoing commits and tags with an identity other than the allowed ones,
+# an offset other than +0000, or a message that fails the commit-msg rules.
+root="$(git rev-parse --show-toplevel)" || exit 1
+exec python3 "$root/scripts/privacy_guard.py" pre-push "$1" "$2"

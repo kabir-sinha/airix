@@ -1,0 +1,14 @@
+#!/bin/sh
+# Blocks commits made outside UTC and staged files that carry personal data or secrets.
+root="$(git rev-parse --show-toplevel)" || exit 1
+# Git passes the author date to hooks as "@<seconds> <offset>"; the committer date
+# follows the local clock. Both must be +0000.
+author_offset="${GIT_AUTHOR_DATE##* }"
+if [ "$(date +%z)" != "+0000" ] || { [ -n "$GIT_AUTHOR_DATE" ] && [ "$author_offset" != "+0000" ]; }; then
+  echo "pre-commit: commit blocked. Run git with TZ=UTC so every offset is +0000."
+  exit 1
+fi
+python3 "$root/scripts/privacy_guard.py" staged || exit 1
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner --log-level warn "$root" || exit 1
+fi

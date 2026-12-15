@@ -1,0 +1,5 @@
+#!/bin/sh
+# Blocks co-author trailers, attribution and session lines, personal data and
+# subjects that are not Conventional Commits of at most 72 characters.
+root="$(git rev-parse --show-toplevel)" || exit 1
+exec python3 "$root/scripts/privacy_guard.py" commit-msg "$1"

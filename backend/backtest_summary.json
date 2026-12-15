@@ -1,0 +1,8 @@
+{
+  "data_source": "synthetic_proxy_pending_dgca",
+  "periods_compared": 35,
+  "mae": 0.9228,
+  "rmse": 1.0865,
+  "mape_pct": 0.91,
+  "mean_error": -0.0751
+}

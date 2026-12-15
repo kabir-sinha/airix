@@ -1,0 +1,4 @@
+AIRIX: 101.8
+Change vs previous round: -1.2
+Routes tracked: 10
+Observations used: 5250

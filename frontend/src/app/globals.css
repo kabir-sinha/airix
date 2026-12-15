@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+:root {
+  /* Every text colour meets WCAG 2.2 AA (4.5:1) on --bg and --surface;
+     --border-strong meets 3:1 for input and button outlines. */
+  --bg: #f5f3ec;
+  --surface: #ffffff;
+  --border: #e3e0d6;
+  --border-strong: #8a8576;
+  --text: #12172a;
+  --text-muted: #565d6b;
+  --panel-navy: #0b1220;
+  --panel-surface: #141d33;
+  --panel-border: #24304a;
+  --panel-text: #e8e6de;
+  --panel-text-muted: #8d99b5;
+  --panel-amber: #f0ab3d;
+  --panel-teal: #2dd4bf;
+  --amber: #a14e05;
+  --teal: #0b6b63;
+  --danger: #b91c1c;
+  --focus: #1d4ed8;
+}
+
+.dark {
+  --bg: #0b1220;
+  --surface: #141d33;
+  --border: #24304a;
+  --border-strong: #5d6c8c;
+  --text: #e8e6de;
+  --text-muted: #93a0bd;
+  --amber: #f0ab3d;
+  --teal: #2dd4bf;
+  --danger: #f87171;
+  --focus: #93c5fd;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-barlow), sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-mono-num {
+  font-family: var(--font-plex-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-heading {
+  font-family: var(--font-barlow-condensed), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase accent label — section eyebrow */
+.kicker {
+  font-family: var(--font-barlow-condensed), sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--panel-amber);
+}
+
+/* Small uppercase muted label — used for table headers, meta text */
+.lbl {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* "Blueprint" card: hairline border + tick-mark corners, matching the
+   instrument-panel aesthetic of the rest of the app */
+.bp-card {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.bp-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.bp-corner::before,
+.bp-corner::after {
+  content: "";
+  position: absolute;
+  background: var(--text-muted);
+  opacity: 0.4;
+}
+
+.bp-corner::before {
+  left: 4px;
+  top: 0;
+  width: 1px;
+  height: 100%;
+}
+
+.bp-corner::after {
+  top: 4px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.bp-corner.tl {
+  top: -5px;
+  left: -5px;
+}
+
+.bp-corner.tr {
+  top: -5px;
+  right: -5px;
+}
+
+.bp-corner.bl {
+  bottom: -5px;
+  left: -5px;
+}
+
+.bp-corner.br {
+  bottom: -5px;
+  right: -5px;
+}

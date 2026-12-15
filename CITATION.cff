@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use AIRIX, cite it as below."
+title: "AIRIX: Airfare Intelligence and Price Index Engine"
+type: software
+authors:
+  - given-names: Kabir
+    family-names: Sinha
+repository-code: "https://github.com/kabir-sinha/airix"
+license: Apache-2.0
+version: 1.0.0
+date-released: "2026-12-15"
+keywords:
+  - price index
+  - airfare
+  - Jevons index
+  - official statistics
+  - Smart India Hackathon

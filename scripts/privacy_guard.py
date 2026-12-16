@@ -7,7 +7,7 @@ Commands
   commit-msg FILE            check a commit message (git commit-msg hook)
   pre-push REMOTE URL        check every outgoing commit and tag (git pre-push hook, stdin)
   commits --from A --to B    check a commit range (CI); --allow-bots accepts GitHub bot commits
-  add-value                  add personal values to the local denylist as fingerprints
+  add-value                  add personal values to the local denylist as keyed fingerprints
                              (prompts without echo; nothing is printed or stored in plain text)
 
 File rules: absolute home paths, email addresses other than the allowed noreply addresses,
@@ -18,12 +18,14 @@ or session lines, Conventional Commit subjects of at most 72 characters.
 
 Optional local denylist: ``.privacy-denylist.local`` at the repository root (git-ignored,
 never committed, never read in CI). ``#`` starts a comment. A line ``re: <regex>`` is a
-case-insensitive pattern. A line ``sha256:<hex>`` is the fingerprint of a personal value:
-the SHA-256 of its normalised form (lower case, trimmed, single spaces; phone numbers as
-digits, with +91 and 0-prefixed variants). Add values with ``add-value``. Every text, path,
-commit message and identity is split into candidate tokens (emails, host and dotted names,
-words, digit runs, path segments and runs of 2-6 words), which are normalised, hashed and
-compared with the fingerprints. Output never shows a value or a fingerprint.
+case-insensitive pattern. A line ``hmac:<hex>`` is the fingerprint of a personal value:
+the HMAC-SHA256 of its normalised form (lower case, trimmed, single spaces; phone numbers as
+digits, with +91 and 0-prefixed variants) under a random 32-byte key. The key is kept on one
+``key:<hex>`` line in the same file; ``add-value`` creates it on first use. Add values with
+``add-value``. Every text, path, commit message and identity is split into candidate tokens
+(emails, host and dotted names, words, digit runs, path segments and runs of 2-6 words),
+which are normalised, keyed, hashed and compared with the fingerprints. Output never shows a
+value, a fingerprint or the key.
 
 Runs on Python 3.9 or later with the standard library only.
 """
@@ -33,7 +35,9 @@ from __future__ import annotations
 import argparse
 import getpass
 import hashlib
+import hmac
 import re
+import secrets
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
@@ -48,8 +52,11 @@ ZERO_SHA = "0" * 40
 
 DENYLIST_FILE = ".privacy-denylist.local"
 PATTERN_PREFIX = "re:"
-FINGERPRINT_PREFIX = "sha256:"
-FINGERPRINT_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+FINGERPRINT_PREFIX = "hmac:"
+FINGERPRINT_RE = re.compile(r"^hmac:[0-9a-f]{64}$")
+KEY_PREFIX = "key:"
+KEY_RE = re.compile(r"^key:\s*([0-9a-f]{64})$")
+KEY_BYTES = 32
 MAX_RUN_WORDS = 6
 WORD_RE = re.compile(r"[a-z0-9]+")
 DOTTED_RE = re.compile(r"[a-z0-9_-]+(?:\.[a-z0-9_-]+)+")
@@ -138,8 +145,15 @@ def normalise(value: str) -> str:
     return " ".join(value.lower().split())
 
 
+# The fingerprint key. load_denylist() sets it from the "key:" line; until then (and for a
+# denylist without fingerprints) a random per-process key is used, so plain values can still
+# be compared in memory. It is never printed.
+_key: bytes = secrets.token_bytes(KEY_BYTES)
+
+
 def fingerprint(form: str) -> str:
-    return FINGERPRINT_PREFIX + hashlib.sha256(form.encode("utf-8")).hexdigest()
+    digest = hmac.new(_key, form.encode("utf-8"), hashlib.sha256).hexdigest()
+    return FINGERPRINT_PREFIX + digest
 
 
 def value_forms(value: str) -> set[str]:
@@ -152,17 +166,42 @@ def value_forms(value: str) -> set[str]:
     return {form for form in forms if form}
 
 
+def read_key(path: Path) -> bytes | None:
+    """The key from the "key:" line, or None. Exits on a malformed or repeated key line."""
+    if not path.is_file():
+        return None
+    found = None
+    for number, raw in enumerate(path.read_text("utf-8").splitlines(), start=1):
+        entry = raw.split("#", 1)[0].strip()
+        if not entry.startswith(KEY_PREFIX):
+            continue
+        match = KEY_RE.match(entry)
+        if not match:
+            raise SystemExit(f"privacy-guard: {DENYLIST_FILE} line {number} is not a valid key")
+        if found is not None:
+            raise SystemExit(f"privacy-guard: {DENYLIST_FILE} line {number} is a second key")
+        found = bytes.fromhex(match.group(1))
+    return found
+
+
 def load_denylist(root: Path) -> tuple[str, ...]:
-    """Patterns ("re: ...") and fingerprints ("sha256:..."). Plain values are fingerprinted
-    in memory, with a warning that names the line only."""
+    """Patterns ("re: ...") and fingerprints ("hmac:..."). Plain values are fingerprinted
+    in memory, with a warning that names the line only. The key is never returned."""
+    global _key
     path = root / DENYLIST_FILE
     if not path.is_file():
         return ()
+    key = read_key(path)
+    if key is not None:
+        _key = key
     entries = []
     for number, raw in enumerate(path.read_text("utf-8").splitlines(), start=1):
         entry = raw.split("#", 1)[0].strip()
-        if not entry:
+        if not entry or entry.startswith(KEY_PREFIX):
             continue
+        if entry.startswith("sha256:"):
+            raise SystemExit(f"privacy-guard: {DENYLIST_FILE} line {number} is an unkeyed "
+                             f"fingerprint; remove it and add the value again with 'add-value'")
         if entry.startswith(PATTERN_PREFIX):
             try:
                 re.compile(entry[len(PATTERN_PREFIX):].strip(), re.IGNORECASE)
@@ -174,6 +213,9 @@ def load_denylist(root: Path) -> tuple[str, ...]:
             if not FINGERPRINT_RE.match(entry):
                 raise SystemExit(f"privacy-guard: {DENYLIST_FILE} line {number} "
                                  f"is not a valid fingerprint")
+            if key is None:
+                raise SystemExit(f"privacy-guard: {DENYLIST_FILE} has fingerprints "
+                                 f"but no key line")
             entries.append(entry)
         else:
             print(f"privacy-guard: {DENYLIST_FILE} line {number} is a plain value; "
@@ -224,9 +266,25 @@ def denied(text: str, values: tuple[str, ...], patterns: bool = True) -> list[st
     return hits
 
 
+def ensure_key(path: Path) -> None:
+    """Creates the key line (a random 32-byte key) if the denylist has none. Never prints it."""
+    if read_key(path) is not None:
+        return
+    text = path.read_text("utf-8") if path.is_file() else ""
+    if any(line.split("#", 1)[0].strip().startswith(FINGERPRINT_PREFIX)
+           for line in text.splitlines()):
+        raise SystemExit(f"privacy-guard: {DENYLIST_FILE} has fingerprints but no key line")
+    with open(path, "a", encoding="utf-8") as handle:
+        if text and not text.endswith("\n"):
+            handle.write("\n")
+        handle.write(KEY_PREFIX + secrets.token_hex(KEY_BYTES) + "\n")
+    path.chmod(0o600)
+
+
 def cmd_add_value() -> int:
-    """Prompts for values without echo and appends their fingerprints to the denylist."""
+    """Prompts for values without echo and appends their keyed fingerprints to the denylist."""
     path = repo_root() / DENYLIST_FILE
+    ensure_key(path)
     existing = set(load_denylist(repo_root()))
     added = 0
     print("Enter one personal value per prompt; an empty line finishes. Input is not shown.")

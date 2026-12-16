@@ -1,124 +1,165 @@
 """
 calculate_index.py
-Computes the route indices, AIRIX and route contributions from the
-cleaned fares, using the tested functions in index_math.py.
+Computes the route indices, AIRIX, route contributions, weekly and monthly
+values, the daily sold-out rate and the lead-time measures from the cleaned
+quotes, using the tested functions in index_math.py.
 
-Base period: rounds 1-7 (1-7 July 2026 = 100). Each route's base price is
-the geometric mean of its fares in the base period; each day's route index
-is the Jevons index of the fares against that base. AIRIX is the
-DGCA-weighted sum of route indices.
+Base period: 1-7 July 2026 = 100. Each item's base price is the geometric
+mean of its Valid quotes on those days (at least 3). The route index is the
+matched-item Jevons index of the item relatives; quotes that are not Valid
+(sold out, missing, flagged) are imputed from the route's matched items for
+up to 7 days in a row. AIRIX is the Young aggregate of the route indices with
+the DGCA traffic weights. Nothing is rounded before aggregation.
 """
 
+from datetime import date
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
-from index_math import jevons_index, weighted_airix, route_contributions, geometric_base_price
+from clean_data import ITEM_KEY
+from index_math import (
+    complete_periods, horizon_premium_pct, item_base_prices, item_relatives,
+    lead_time_elasticity, period_route_index, route_contributions, route_index, weighted_airix,
+)
 
 HERE = Path(__file__).resolve().parent
+BASE_DAYS = 7
+HORIZON_ORDER = ["T+45", "T+30", "T+21", "T+15", "T+7", "T+1"]
 
-df = pd.read_csv(HERE / "fares_cleaned.csv")
-usable = df[df["quality_status"] != "Excluded"].copy()
 
-print(f"Using {len(usable)} usable records out of {len(df)} total.\n")
+def index_from_panel(fares, usable, route_ids, n_routes, base_days=BASE_DAYS):
+    """Item bases, relatives (with imputation) and route indices for an items x days panel."""
+    base = item_base_prices(fares, usable, base_days)
+    relatives, imputed = item_relatives(fares, usable, base, route_ids)
+    return base, relatives, imputed, route_index(relatives, route_ids, n_routes)
 
-ROUTES = sorted(usable["route"].unique())
-ROUNDS = sorted(usable["collection_round"].unique())
-BASE_ROUNDS = list(range(1, 8))  # 1-7 July 2026 = 100
 
-# =========================================================
-# PART 1: AIRIX TREND (calendar time, round over round)
-# =========================================================
+def airix_series(route_indices, routes, weights):
+    """AIRIX per day (Young aggregation) from a routes x days array."""
+    return np.array([
+        weighted_airix({r: route_indices[k, t] for k, r in enumerate(routes)
+                        if not np.isnan(route_indices[k, t])}, weights)
+        for t in range(route_indices.shape[1])
+    ])
 
-base_data = usable[usable["collection_round"].isin(BASE_ROUNDS)]
-base_prices = base_data.groupby("route")["total_fare"].apply(geometric_base_price)
 
-usable["base_price"] = usable["route"].map(base_prices)
-usable["price_relative"] = usable["total_fare"] / usable["base_price"]
+def build_panel(cleaned):
+    """Items x days arrays of fares and Valid flags. Excluded quotes are left out."""
+    kept = cleaned[cleaned["quality_status"] != "Excluded"]
+    items = kept[ITEM_KEY].drop_duplicates().sort_values(ITEM_KEY).reset_index(drop=True)
+    days = sorted(kept["collection_round"].unique())
+    item_pos = {tuple(row): i for i, row in enumerate(items.itertuples(index=False))}
+    day_pos = {d: t for t, d in enumerate(days)}
+    fares = np.full((len(items), len(days)), np.nan)
+    usable = np.zeros((len(items), len(days)), dtype=bool)
+    rows = kept[ITEM_KEY].itertuples(index=False, name=None)
+    for key, rnd, fare, status in zip(rows, kept["collection_round"], kept["total_fare"], kept["quality_status"]):
+        i, t = item_pos[key], day_pos[rnd]
+        fares[i, t] = fare
+        usable[i, t] = status == "Valid"
+    return items, days, fares, usable
 
-# Route index per round, computed via the tested jevons_index()
-route_index_by_round = {}
-for rnd in ROUNDS:
-    round_data = usable[usable["collection_round"] == rnd]
-    round_indices = {}
-    for route in ROUTES:
-        relatives = round_data[round_data["route"] == route]["price_relative"].tolist()
-        if relatives:
-            round_indices[route] = round(jevons_index(relatives), 1)
-    route_index_by_round[rnd] = round_indices
 
-route_index_df = pd.DataFrame(route_index_by_round).T
-route_index_df.index.name = "collection_round"
-print("Route indices by round:")
-print(route_index_df)
+def lead_time_measures(latest):
+    """Lead-time curve, elasticity, premiums and the T+21 fare for one route on one day (Valid quotes)."""
+    days = latest["booking_horizon"].str.replace("T+", "", regex=False).astype(int)
+    by_horizon = latest.groupby("booking_horizon")["total_fare"].apply(lambda f: float(np.exp(np.log(f).mean())))
+    # One item per flight and horizon, so a flight's quotes at two horizons pair exactly.
+    flight_key = ["airline", "flight"]
+    wide = latest.pivot_table(index=flight_key, columns="booking_horizon", values="total_fare", aggfunc="first")
 
-# DGCA passenger-traffic weights
-weights_df = pd.read_csv(HERE / "route_weights.csv").set_index("route")["weight"]
-weights = weights_df.to_dict()
+    def premium(h):
+        pairs = wide[[h, "T+45"]].dropna()
+        return horizon_premium_pct(list(pairs.itertuples(index=False, name=None))) if len(pairs) else np.nan
 
-print("\nDGCA traffic weights in use:")
-print(weights_df)
+    return {
+        **{h: by_horizon.get(h, np.nan) for h in HORIZON_ORDER},
+        "latest_geomean_fare_t21": by_horizon.get("T+21", np.nan),
+        "lead_time_elasticity": lead_time_elasticity(days.to_numpy(), latest["total_fare"].to_numpy()),
+        "premium_t1_pct": premium("T+1"),
+        "premium_t21_pct": premium("T+21"),
+    }
 
-# AIRIX per round, computed via the tested weighted_airix()
-airix_trend_dict = {}
-for rnd in ROUNDS:
-    airix_trend_dict[rnd] = round(weighted_airix(route_index_by_round[rnd], weights), 1)
-airix_trend = pd.Series(airix_trend_dict)
-airix_trend.index.name = "collection_round"
 
-print("\nAIRIX trend across rounds (DGCA-weighted):")
-print(airix_trend)
+def main():
+    cleaned = pd.read_csv(HERE / "fares_cleaned.csv")
+    weights = pd.read_csv(HERE / "route_weights.csv").set_index("route")["weight"].to_dict()
+    dates = pd.read_csv(HERE / "round_dates.csv").set_index("collection_round")["date"].to_dict()
 
-current_round = ROUNDS[-1]
-previous_round = ROUNDS[-2]
-current_airix = airix_trend[current_round]
-previous_airix = airix_trend[previous_round]
+    items, rounds, fares, usable = build_panel(cleaned)
+    routes = sorted(items["route"].unique())
+    route_ids = items["route"].map({r: k for k, r in enumerate(routes)}).to_numpy()
+    base, relatives, imputed, route_idx = index_from_panel(fares, usable, route_ids, len(routes))
+    airix = airix_series(route_idx, routes, weights)
 
-print(f"\nCurrent AIRIX (round {current_round}): {current_airix}")
-print(f"Change vs previous round: {round(current_airix - previous_airix, 1)} points")
+    in_index = int((~np.isnan(base)).sum())
+    print(f"Items: {len(items)}, in the index: {in_index} (an item needs at least 3 base days).")
+    print(f"Imputed relatives: {int(imputed.sum())}; "
+          f"item-days with no relative (no base or past the 7-day limit): {int(np.isnan(relatives).sum())}")
 
-# =========================================================
-# PART 2: ROUTE CONTRIBUTIONS, computed via the tested route_contributions()
-# =========================================================
-route_change = {
-    route: route_index_by_round[current_round][route] - route_index_by_round[previous_round][route]
-    for route in ROUTES
-}
-contributions = route_contributions(route_change, weights)
-contributions = {k: round(v, 2) for k, v in contributions.items()}
-contributions_sorted = pd.Series(contributions).sort_values(ascending=False)
-contributions_sorted.index.name = "route"
+    route_df = pd.DataFrame(route_idx.T, index=pd.Index(rounds, name="collection_round"), columns=routes)
+    airix_s = pd.Series(airix, index=route_df.index, name="airix")
 
-print("\nRoute contributions to the latest AIRIX movement (index points, DGCA-weighted):")
-print(contributions_sorted)
-print(f"Total (matches the AIRIX change within rounding): {contributions_sorted.sum():.2f} index points")
+    current, previous = route_df.index[-1], route_df.index[-2]
+    change = airix_s[current] - airix_s[previous]
+    contributions = route_contributions((route_df.loc[current] - route_df.loc[previous]).to_dict(), weights)
+    contrib = pd.Series(contributions, name="contribution_pp").sort_values(ascending=False)
+    contrib.index.name = "route"
+    print(f"\nAIRIX {dates[current]}: {airix_s[current]:.4f}; change {change:+.4f} points; "
+          f"sum of contributions {contrib.sum():+.4f}")
 
-# =========================================================
-# PART 3: LEAD-TIME CURVE (within the latest round only)
-# =========================================================
-latest_data = usable[usable["collection_round"] == current_round]
-leadtime = (
-    latest_data.groupby(["route", "booking_horizon"])["total_fare"]
-    .mean()
-    .unstack()
-)
-horizon_order = ["T+45", "T+30", "T+15", "T+7", "T+1"]
-leadtime = leadtime[horizon_order].round(0)
+    # Weekly and monthly: complete periods only.
+    days = [date.fromisoformat(dates[r]) for r in rounds]
+    period_rows = []
+    for freq in ("weekly", "monthly"):
+        for start, end, positions in complete_periods(days, freq):
+            values = period_route_index(relatives, route_ids, len(routes), positions)
+            by_route = dict(zip(routes, values))
+            for route, value in by_route.items():
+                period_rows.append({"freq": freq, "period_start": start, "period_end": end,
+                                    "series": route, "value": value})
+            period_rows.append({"freq": freq, "period_start": start, "period_end": end,
+                                "series": "AIRIX", "value": weighted_airix(by_route, weights)})
+    periods = pd.DataFrame(period_rows)
 
-print("\nLead-time fare curve (latest round, average fare by horizon):")
-print(leadtime)
+    # Daily sold-out rate per route: sold-out quotes / recorded quotes.
+    recorded = cleaned[(cleaned["quality_status"] != "Excluded") & cleaned["total_fare"].notna()]
+    sold_out = (recorded.assign(sold_out=recorded["availability"] == "Sold Out")
+                .groupby(["collection_round", "route"])["sold_out"].mean().rename("sold_out_rate").reset_index())
 
-# =========================================================
-# Save everything for the API to use later
-# =========================================================
-route_index_df.to_csv(HERE / "route_indices_by_round.csv")
-airix_trend.to_csv(HERE / "airix_trend.csv", header=["airix"])
-contributions_sorted.to_csv(HERE / "route_contributions.csv", header=["contribution_pp"])
-leadtime.to_csv(HERE / "leadtime_by_route.csv")
+    # Lead-time measures on the latest day, Valid quotes.
+    latest = cleaned[(cleaned["collection_round"] == current) & (cleaned["quality_status"] == "Valid")]
+    lead = pd.DataFrame({route: lead_time_measures(group) for route, group in latest.groupby("route")}).T
+    lead["sold_out_rate_pct"] = (sold_out[sold_out["collection_round"] == current]
+                                 .set_index("route")["sold_out_rate"] * 100)
+    lead.index.name = "route"
 
-with open(HERE / "airix_summary.txt", "w") as f:
-    f.write(f"AIRIX: {current_airix}\n")
-    f.write(f"Change vs previous round: {round(current_airix - previous_airix, 1)}\n")
-    f.write(f"Routes tracked: {len(ROUTES)}\n")
-    f.write(f"Observations used: {len(usable)}\n")
+    route_df.to_csv(HERE / "route_indices_by_round.csv")
+    airix_s.to_csv(HERE / "airix_trend.csv")
+    contrib.to_csv(HERE / "route_contributions.csv")
+    periods.to_csv(HERE / "period_indices.csv", index=False)
+    sold_out.to_csv(HERE / "soldout_rate_daily.csv", index=False)
+    lead.astype(float).round(4).to_csv(HERE / "leadtime_by_route.csv")  # published as is, not aggregated
 
-print("\nSaved: route_indices_by_round.csv, airix_trend.csv, route_contributions.csv, leadtime_by_route.csv")
+    counts = cleaned["quality_status"].value_counts()
+    with open(HERE / "airix_summary.txt", "w") as f:
+        f.write(f"Latest day: {dates[current]}\n")
+        f.write(f"AIRIX: {airix_s[current]:.1f}\n")
+        f.write(f"Change vs previous day: {change:.1f}\n")
+        f.write(f"Routes tracked: {len(routes)}\n")
+        f.write(f"Items in the index: {in_index}\n")
+        f.write(f"Observations: {len(cleaned)}\n")
+        for status in ("Valid", "Imputed", "Flagged", "Excluded"):
+            f.write(f"{status}: {int(counts.get(status, 0))}\n")
+
+    print("\nWeekly and monthly AIRIX (complete periods):")
+    print(periods[periods["series"] == "AIRIX"].round(2).to_string(index=False))
+    print("\nLead-time measures, latest day:")
+    print(lead[["lead_time_elasticity", "premium_t21_pct", "premium_t1_pct", "sold_out_rate_pct"]].round(3))
+    print("\nSaved: route_indices_by_round.csv, airix_trend.csv, route_contributions.csv, period_indices.csv,"
+          " soldout_rate_daily.csv, leadtime_by_route.csv, airix_summary.txt")
+
+
+if __name__ == "__main__":
+    main()

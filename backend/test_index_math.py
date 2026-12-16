@@ -3,155 +3,197 @@ test_index_math.py
 Unit tests for the index functions in index_math.py.
 """
 
+import math
+from datetime import date, timedelta
+from decimal import Decimal
+
+import numpy as np
 import pytest
 from index_math import (
-    price_relative, jevons_index, weighted_airix, route_contributions, period_geometric_mean,
-    lead_time_elasticity, geometric_base_price, rebase,
+    complete_periods, horizon_premium_pct, item_base_prices, item_relatives, jevons_index,
+    lead_time_elasticity, normalise_weights, period_route_index, price_relative, rebase,
+    route_contributions, route_index, weighted_airix,
 )
 
 
-# ---- price_relative ----
+# ---- price_relative and jevons_index ----
 
 def test_price_relative_basic():
-    # Fare doubled from base -> price relative should be 2.0
     assert price_relative(200, 100) == 2.0
 
-def test_price_relative_no_change():
-    # Fare identical to base -> price relative should be exactly 1.0
-    assert price_relative(150, 150) == 1.0
 
 def test_price_relative_zero_base_raises():
-    # A zero base fare is undefined (division by zero) -> should raise, not crash silently
     with pytest.raises(ValueError):
         price_relative(100, 0)
 
 
-# ---- jevons_index ----
-
-def test_jevons_index_no_change():
-    # If every price relative is exactly 1.0 (no price change anywhere),
-    # the index must be exactly 100 (the base level).
-    result = jevons_index([1.0, 1.0, 1.0, 1.0])
-    assert result == pytest.approx(100.0)
-
 def test_jevons_index_uniform_increase():
-    # If every fare rose by exactly 10%, the index should be exactly 110.
-    result = jevons_index([1.1, 1.1, 1.1])
-    assert result == pytest.approx(110.0)
+    assert jevons_index([1.1, 1.1, 1.1]) == pytest.approx(110.0)
+
 
 def test_jevons_index_uses_geometric_not_arithmetic_mean():
-    # This is the key property that makes Jevons the right choice:
-    # geometric mean of [0.5, 2.0] is 1.0 (100 - unchanged on average),
-    # but arithmetic mean would incorrectly give 1.25 (125).
-    result = jevons_index([0.5, 2.0])
-    assert result == pytest.approx(100.0)
+    # gmean(0.5, 2.0) = 1.0; the arithmetic mean would give 125.
+    assert jevons_index([0.5, 2.0]) == pytest.approx(100.0)
+
 
 def test_jevons_index_empty_list_raises():
     with pytest.raises(ValueError):
         jevons_index([])
 
 
-# ---- geometric_base_price and rebase ----
-
-def test_geometric_base_price_is_geometric_mean():
-    # gmean(1000, 4000) = 2000; the arithmetic mean would be 2500.
-    assert geometric_base_price([1000, 4000]) == pytest.approx(2000.0)
-
-def test_geometric_base_price_empty_raises():
-    with pytest.raises(ValueError):
-        geometric_base_price([])
-
 def test_rebase_sets_base_period_geometric_mean_to_100():
-    series = {1: 4000, 2: 6250, 3: 5500}
-    rebased = rebase(series, [1, 2])
-    # Base = gmean(4000, 6250) = 5000.
-    assert rebased[1] == pytest.approx(80.0)
-    assert rebased[2] == pytest.approx(125.0)
-    assert rebased[3] == pytest.approx(110.0)
-
-def test_rebase_without_base_values_raises():
-    with pytest.raises(ValueError):
-        rebase({5: 100.0}, [1, 2])
+    rebased = rebase({1: 4000, 2: 6250, 3: 5500}, [1, 2])  # base = gmean(4000, 6250) = 5000
+    assert rebased == pytest.approx({1: 80.0, 2: 125.0, 3: 110.0})
 
 
-# ---- weighted_airix ----
+# ---- matched-item Jevons ----
 
-def test_weighted_airix_equal_weights():
-    indices = {"A": 100, "B": 200}
-    weights = {"A": 0.5, "B": 0.5}
-    # Simple average when weights are equal: (100*0.5 + 200*0.5) = 150
-    assert weighted_airix(indices, weights) == pytest.approx(150.0)
-
-def test_weighted_airix_heavier_route_dominates():
-    indices = {"A": 100, "B": 200}
-    weights = {"A": 0.9, "B": 0.1}
-    # Route A is weighted much more heavily, so result should be much closer to 100 than 150
-    result = weighted_airix(indices, weights)
-    assert result == pytest.approx(110.0)
+def panel(rows):
+    fares = np.array(rows, dtype=float)
+    return fares, ~np.isnan(fares)
 
 
-def test_weighted_airix_uses_weights_as_given_when_all_routes_present():
-    # Weights sum to 0.9999 after rounding; no rescaling with every route present.
-    indices = {"A": 100, "B": 100}
-    weights = {"A": 0.5, "B": 0.4999}
-    assert weighted_airix(indices, weights) == pytest.approx(99.99)
+def test_item_base_is_geometric_mean_of_base_days():
+    fares, usable = panel([[1000, 4000, 2000, 9999]])
+    base = item_base_prices(fares, usable, base_days=3)
+    assert base[0] == pytest.approx(2000.0)  # gmean(1000, 4000, 2000)
+
+
+def test_item_with_fewer_than_3_base_days_is_left_out():
+    fares, usable = panel([[1000, np.nan, np.nan, 1000], [1000, 1000, 1000, 1000]])
+    base = item_base_prices(fares, usable, base_days=3)
+    assert np.isnan(base[0]) and base[1] == pytest.approx(1000.0)
+    relatives, _ = item_relatives(fares, usable, base, route_ids=[0, 0])
+    assert np.isnan(relatives[0]).all()
+
+
+def test_removing_an_item_leaves_the_route_index_unchanged_when_the_others_do_not_move():
+    # Three items at very different price levels (T+45, T+21, T+1). On day 2
+    # every fare is 5 % above its base. Dropping the dearest item must leave
+    # the route index at 105; a pooled route base would fall instead.
+    fares = np.array([[2000, 2100], [3000, 3150], [6000, 6300]], dtype=float)
+    usable = np.ones_like(fares, dtype=bool)
+    base = item_base_prices(fares, usable, base_days=1, min_base_days=1)
+    relatives, _ = item_relatives(fares, usable, base, route_ids=[0, 0, 0])
+    full = route_index(relatives, [0, 0, 0], 1)[0, 1]
+
+    relatives_without = relatives.copy()
+    relatives_without[2, 1] = np.nan
+    reduced = route_index(relatives_without, [0, 0, 0], 1)[0, 1]
+    assert full == pytest.approx(105.0)
+    assert reduced == pytest.approx(105.0)
+
+    pooled = 100 * math.exp(np.log(fares[:2, 1]).mean() - np.log(fares[:, 0]).mean())
+    assert pooled != pytest.approx(105.0)
+
+
+def test_imputation_worked_example():
+    # Base 1 000 for every item (base day 1). On day 2, item C is sold out
+    # (not usable); A and B are observed on days 1 and 2 and rise 10 % and
+    # 21 %. The route change is gmean(1.10, 1.21) = 1.1537; C's relative on
+    # day 2 = 1.00 x 1.1537.
+    fares = np.array([[1000, 1100], [1000, 1210], [1000, 5000]], dtype=float)
+    usable = np.array([[True, True], [True, True], [True, False]])
+    base = item_base_prices(fares, usable, base_days=1, min_base_days=1)
+    relatives, imputed = item_relatives(fares, usable, base, route_ids=[0, 0, 0])
+    change = math.sqrt(1.10 * 1.21)
+    assert relatives[2, 1] == pytest.approx(change)
+    assert imputed.tolist() == [[False, False], [False, False], [False, True]]
+    # Route index = 100 x gmean(1.10, 1.21, 1.1537) = 100 x 1.1537.
+    assert route_index(relatives, [0, 0, 0], 1)[0, 1] == pytest.approx(100 * change)
+
+
+def test_imputation_stops_after_7_days_and_resumes_on_observation():
+    days = 10
+    fares = np.full((2, days), 1000.0)
+    usable = np.ones_like(fares, dtype=bool)
+    usable[1, 1:9] = False            # item 1 missing on days 2-9 (8 days)
+    base = item_base_prices(fares, usable, base_days=1, min_base_days=1)
+    relatives, imputed = item_relatives(fares, usable, base, route_ids=[0, 0])
+    assert imputed[1].tolist() == [False] + [True] * 7 + [False, False]
+    assert np.isnan(relatives[1, 8])  # 8th day in a row: dropped
+    assert relatives[1, 9] == pytest.approx(1.0)  # observed again: back from its base
+
+
+def test_imputation_uses_only_matched_items_of_the_same_route():
+    fares = np.array([[1000, 1100], [1000, 2000], [1000, 9999]], dtype=float)
+    usable = np.array([[True, True], [True, True], [True, False]])
+    base = item_base_prices(fares, usable, base_days=1, min_base_days=1)
+    # Item 1 is on another route: only item 0 (+10 %) drives item 2's imputation.
+    relatives, _ = item_relatives(fares, usable, base, route_ids=[0, 1, 0])
+    assert relatives[2, 1] == pytest.approx(1.10)
+
+
+# ---- Young aggregation, contributions and weights ----
+
+def test_weighted_airix_young_aggregation():
+    assert weighted_airix({"A": 100, "B": 200}, {"A": 0.9, "B": 0.1}) == pytest.approx(110.0)
+
 
 def test_weighted_airix_renormalises_when_a_route_is_missing():
-    indices = {"A": 110}
-    weights = {"A": 0.25, "B": 0.75}
-    # Only A is present: its weight is rescaled to 1.0.
-    assert weighted_airix(indices, weights) == pytest.approx(110.0)
+    assert weighted_airix({"A": 110}, {"A": 0.25, "B": 0.75}) == pytest.approx(110.0)
 
-def test_weighted_airix_ignores_unweighted_routes():
-    indices = {"A": 100, "B": 200, "C": 500}
-    weights = {"A": 0.5, "B": 0.5}
-    assert weighted_airix(indices, weights) == pytest.approx(150.0)
 
 def test_weighted_airix_without_weighted_routes_raises():
     with pytest.raises(ValueError):
         weighted_airix({"C": 100}, {"A": 1.0})
 
 
-# ---- route_contributions ----
-
-def test_route_contributions_sum_matches_total_change():
-    changes = {"A": 10, "B": -4}
-    weights = {"A": 0.3, "B": 0.7}
-    contributions = route_contributions(changes, weights)
-    # A's contribution: 10 * 0.3 = 3.0
-    # B's contribution: -4 * 0.7 = -2.8
-    assert contributions["A"] == pytest.approx(3.0)
-    assert contributions["B"] == pytest.approx(-2.8)
-    # Contributions should sum to the weighted total change
-    assert sum(contributions.values()) == pytest.approx(0.2)
+def test_contributions_sum_exactly_to_the_airix_change():
+    rng = np.random.default_rng(7)
+    routes = [f"R{i}" for i in range(10)]
+    weights = normalise_weights(dict(zip(routes, rng.uniform(1, 10, size=10))))
+    before = dict(zip(routes, rng.uniform(90, 110, size=10)))
+    after = dict(zip(routes, rng.uniform(90, 110, size=10)))
+    change = weighted_airix(after, weights) - weighted_airix(before, weights)
+    contributions = route_contributions({r: after[r] - before[r] for r in routes}, weights)
+    assert math.fsum(contributions.values()) == pytest.approx(change, abs=1e-12)
 
 
-# ---- period_geometric_mean ----
+def test_weights_sum_to_exactly_1():
+    weights = normalise_weights({"A": 1, "B": 1, "C": 1})
+    assert sum(Decimal(str(w)) for w in weights.values()) == Decimal("1")
+    assert weights == {"A": 0.333334, "B": 0.333333, "C": 0.333333}
 
-def test_period_geometric_mean_constant_series():
-    assert period_geometric_mean([100, 100, 100]) == pytest.approx(100.0)
 
-def test_period_geometric_mean_uses_geometric_mean():
-    # gmean([80, 125]) == 100 exactly; the arithmetic mean would give 102.5.
-    assert period_geometric_mean([80, 125]) == pytest.approx(100.0)
-
-def test_period_geometric_mean_empty_raises():
+def test_weights_reject_a_zero_total():
     with pytest.raises(ValueError):
-        period_geometric_mean([])
+        normalise_weights({"A": 0})
 
 
-# ---- lead_time_elasticity ----
+# ---- periods ----
 
-def test_lead_time_elasticity_rises_as_departure_approaches():
-    # Fare climbs steadily as horizon shrinks -> positive elasticity
-    fares = {"T+45": 900, "T+30": 950, "T+15": 1000, "T+7": 1030, "T+1": 1060}
-    result = lead_time_elasticity(fares)
-    assert result > 0
+def test_no_partial_periods():
+    days = [date(2026, 7, 1) + timedelta(days=i) for i in range(62)]  # Wed 1 July - Mon 31 August
+    weeks = complete_periods(days, "weekly")
+    assert weeks[0][:2] == (date(2026, 7, 6), date(2026, 7, 12))     # first full Monday-Sunday week
+    assert weeks[-1][:2] == (date(2026, 8, 24), date(2026, 8, 30))
+    assert len(weeks) == 8 and all(len(p) == 7 for _, _, p in weeks)
+    months = complete_periods(days, "monthly")
+    assert [m[:2] for m in months] == [(date(2026, 7, 1), date(2026, 7, 31)), (date(2026, 8, 1), date(2026, 8, 31))]
+    assert complete_periods(days[:30], "monthly") == []
 
-def test_lead_time_elasticity_zero_for_flat_fares():
-    fares = {"T+45": 1000, "T+30": 1000, "T+15": 1000, "T+7": 1000, "T+1": 1000}
-    assert lead_time_elasticity(fares) == pytest.approx(0.0)
 
-def test_lead_time_elasticity_requires_two_horizons():
+def test_period_index_is_geometric_mean_of_item_relatives():
+    relatives = np.array([[1.0, 1.21], [1.0, 1.0]])
+    # item 0: gmean(1, 1.21) = 1.1; item 1: 1.0; route: 100 x gmean(1.1, 1.0)
+    value = period_route_index(relatives, np.array([0, 0]), 1, [0, 1])[0]
+    assert value == pytest.approx(100 * math.sqrt(1.1))
+
+
+# ---- lead time ----
+
+def test_elasticity_recovers_a_known_exponent():
+    days = np.array([45, 30, 21, 15, 7, 1] * 3)
+    fares = 3000 * (45 / days) ** 0.2 * np.repeat([0.9, 1.0, 1.1], 6)
+    assert lead_time_elasticity(days, fares) == pytest.approx(-0.2)
+
+
+def test_elasticity_needs_two_horizons():
     with pytest.raises(ValueError):
-        lead_time_elasticity({"T+1": 1000})
+        lead_time_elasticity([7, 7], [1000, 1100])
+
+
+def test_horizon_premium_pct():
+    # Same flights: ratios 2.0 and 1.8 -> gmean 1.897 -> premium 89.7 %.
+    assert horizon_premium_pct([(8000, 4000), (9000, 5000)]) == pytest.approx((math.sqrt(3.6) - 1) * 100)

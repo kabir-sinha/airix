@@ -1,0 +1,10 @@
+{
+  "name": "recovery test",
+  "data_source": "simulated_true_index",
+  "frequency": "daily",
+  "periods_compared": 62,
+  "mae": 0.2171,
+  "rmse": 0.2635,
+  "mape_pct": 0.2121,
+  "bias": 0.0222
+}

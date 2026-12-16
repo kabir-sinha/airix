@@ -1,11 +1,32 @@
 """
 index_math.py
-Index functions used by AIRIX: price relatives, the Jevons index, the
-geometric base price, rebasing, weighting, contributions, period means and
-lead-time elasticity. Kept free of file access so they can be unit tested.
+Index functions used by AIRIX, kept free of file access so they can be unit
+tested. Arrays are items x days.
+
+Elementary level: matched-item Jevons. Each item (route x airline x flight x
+horizon x channel) has its own base price, the geometric mean of its quotes
+on the base days. Its daily relative is quote / base. The route index is 100
+x the geometric mean of the item relatives on that day.
+
+Missing, sold-out and flagged quotes are imputed as in the CPI 2024 Expert
+Group report (section 4.6.4.3): the item's previous relative times the
+geometric mean of the day-on-day change of the matched items observed on the
+route on both days. An item is imputed for at most MAX_IMPUTED_DAYS days in a
+row; after that it drops out until it is observed again.
+
+Upper level: Young aggregation (section 4.6.2), AIRIX = sum of weight x route
+index, with weights summing to 1. Nothing is rounded before aggregation.
 """
 
+import math
+import warnings
+from datetime import date
+
+import numpy as np
 from scipy.stats import gmean
+
+MAX_IMPUTED_DAYS = 7
+MIN_BASE_DAYS = 3
 
 
 def price_relative(observed_fare, base_fare):
@@ -16,96 +37,192 @@ def price_relative(observed_fare, base_fare):
 
 
 def jevons_index(price_relatives):
-    """
-    Jevons index: the geometric mean of the price relatives, times 100.
-    A doubling and a halving offset exactly.
-    """
+    """100 x the geometric mean of the price relatives. A doubling and a halving offset exactly."""
     if len(price_relatives) == 0:
         raise ValueError("price_relatives cannot be empty")
-    return gmean(price_relatives) * 100
+    return float(gmean(price_relatives)) * 100
 
 
-def geometric_base_price(fares):
-    """
-    Base price for one route: the geometric mean of every fare observed in
-    the base period. A geometric base keeps the route index consistent with
-    the Jevons formula, so the index averages 100 over the base period.
-    """
-    if len(fares) == 0:
-        raise ValueError("fares cannot be empty")
-    return float(gmean(fares))
-
-
-def rebase(values_by_round: dict, base_rounds):
-    """
-    Rebases a series to 100 over the base period: each value divided by the
-    geometric mean of the series over base_rounds, times 100.
-    """
-    base_values = [values_by_round[r] for r in base_rounds if r in values_by_round]
+def rebase(values_by_period: dict, base_periods):
+    """Each value divided by the geometric mean of the series over base_periods, times 100."""
+    base_values = [values_by_period[p] for p in base_periods if p in values_by_period]
     if not base_values:
         raise ValueError("series has no values in the base period")
     base = gmean(base_values)
-    return {r: value / base * 100 for r, value in values_by_round.items()}
+    return {p: value / base * 100 for p, value in values_by_period.items()}
+
+
+def _log(values):
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.log(np.asarray(values, dtype=float))
+
+
+def item_base_prices(fares, usable, base_days, min_base_days=MIN_BASE_DAYS):
+    """
+    Base price per item: the geometric mean of its usable quotes on the first
+    base_days days. NaN for an item with fewer than min_base_days usable base
+    quotes; such an item is left out of the index.
+    """
+    logs = np.where(usable[:, :base_days], _log(fares[:, :base_days]), np.nan)
+    count = np.sum(~np.isnan(logs), axis=1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mean = np.where(np.isnan(logs), 0.0, logs).sum(axis=1) / count
+    return np.where(count >= min_base_days, np.exp(mean), np.nan)
+
+
+def item_relatives(fares, usable, base, route_ids, max_imputed_days=MAX_IMPUTED_DAYS):
+    """
+    Daily relatives per item (items x days) and a mask of imputed relatives.
+
+    Observed: fare / base. Not observed: previous relative x the geometric
+    mean of fare(t) / fare(t-1) over the route's items in the index that are
+    observed on both days, for at most max_imputed_days days in a row. Items
+    without a base, and items past the imputation limit, have NaN.
+    """
+    n_items, n_days = fares.shape
+    route_ids = np.asarray(route_ids)
+    n_routes = route_ids.max() + 1
+    in_index = ~np.isnan(base)
+    observed = usable & in_index[:, None] & ~np.isnan(fares)
+    log_fares = _log(fares)
+
+    relatives = np.full((n_items, n_days), np.nan)
+    imputed = np.zeros((n_items, n_days), dtype=bool)
+    run = np.zeros(n_items, dtype=int)
+    for t in range(n_days):
+        obs = observed[:, t]
+        relatives[obs, t] = fares[obs, t] / base[obs]
+        run[obs] = 0
+        if t == 0:
+            continue
+        matched = obs & observed[:, t - 1]
+        change = np.where(matched, log_fares[:, t] - log_fares[:, t - 1], 0.0)
+        totals = np.bincount(route_ids, weights=change, minlength=n_routes)
+        counts = np.bincount(route_ids, weights=matched.astype(float), minlength=n_routes)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            route_change = np.exp(totals / counts)          # NaN where no matched item
+        fill = (~obs & in_index & ~np.isnan(relatives[:, t - 1])
+                & (run < max_imputed_days) & (counts[route_ids] > 0))
+        relatives[fill, t] = relatives[fill, t - 1] * route_change[route_ids[fill]]
+        imputed[fill, t] = True
+        run[fill] += 1
+        run[~obs & ~fill] = 0
+    return relatives, imputed
+
+
+def route_index(relatives, route_ids, n_routes):
+    """Routes x days: 100 x geometric mean of the item relatives present on each day."""
+    logs = _log(relatives)
+    present = ~np.isnan(logs)
+    totals = np.zeros((n_routes, logs.shape[1]))
+    counts = np.zeros((n_routes, logs.shape[1]))
+    np.add.at(totals, np.asarray(route_ids), np.where(present, logs, 0.0))
+    np.add.at(counts, np.asarray(route_ids), present.astype(float))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return 100 * np.exp(totals / counts)
 
 
 def weighted_airix(route_indices: dict, weights: dict):
     """
-    Weighted average of route indices. With every weighted route present,
-    the weights are used as given (DGCA shares summing to about 1.0). When a
-    route is missing, the remaining weights are rescaled to sum to 1.0, so
-    the result stays on the index scale.
+    Young aggregation: sum of weight x route index. With every weighted route
+    present the weights are used as given (they sum to 1). When a route is
+    missing, the remaining weights are rescaled to sum to 1.
     """
     present = [route for route in weights if route in route_indices]
     if not present:
         raise ValueError("no route index has a weight")
-    total = sum(route_indices[route] * weights[route] for route in present)
+    total = math.fsum(route_indices[route] * weights[route] for route in present)
     if len(present) == len(weights):
         return total
-    return total / sum(weights[route] for route in present)
+    return total / math.fsum(weights[route] for route in present)
 
 
 def route_contributions(route_index_change: dict, weights: dict):
-    """
-    Each route's contribution to an AIRIX change, in index points: its index
-    change times its weight. The contributions sum to the AIRIX change.
-    """
+    """Each route's contribution to an AIRIX change, in index points: weight x route index change."""
     return {route: change * weights.get(route, 0) for route, change in route_index_change.items()}
 
 
-def period_geometric_mean(index_values):
+def normalise_weights(values: dict, decimals=6):
     """
-    Geometric mean of the daily index values in one period. Used for weekly
-    and monthly values, so every frequency uses the same averaging.
+    Shares of a total, rounded to `decimals` places by the largest-remainder
+    method, so that the rounded shares sum to exactly 1.
     """
-    if len(index_values) == 0:
-        raise ValueError("index_values cannot be empty")
-    return gmean(index_values)
+    total = math.fsum(values.values())
+    if total <= 0:
+        raise ValueError("values must have a positive total")
+    unit = 10 ** decimals
+    raw = {key: value / total * unit for key, value in values.items()}
+    floors = {key: math.floor(v) for key, v in raw.items()}
+    short = unit - sum(floors.values())
+    for key in sorted(raw, key=lambda k: raw[k] - floors[k], reverse=True)[:short]:
+        floors[key] += 1
+    return {key: count / unit for key, count in floors.items()}
 
 
-def lead_time_elasticity(fares_by_horizon):
+def complete_periods(days, freq):
     """
-    Slope of fare vs. days-to-departure, expressed as %fare-change per day
-    of lead-time reduction (positive = fares rise as departure approaches).
-    fares_by_horizon: {"T+45": fare, "T+30": fare, ...}
+    Complete calendar periods covered by `days` (consecutive dates): weeks
+    Monday-Sunday or calendar months. Returns [(start, end, [day positions])].
     """
-    if len(fares_by_horizon) < 2:
-        raise ValueError("need at least two horizons to compute elasticity")
+    if freq not in ("weekly", "monthly"):
+        raise ValueError("freq must be weekly or monthly")
+    positions = {d: i for i, d in enumerate(days)}
+    periods = {}
+    for d in days:
+        if freq == "weekly":
+            start = date.fromordinal(d.toordinal() - d.weekday())
+            end = date.fromordinal(start.toordinal() + 6)
+        else:
+            start = d.replace(day=1)
+            next_month = date(d.year + d.month // 12, d.month % 12 + 1, 1)
+            end = date.fromordinal(next_month.toordinal() - 1)
+        periods[(start, end)] = None
+    result = []
+    for start, end in periods:
+        span = [date.fromordinal(o) for o in range(start.toordinal(), end.toordinal() + 1)]
+        if all(d in positions for d in span):
+            result.append((start, end, [positions[d] for d in span]))
+    return result
 
-    points = sorted(
-        (int(horizon.replace("T+", "")), fare) for horizon, fare in fares_by_horizon.items()
-    )
-    days = [p[0] for p in points]
-    fares = [p[1] for p in points]
-    n = len(points)
-    mean_days = sum(days) / n
-    mean_fare = sum(fares) / n
 
-    numerator = sum((d - mean_days) * (f - mean_fare) for d, f in points)
-    denominator = sum((d - mean_days) ** 2 for d in days)
-    if denominator == 0:
-        raise ValueError("all horizons have the same days-to-departure")
+def period_route_index(relatives, route_ids, n_routes, day_positions):
+    """
+    Route index for one period: each item's geometric mean relative over the
+    period's days, then 100 x the geometric mean across items.
+    """
+    logs = _log(relatives[:, day_positions])
+    with np.errstate(invalid="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # an item with no relative in the period
+        item_logs = np.nanmean(logs, axis=1)
+    present = ~np.isnan(item_logs)
+    totals = np.bincount(route_ids, weights=np.where(present, item_logs, 0.0), minlength=n_routes)
+    counts = np.bincount(route_ids, weights=present.astype(float), minlength=n_routes)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return 100 * np.exp(totals / counts)
 
-    slope_per_day = numerator / denominator  # rupees per additional day of lead time
-    if mean_fare == 0:
-        return 0.0
-    return round(-slope_per_day / mean_fare * 100, 3)
+
+def lead_time_elasticity(days_to_departure, fares):
+    """
+    Lead-time elasticity: the least-squares slope of log fare on log days to
+    departure. -0.18 means a 1 % shorter lead time goes with a fare about
+    0.18 % higher.
+    """
+    x = _log(days_to_departure)
+    y = _log(fares)
+    if len(x) != len(y):
+        raise ValueError("days_to_departure and fares must be the same length")
+    if len(set(np.asarray(days_to_departure).tolist())) < 2:
+        raise ValueError("need at least two different horizons")
+    x_mean, y_mean = x.mean(), y.mean()
+    return float(np.sum((x - x_mean) * (y - y_mean)) / np.sum((x - x_mean) ** 2))
+
+
+def horizon_premium_pct(paired_fares):
+    """
+    Premium of one horizon over another, in %: the geometric mean of the
+    ratios of paired fares (same flight, same day) minus 1.
+    paired_fares: [(fare at the horizon, fare at the reference horizon), ...]
+    """
+    if not paired_fares:
+        raise ValueError("paired_fares cannot be empty")
+    return (gmean([a / b for a, b in paired_fares]) - 1) * 100

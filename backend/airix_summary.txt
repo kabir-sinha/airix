@@ -1,4 +1,10 @@
-AIRIX: 101.8
-Change vs previous round: -1.2
+Latest day: 2026-08-31
+AIRIX: 105.6
+Change vs previous day: -0.1
 Routes tracked: 10
-Observations used: 5250
+Items in the index: 360
+Observations: 22320
+Valid: 21090
+Imputed: 1144
+Flagged: 86
+Excluded: 0

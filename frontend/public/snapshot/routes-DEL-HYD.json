@@ -25,5 +25,6 @@
  "contribution_pp": 0.12,
  "contribution_rank": 3,
  "total_routes": 10,
- "dgca_weight_pct": 9.5
+ "basket_weight_pct": 9.5,
+ "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
 }

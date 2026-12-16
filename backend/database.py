@@ -65,6 +65,39 @@ class PeriodIndex(Base):
     value = Column(Float)
 
 
+class IndexSeries(Base):
+    """
+    One value of AIRIX or AIRIX-21 (index) for a route or All-India (series),
+    by method (direct or short index) and frequency, in a specific run.
+    """
+    __tablename__ = "index_series"
+
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer, index=True)
+    index_name = Column(String)
+    method = Column(String)
+    freq = Column(String)
+    period_start = Column(String)
+    period_end = Column(String)
+    series = Column(String)
+    value = Column(Float)
+
+
+class DataVersion(Base):
+    """
+    Version stamp of a run's data, the same for every build of the same data:
+    the data as-of date (last collection day), the SHA-256 of
+    fares_cleaned.csv and the method version. No time, host, user or path.
+    """
+    __tablename__ = "data_stamps"
+
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer, index=True)
+    data_as_of = Column(String)
+    fares_cleaned_sha256 = Column(String)
+    method_version = Column(String)
+
+
 class SoldOutRate(Base):
     """Share of a route's recorded quotes that were sold out on one collection day, in a specific run."""
     __tablename__ = "sold_out_rates"

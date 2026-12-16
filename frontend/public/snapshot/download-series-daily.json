@@ -1,0 +1,1145 @@
+{
+ "dataset": "series",
+ "freq": "daily",
+ "data_version": {
+  "data_as_of": "2026-08-31",
+  "fares_cleaned_sha256": "250d52a11cd26ea4366d84adc33945924269abf6f6a17067b53360397506a9d6",
+  "method_version": "1.1"
+ },
+ "classification": {
+  "scheme": "COICOP 2018",
+  "item_code": "07.3.3.1.2.01",
+  "item": "Airfare",
+  "class_code": "07.3.3.1",
+  "class": "Passenger transport by air, domestic",
+  "reference": "CPI 2024 Expert Group report, Annexure 5.2"
+ },
+ "base_period": "1-7 July 2026 = 100",
+ "columns": [
+  "index",
+  "method",
+  "freq",
+  "period_start",
+  "period_end",
+  "series",
+  "value"
+ ],
+ "rows": [
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-01",
+   "period_end": "2026-07-01",
+   "series": "All-India",
+   "value": 100.950806
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-02",
+   "period_end": "2026-07-02",
+   "series": "All-India",
+   "value": 100.049798
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-03",
+   "period_end": "2026-07-03",
+   "series": "All-India",
+   "value": 99.543898
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-04",
+   "period_end": "2026-07-04",
+   "series": "All-India",
+   "value": 99.448482
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-05",
+   "period_end": "2026-07-05",
+   "series": "All-India",
+   "value": 100.294745
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-06",
+   "series": "All-India",
+   "value": 100.329314
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-07",
+   "period_end": "2026-07-07",
+   "series": "All-India",
+   "value": 99.554168
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-08",
+   "period_end": "2026-07-08",
+   "series": "All-India",
+   "value": 100.662662
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-09",
+   "period_end": "2026-07-09",
+   "series": "All-India",
+   "value": 100.412804
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-10",
+   "period_end": "2026-07-10",
+   "series": "All-India",
+   "value": 100.825106
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-11",
+   "period_end": "2026-07-11",
+   "series": "All-India",
+   "value": 99.912181
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-12",
+   "period_end": "2026-07-12",
+   "series": "All-India",
+   "value": 102.16776
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-13",
+   "series": "All-India",
+   "value": 100.860266
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-14",
+   "period_end": "2026-07-14",
+   "series": "All-India",
+   "value": 100.743582
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-15",
+   "period_end": "2026-07-15",
+   "series": "All-India",
+   "value": 101.365918
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-16",
+   "period_end": "2026-07-16",
+   "series": "All-India",
+   "value": 101.182174
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-17",
+   "period_end": "2026-07-17",
+   "series": "All-India",
+   "value": 100.653401
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-18",
+   "period_end": "2026-07-18",
+   "series": "All-India",
+   "value": 101.681444
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-19",
+   "period_end": "2026-07-19",
+   "series": "All-India",
+   "value": 99.985182
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-20",
+   "series": "All-India",
+   "value": 102.515834
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-21",
+   "period_end": "2026-07-21",
+   "series": "All-India",
+   "value": 101.418262
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-22",
+   "period_end": "2026-07-22",
+   "series": "All-India",
+   "value": 102.021958
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-23",
+   "period_end": "2026-07-23",
+   "series": "All-India",
+   "value": 101.969297
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-24",
+   "period_end": "2026-07-24",
+   "series": "All-India",
+   "value": 101.168154
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-25",
+   "period_end": "2026-07-25",
+   "series": "All-India",
+   "value": 102.142897
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-26",
+   "period_end": "2026-07-26",
+   "series": "All-India",
+   "value": 101.733873
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-27",
+   "period_end": "2026-07-27",
+   "series": "All-India",
+   "value": 101.409022
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-28",
+   "period_end": "2026-07-28",
+   "series": "All-India",
+   "value": 102.163518
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-29",
+   "period_end": "2026-07-29",
+   "series": "All-India",
+   "value": 102.664933
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-30",
+   "period_end": "2026-07-30",
+   "series": "All-India",
+   "value": 101.555808
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-31",
+   "period_end": "2026-07-31",
+   "series": "All-India",
+   "value": 103.20383
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-01",
+   "period_end": "2026-08-01",
+   "series": "All-India",
+   "value": 101.926475
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-02",
+   "period_end": "2026-08-02",
+   "series": "All-India",
+   "value": 102.09322
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-03",
+   "series": "All-India",
+   "value": 102.386548
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-04",
+   "period_end": "2026-08-04",
+   "series": "All-India",
+   "value": 102.282997
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-05",
+   "period_end": "2026-08-05",
+   "series": "All-India",
+   "value": 103.236131
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-06",
+   "period_end": "2026-08-06",
+   "series": "All-India",
+   "value": 103.984976
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-07",
+   "period_end": "2026-08-07",
+   "series": "All-India",
+   "value": 103.403053
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-08",
+   "period_end": "2026-08-08",
+   "series": "All-India",
+   "value": 103.815234
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-09",
+   "period_end": "2026-08-09",
+   "series": "All-India",
+   "value": 103.459221
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-10",
+   "series": "All-India",
+   "value": 105.165547
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-11",
+   "period_end": "2026-08-11",
+   "series": "All-India",
+   "value": 104.27805
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-12",
+   "period_end": "2026-08-12",
+   "series": "All-India",
+   "value": 103.985196
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-13",
+   "period_end": "2026-08-13",
+   "series": "All-India",
+   "value": 104.096433
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-14",
+   "period_end": "2026-08-14",
+   "series": "All-India",
+   "value": 104.614495
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-15",
+   "period_end": "2026-08-15",
+   "series": "All-India",
+   "value": 104.442989
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-16",
+   "period_end": "2026-08-16",
+   "series": "All-India",
+   "value": 104.299567
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-17",
+   "series": "All-India",
+   "value": 104.249145
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-18",
+   "period_end": "2026-08-18",
+   "series": "All-India",
+   "value": 104.959599
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-19",
+   "period_end": "2026-08-19",
+   "series": "All-India",
+   "value": 103.394466
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-20",
+   "period_end": "2026-08-20",
+   "series": "All-India",
+   "value": 103.738929
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-21",
+   "period_end": "2026-08-21",
+   "series": "All-India",
+   "value": 104.28396
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-22",
+   "period_end": "2026-08-22",
+   "series": "All-India",
+   "value": 106.872693
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-23",
+   "period_end": "2026-08-23",
+   "series": "All-India",
+   "value": 105.513679
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-24",
+   "series": "All-India",
+   "value": 105.470823
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-25",
+   "period_end": "2026-08-25",
+   "series": "All-India",
+   "value": 105.055959
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-26",
+   "period_end": "2026-08-26",
+   "series": "All-India",
+   "value": 105.932454
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-27",
+   "period_end": "2026-08-27",
+   "series": "All-India",
+   "value": 105.765966
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-28",
+   "period_end": "2026-08-28",
+   "series": "All-India",
+   "value": 106.432884
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-29",
+   "period_end": "2026-08-29",
+   "series": "All-India",
+   "value": 105.959933
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-30",
+   "period_end": "2026-08-30",
+   "series": "All-India",
+   "value": 106.947149
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-31",
+   "period_end": "2026-08-31",
+   "series": "All-India",
+   "value": 106.778914
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-01",
+   "period_end": "2026-07-01",
+   "series": "All-India",
+   "value": 99.753697
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-02",
+   "period_end": "2026-07-02",
+   "series": "All-India",
+   "value": 99.190975
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-03",
+   "period_end": "2026-07-03",
+   "series": "All-India",
+   "value": 100.022316
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-04",
+   "period_end": "2026-07-04",
+   "series": "All-India",
+   "value": 100.138907
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-05",
+   "period_end": "2026-07-05",
+   "series": "All-India",
+   "value": 100.081987
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-06",
+   "series": "All-India",
+   "value": 100.473884
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-07",
+   "period_end": "2026-07-07",
+   "series": "All-India",
+   "value": 100.271713
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-08",
+   "period_end": "2026-07-08",
+   "series": "All-India",
+   "value": 100.504508
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-09",
+   "period_end": "2026-07-09",
+   "series": "All-India",
+   "value": 100.559489
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-10",
+   "period_end": "2026-07-10",
+   "series": "All-India",
+   "value": 101.108122
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-11",
+   "period_end": "2026-07-11",
+   "series": "All-India",
+   "value": 100.366099
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-12",
+   "period_end": "2026-07-12",
+   "series": "All-India",
+   "value": 100.894682
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-13",
+   "series": "All-India",
+   "value": 100.501419
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-14",
+   "period_end": "2026-07-14",
+   "series": "All-India",
+   "value": 100.233607
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-15",
+   "period_end": "2026-07-15",
+   "series": "All-India",
+   "value": 100.835488
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-16",
+   "period_end": "2026-07-16",
+   "series": "All-India",
+   "value": 101.23958
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-17",
+   "period_end": "2026-07-17",
+   "series": "All-India",
+   "value": 100.657149
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-18",
+   "period_end": "2026-07-18",
+   "series": "All-India",
+   "value": 101.335127
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-19",
+   "period_end": "2026-07-19",
+   "series": "All-India",
+   "value": 101.15037
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-20",
+   "series": "All-India",
+   "value": 101.272353
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-21",
+   "period_end": "2026-07-21",
+   "series": "All-India",
+   "value": 101.108787
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-22",
+   "period_end": "2026-07-22",
+   "series": "All-India",
+   "value": 101.467635
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-23",
+   "period_end": "2026-07-23",
+   "series": "All-India",
+   "value": 101.107352
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-24",
+   "period_end": "2026-07-24",
+   "series": "All-India",
+   "value": 101.697686
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-25",
+   "period_end": "2026-07-25",
+   "series": "All-India",
+   "value": 101.400031
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-26",
+   "period_end": "2026-07-26",
+   "series": "All-India",
+   "value": 101.020698
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-27",
+   "period_end": "2026-07-27",
+   "series": "All-India",
+   "value": 101.435809
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-28",
+   "period_end": "2026-07-28",
+   "series": "All-India",
+   "value": 101.728781
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-29",
+   "period_end": "2026-07-29",
+   "series": "All-India",
+   "value": 101.559176
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-30",
+   "period_end": "2026-07-30",
+   "series": "All-India",
+   "value": 101.372165
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-07-31",
+   "period_end": "2026-07-31",
+   "series": "All-India",
+   "value": 102.06396
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-01",
+   "period_end": "2026-08-01",
+   "series": "All-India",
+   "value": 101.683677
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-02",
+   "period_end": "2026-08-02",
+   "series": "All-India",
+   "value": 101.643381
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-03",
+   "series": "All-India",
+   "value": 102.080922
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-04",
+   "period_end": "2026-08-04",
+   "series": "All-India",
+   "value": 102.198681
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-05",
+   "period_end": "2026-08-05",
+   "series": "All-India",
+   "value": 102.403774
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-06",
+   "period_end": "2026-08-06",
+   "series": "All-India",
+   "value": 103.152516
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-07",
+   "period_end": "2026-08-07",
+   "series": "All-India",
+   "value": 103.429612
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-08",
+   "period_end": "2026-08-08",
+   "series": "All-India",
+   "value": 103.483312
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-09",
+   "period_end": "2026-08-09",
+   "series": "All-India",
+   "value": 103.141771
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-10",
+   "series": "All-India",
+   "value": 103.881013
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-11",
+   "period_end": "2026-08-11",
+   "series": "All-India",
+   "value": 103.634747
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-12",
+   "period_end": "2026-08-12",
+   "series": "All-India",
+   "value": 103.494457
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-13",
+   "period_end": "2026-08-13",
+   "series": "All-India",
+   "value": 104.213777
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-14",
+   "period_end": "2026-08-14",
+   "series": "All-India",
+   "value": 104.121028
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-15",
+   "period_end": "2026-08-15",
+   "series": "All-India",
+   "value": 104.117684
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-16",
+   "period_end": "2026-08-16",
+   "series": "All-India",
+   "value": 103.686634
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-17",
+   "series": "All-India",
+   "value": 103.609433
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-18",
+   "period_end": "2026-08-18",
+   "series": "All-India",
+   "value": 104.193768
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-19",
+   "period_end": "2026-08-19",
+   "series": "All-India",
+   "value": 103.843799
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-20",
+   "period_end": "2026-08-20",
+   "series": "All-India",
+   "value": 104.157756
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-21",
+   "period_end": "2026-08-21",
+   "series": "All-India",
+   "value": 104.566982
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-22",
+   "period_end": "2026-08-22",
+   "series": "All-India",
+   "value": 105.376289
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-23",
+   "period_end": "2026-08-23",
+   "series": "All-India",
+   "value": 105.310226
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-24",
+   "series": "All-India",
+   "value": 105.414351
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-25",
+   "period_end": "2026-08-25",
+   "series": "All-India",
+   "value": 104.94599
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-26",
+   "period_end": "2026-08-26",
+   "series": "All-India",
+   "value": 105.395776
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-27",
+   "period_end": "2026-08-27",
+   "series": "All-India",
+   "value": 105.388192
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-28",
+   "period_end": "2026-08-28",
+   "series": "All-India",
+   "value": 105.49018
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-29",
+   "period_end": "2026-08-29",
+   "series": "All-India",
+   "value": 105.112268
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-30",
+   "period_end": "2026-08-30",
+   "series": "All-India",
+   "value": 105.755455
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "daily",
+   "period_start": "2026-08-31",
+   "period_end": "2026-08-31",
+   "series": "All-India",
+   "value": 105.662176
+  }
+ ]
+}

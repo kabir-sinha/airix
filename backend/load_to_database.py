@@ -4,14 +4,16 @@ Saves the pipeline outputs to the SQLite database as a new dated snapshot,
 so earlier runs stay available.
 """
 
+import hashlib
 import math
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
+from calculate_index import METHOD_VERSION
 from database import (
     SessionLocal, PipelineRun, RouteIndexSnapshot, RouteContribution, FareObservation,
-    PeriodIndex, SoldOutRate, engine, init_db,
+    PeriodIndex, SoldOutRate, IndexSeries, DataVersion, engine, init_db,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -31,6 +33,14 @@ def number_or_none(value):
     return float(value)
 
 
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def main():
     init_db()  # ensure tables exist
 
@@ -39,6 +49,7 @@ def main():
     contributions = pd.read_csv(HERE / "route_contributions.csv")
     cleaned = pd.read_csv(HERE / "fares_cleaned.csv")
     periods = pd.read_csv(HERE / "period_indices.csv")
+    series = pd.read_csv(HERE / "index_series.csv")
     sold_out = pd.read_csv(HERE / "soldout_rate_daily.csv")
     round_dates = pd.read_csv(HERE / "round_dates.csv").set_index("collection_round")["date"].to_dict()
 
@@ -81,6 +92,19 @@ def main():
                 period_end=str(row["period_end"]), series=row["series"], value=float(row["value"]),
             ))
 
+        last_round = int(route_indices["collection_round"].max())
+        session.add(DataVersion(
+            run_id=run_id, data_as_of=round_dates[last_round],
+            fares_cleaned_sha256=file_sha256(HERE / "fares_cleaned.csv"), method_version=METHOD_VERSION,
+        ))
+
+        session.add_all([
+            IndexSeries(run_id=run_id, index_name=r["index"], method=r["method"], freq=r["freq"],
+                        period_start=str(r["period_start"]), period_end=str(r["period_end"]),
+                        series=r["series"], value=float(r["value"]))
+            for r in series.to_dict(orient="records")
+        ])
+
         for _, row in sold_out.iterrows():
             session.add(SoldOutRate(
                 run_id=run_id, collection_round=int(row["collection_round"]), route=row["route"],
@@ -116,6 +140,7 @@ def main():
         engine.dispose()
 
     print(f"Saved {len(route_indices) * len(route_cols)} route index snapshots")
+    print(f"Saved {len(series)} index series values and the data version stamp")
     print(f"Saved {len(contributions)} route contributions, {len(periods)} period values, "
           f"{len(sold_out)} daily sold-out rates")
     print(f"Saved {len(cleaned)} fare observations")

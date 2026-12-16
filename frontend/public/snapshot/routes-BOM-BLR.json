@@ -1,7 +1,7 @@
 {
  "route": "BOM-BLR",
- "current_index": 102.1,
- "own_index_change": 0.29,
+ "current_index": 102.0,
+ "own_index_change": 0.28,
  "latest_geomean_fare_t21": 4949.0,
  "fare_by_horizon": {
   "T+45": 4514.0,
@@ -23,7 +23,8 @@
  },
  "convenience_fee_avg": 300.0,
  "contribution_pp": 0.04,
- "contribution_rank": 8,
+ "contribution_rank": 9,
  "total_routes": 10,
- "dgca_weight_pct": 12.8
+ "basket_weight_pct": 12.8,
+ "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
 }

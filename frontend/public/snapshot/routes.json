@@ -5,7 +5,7 @@
  },
  {
   "route": "BOM-BLR",
-  "current_index": 102.1
+  "current_index": 102.0
  },
  {
   "route": "BOM-HYD",
@@ -21,7 +21,7 @@
  },
  {
   "route": "DEL-BLR",
-  "current_index": 111.1
+  "current_index": 111.4
  },
  {
   "route": "DEL-BOM",
@@ -29,7 +29,7 @@
  },
  {
   "route": "DEL-CCU",
-  "current_index": 120.0
+  "current_index": 119.9
  },
  {
   "route": "DEL-HYD",

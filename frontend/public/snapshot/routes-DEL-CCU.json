@@ -1,6 +1,6 @@
 {
  "route": "DEL-CCU",
- "current_index": 120.0,
+ "current_index": 119.9,
  "own_index_change": -0.01,
  "latest_geomean_fare_t21": 6142.0,
  "fare_by_horizon": {
@@ -25,5 +25,6 @@
  "contribution_pp": -0.0,
  "contribution_rank": 10,
  "total_routes": 10,
- "dgca_weight_pct": 8.9
+ "basket_weight_pct": 8.9,
+ "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
 }

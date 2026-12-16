@@ -1,0 +1,11 @@
+# AIRIX series, monthly; base period 1-7 July 2026 = 100
+# data_version: data_as_of=2026-08-31; fares_cleaned_sha256=250d52a11cd26ea4366d84adc33945924269abf6f6a17067b53360397506a9d6; method_version=1.1
+index,method,freq,period_start,period_end,series,value
+AIRIX-21,direct,monthly,2026-07-01,2026-07-31,All-India,101.085821
+AIRIX-21,direct,monthly,2026-08-01,2026-08-31,All-India,104.440217
+AIRIX-21,short index,monthly,2026-07-01,2026-07-31,All-India,101.085821
+AIRIX-21,short index,monthly,2026-08-01,2026-08-31,All-India,104.440217
+AIRIX,direct,monthly,2026-07-01,2026-07-31,All-India,100.84533
+AIRIX,direct,monthly,2026-08-01,2026-08-31,All-India,103.99326
+AIRIX,short index,monthly,2026-07-01,2026-07-31,All-India,100.84533
+AIRIX,short index,monthly,2026-08-01,2026-08-31,All-India,103.99326

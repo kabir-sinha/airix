@@ -1,0 +1,27 @@
+{
+ "name": "AIRIX, Airfare Intelligence and Price Index",
+ "classification": {
+  "scheme": "COICOP 2018",
+  "item_code": "07.3.3.1.2.01",
+  "item": "Airfare",
+  "class_code": "07.3.3.1",
+  "class": "Passenger transport by air, domestic",
+  "reference": "CPI 2024 Expert Group report, Annexure 5.2"
+ },
+ "method": {
+  "headline_index": "AIRIX-21",
+  "headline_scope": "T+21 quotes only: the 21-day advance-purchase window for domestic air travel, CPI 2024 Expert Group report section 3.9",
+  "composite_index": "AIRIX",
+  "composite_scope": "all six booking horizons, T+45 to T+1",
+  "elementary_index": "Jevons of matched-item price relatives, with imputation as in Expert Group section 4.6.4.3",
+  "aggregation": "Young (Modified Laspeyres), Expert Group 4.6.2",
+  "monthly_short_index": "Jevons of month-on-month matched-item relatives, chained to the previous month's index, Expert Group 4.6.1.1; complete months only",
+  "base_period": "1-7 July 2026 = 100",
+  "weights": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ "data_version": {
+  "data_as_of": "2026-08-31",
+  "fares_cleaned_sha256": "250d52a11cd26ea4366d84adc33945924269abf6f6a17067b53360397506a9d6",
+  "method_version": "1.1"
+ }
+}

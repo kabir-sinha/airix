@@ -1,0 +1,101 @@
+{
+ "dataset": "series",
+ "freq": "monthly",
+ "data_version": {
+  "data_as_of": "2026-08-31",
+  "fares_cleaned_sha256": "250d52a11cd26ea4366d84adc33945924269abf6f6a17067b53360397506a9d6",
+  "method_version": "1.1"
+ },
+ "classification": {
+  "scheme": "COICOP 2018",
+  "item_code": "07.3.3.1.2.01",
+  "item": "Airfare",
+  "class_code": "07.3.3.1",
+  "class": "Passenger transport by air, domestic",
+  "reference": "CPI 2024 Expert Group report, Annexure 5.2"
+ },
+ "base_period": "1-7 July 2026 = 100",
+ "columns": [
+  "index",
+  "method",
+  "freq",
+  "period_start",
+  "period_end",
+  "series",
+  "value"
+ ],
+ "rows": [
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "monthly",
+   "period_start": "2026-07-01",
+   "period_end": "2026-07-31",
+   "series": "All-India",
+   "value": 101.085821
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "monthly",
+   "period_start": "2026-08-01",
+   "period_end": "2026-08-31",
+   "series": "All-India",
+   "value": 104.440217
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "short index",
+   "freq": "monthly",
+   "period_start": "2026-07-01",
+   "period_end": "2026-07-31",
+   "series": "All-India",
+   "value": 101.085821
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "short index",
+   "freq": "monthly",
+   "period_start": "2026-08-01",
+   "period_end": "2026-08-31",
+   "series": "All-India",
+   "value": 104.440217
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "monthly",
+   "period_start": "2026-07-01",
+   "period_end": "2026-07-31",
+   "series": "All-India",
+   "value": 100.84533
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "monthly",
+   "period_start": "2026-08-01",
+   "period_end": "2026-08-31",
+   "series": "All-India",
+   "value": 103.99326
+  },
+  {
+   "index": "AIRIX",
+   "method": "short index",
+   "freq": "monthly",
+   "period_start": "2026-07-01",
+   "period_end": "2026-07-31",
+   "series": "All-India",
+   "value": 100.84533
+  },
+  {
+   "index": "AIRIX",
+   "method": "short index",
+   "freq": "monthly",
+   "period_start": "2026-08-01",
+   "period_end": "2026-08-31",
+   "series": "All-India",
+   "value": 103.99326
+  }
+ ]
+}

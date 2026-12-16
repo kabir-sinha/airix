@@ -6,7 +6,9 @@ shows this published snapshot instead.
 
 File names follow snapshot_name(): "/api/routes/DEL-BOM" -> routes-DEL-BOM.json,
 "/api/index/history?freq=weekly" -> index-history-weekly.json. The dashboard
-uses the same rule (frontend/src/lib/api.js).
+uses the same rule (frontend/src/lib/api.js). The downloads are written as
+they are served: "/api/download/series?freq=daily&format=csv" ->
+download-series-daily.csv.
 """
 
 import json
@@ -19,7 +21,20 @@ SNAPSHOT_DIR = HERE.parent / "frontend" / "public" / "snapshot"
 
 
 def snapshot_name(path):
-    return path.removeprefix("/api/").replace("?freq=", "-").replace("/", "-") + ".json"
+    path, _, query = path.removeprefix("/api/").partition("?")
+    params = dict(part.split("=", 1) for part in query.split("&") if part)
+    name = path.replace("/", "-") + (f"-{params['freq']}" if "freq" in params else "")
+    return f"{name}.{params.get('format', 'json')}"
+
+
+def download_files():
+    """Snapshot path -> file text for every download."""
+    files = {}
+    for dataset in main.DOWNLOAD_DATASETS:
+        for freq in main.FREQUENCIES:
+            for fmt in main.DOWNLOAD_FORMATS:
+                files[f"/api/download/{dataset}?freq={freq}&format={fmt}"] = main.download_body(dataset, freq, fmt)[0]
+    return files
 
 
 def snapshot_responses():
@@ -30,6 +45,7 @@ def snapshot_responses():
         "/api/data-quality": main.get_data_quality(),
         "/api/backtest": main.get_backtest(),
         "/api/sold-out": main.get_sold_out(),
+        "/api/metadata": main.get_metadata(),
     }
     for freq in main.FREQUENCIES:
         responses[f"/api/index/history?freq={freq}"] = main.get_index_history(freq)
@@ -42,13 +58,19 @@ def snapshot_responses():
 def main_export():
     SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
     responses = snapshot_responses()
-    for old in SNAPSHOT_DIR.glob("*.json"):
-        old.unlink()
+    downloads = download_files()
+    for pattern in ("*.json", "*.csv"):
+        for old in SNAPSHOT_DIR.glob(pattern):
+            old.unlink()
     for path, body in responses.items():
         with open(SNAPSHOT_DIR / snapshot_name(path), "w") as f:
             json.dump(body, f, indent=1)
             f.write("\n")
-    print(f"Saved {len(responses)} API responses to {SNAPSHOT_DIR.relative_to(HERE.parent)}/")
+    for path, text in downloads.items():
+        with open(SNAPSHOT_DIR / snapshot_name(path), "w") as f:
+            f.write(text)
+    print(f"Saved {len(responses)} API responses and {len(downloads)} downloads "
+          f"to {SNAPSHOT_DIR.relative_to(HERE.parent)}/")
 
 
 if __name__ == "__main__":

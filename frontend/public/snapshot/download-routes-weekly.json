@@ -1,0 +1,1469 @@
+{
+ "dataset": "routes",
+ "freq": "weekly",
+ "data_version": {
+  "data_as_of": "2026-08-31",
+  "fares_cleaned_sha256": "250d52a11cd26ea4366d84adc33945924269abf6f6a17067b53360397506a9d6",
+  "method_version": "1.1"
+ },
+ "classification": {
+  "scheme": "COICOP 2018",
+  "item_code": "07.3.3.1.2.01",
+  "item": "Airfare",
+  "class_code": "07.3.3.1",
+  "class": "Passenger transport by air, domestic",
+  "reference": "CPI 2024 Expert Group report, Annexure 5.2"
+ },
+ "base_period": "1-7 July 2026 = 100",
+ "columns": [
+  "index",
+  "method",
+  "freq",
+  "period_start",
+  "period_end",
+  "series",
+  "value"
+ ],
+ "rows": [
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "BLR-HYD",
+   "value": 98.360142
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "BOM-BLR",
+   "value": 101.427729
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "BOM-HYD",
+   "value": 98.696824
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "BOM-MAA",
+   "value": 102.201215
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "CCU-BLR",
+   "value": 98.966594
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-BLR",
+   "value": 100.926678
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-BOM",
+   "value": 100.782768
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-CCU",
+   "value": 100.899789
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-HYD",
+   "value": 99.569026
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-MAA",
+   "value": 101.622737
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "BLR-HYD",
+   "value": 97.206346
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "BOM-BLR",
+   "value": 101.013808
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "BOM-HYD",
+   "value": 96.032634
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "BOM-MAA",
+   "value": 101.243524
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "CCU-BLR",
+   "value": 97.593328
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-BLR",
+   "value": 101.424868
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-BOM",
+   "value": 102.647411
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-CCU",
+   "value": 103.072538
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-HYD",
+   "value": 99.594738
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-MAA",
+   "value": 104.148544
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "BLR-HYD",
+   "value": 97.450466
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "BOM-BLR",
+   "value": 102.739584
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "BOM-HYD",
+   "value": 94.323978
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "BOM-MAA",
+   "value": 102.245333
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "CCU-BLR",
+   "value": 94.855505
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-BLR",
+   "value": 103.735882
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-BOM",
+   "value": 104.489427
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-CCU",
+   "value": 103.012819
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-HYD",
+   "value": 100.219897
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-MAA",
+   "value": 105.945747
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "BLR-HYD",
+   "value": 97.104004
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "BOM-BLR",
+   "value": 100.321694
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "BOM-HYD",
+   "value": 93.102109
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "BOM-MAA",
+   "value": 101.725619
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "CCU-BLR",
+   "value": 95.564169
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-BLR",
+   "value": 105.352029
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-BOM",
+   "value": 105.464
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-CCU",
+   "value": 106.681167
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-HYD",
+   "value": 99.382209
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-MAA",
+   "value": 105.942817
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "BLR-HYD",
+   "value": 95.277121
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "BOM-BLR",
+   "value": 100.207869
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "BOM-HYD",
+   "value": 90.860176
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "BOM-MAA",
+   "value": 101.946253
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "CCU-BLR",
+   "value": 96.256571
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-BLR",
+   "value": 108.02038
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-BOM",
+   "value": 108.409906
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-CCU",
+   "value": 108.952095
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-HYD",
+   "value": 98.983662
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-MAA",
+   "value": 107.571123
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "BLR-HYD",
+   "value": 94.157255
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "BOM-BLR",
+   "value": 101.443895
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "BOM-HYD",
+   "value": 89.967871
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "BOM-MAA",
+   "value": 103.584468
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "CCU-BLR",
+   "value": 96.377516
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-BLR",
+   "value": 109.016607
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-BOM",
+   "value": 109.704751
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-CCU",
+   "value": 113.304745
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-HYD",
+   "value": 99.371415
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-MAA",
+   "value": 110.586444
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "BLR-HYD",
+   "value": 92.430788
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "BOM-BLR",
+   "value": 101.789104
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "BOM-HYD",
+   "value": 88.220675
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "BOM-MAA",
+   "value": 103.986202
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "CCU-BLR",
+   "value": 93.714618
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-BLR",
+   "value": 109.331322
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-BOM",
+   "value": 111.103243
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-CCU",
+   "value": 117.005789
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-HYD",
+   "value": 97.205109
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-MAA",
+   "value": 112.789763
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "BLR-HYD",
+   "value": 93.53107
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "BOM-BLR",
+   "value": 102.636399
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "BOM-HYD",
+   "value": 88.825865
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "BOM-MAA",
+   "value": 105.742657
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "CCU-BLR",
+   "value": 93.179793
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-BLR",
+   "value": 111.725264
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-BOM",
+   "value": 113.477172
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-CCU",
+   "value": 118.205784
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-HYD",
+   "value": 94.897227
+  },
+  {
+   "index": "AIRIX-21",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-MAA",
+   "value": 115.537198
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "BLR-HYD",
+   "value": 98.992053
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "BOM-BLR",
+   "value": 100.4028
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "BOM-HYD",
+   "value": 99.705834
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "BOM-MAA",
+   "value": 100.849812
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "CCU-BLR",
+   "value": 99.695398
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-BLR",
+   "value": 101.215625
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-BOM",
+   "value": 100.770945
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-CCU",
+   "value": 101.543374
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-HYD",
+   "value": 99.775833
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-06",
+   "period_end": "2026-07-12",
+   "series": "DEL-MAA",
+   "value": 101.894515
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "BLR-HYD",
+   "value": 98.391484
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "BOM-BLR",
+   "value": 101.073838
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "BOM-HYD",
+   "value": 96.649672
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "BOM-MAA",
+   "value": 101.3929
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "CCU-BLR",
+   "value": 98.769677
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-BLR",
+   "value": 102.305356
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-BOM",
+   "value": 101.270778
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-CCU",
+   "value": 102.848595
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-HYD",
+   "value": 99.442375
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-13",
+   "period_end": "2026-07-19",
+   "series": "DEL-MAA",
+   "value": 102.995893
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "BLR-HYD",
+   "value": 98.389239
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "BOM-BLR",
+   "value": 100.745205
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "BOM-HYD",
+   "value": 95.607249
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "BOM-MAA",
+   "value": 101.844901
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "CCU-BLR",
+   "value": 96.815124
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-BLR",
+   "value": 103.313222
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-BOM",
+   "value": 102.940019
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-CCU",
+   "value": 104.595544
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-HYD",
+   "value": 98.962131
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-20",
+   "period_end": "2026-07-26",
+   "series": "DEL-MAA",
+   "value": 103.51155
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "BLR-HYD",
+   "value": 98.120014
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "BOM-BLR",
+   "value": 99.844273
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "BOM-HYD",
+   "value": 93.521722
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "BOM-MAA",
+   "value": 101.606512
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "CCU-BLR",
+   "value": 95.690636
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-BLR",
+   "value": 104.935218
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-BOM",
+   "value": 104.053185
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-CCU",
+   "value": 106.866483
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-HYD",
+   "value": 98.094619
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-07-27",
+   "period_end": "2026-08-02",
+   "series": "DEL-MAA",
+   "value": 105.040487
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "BLR-HYD",
+   "value": 96.827652
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "BOM-BLR",
+   "value": 100.132733
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "BOM-HYD",
+   "value": 92.101382
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "BOM-MAA",
+   "value": 101.631401
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "CCU-BLR",
+   "value": 95.802691
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-BLR",
+   "value": 107.299029
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-BOM",
+   "value": 106.964147
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-CCU",
+   "value": 109.545906
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-HYD",
+   "value": 97.94922
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-03",
+   "period_end": "2026-08-09",
+   "series": "DEL-MAA",
+   "value": 107.07975
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "BLR-HYD",
+   "value": 94.344317
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "BOM-BLR",
+   "value": 101.841151
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "BOM-HYD",
+   "value": 90.141502
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "BOM-MAA",
+   "value": 102.769626
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "CCU-BLR",
+   "value": 95.813707
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-BLR",
+   "value": 109.075868
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-BOM",
+   "value": 108.384187
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-CCU",
+   "value": 112.898046
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-HYD",
+   "value": 98.375371
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-10",
+   "period_end": "2026-08-16",
+   "series": "DEL-MAA",
+   "value": 108.925417
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "BLR-HYD",
+   "value": 93.750637
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "BOM-BLR",
+   "value": 100.716417
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "BOM-HYD",
+   "value": 89.376045
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "BOM-MAA",
+   "value": 103.23924
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "CCU-BLR",
+   "value": 93.467243
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-BLR",
+   "value": 111.225061
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-BOM",
+   "value": 109.994142
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-CCU",
+   "value": 116.385094
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-HYD",
+   "value": 96.242782
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-17",
+   "period_end": "2026-08-23",
+   "series": "DEL-MAA",
+   "value": 110.860579
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "BLR-HYD",
+   "value": 92.410514
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "BOM-BLR",
+   "value": 101.626126
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "BOM-HYD",
+   "value": 88.679917
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "BOM-MAA",
+   "value": 103.694997
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "CCU-BLR",
+   "value": 92.198752
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-BLR",
+   "value": 112.840885
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-BOM",
+   "value": 112.668084
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-CCU",
+   "value": 118.623562
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-HYD",
+   "value": 94.856216
+  },
+  {
+   "index": "AIRIX",
+   "method": "direct",
+   "freq": "weekly",
+   "period_start": "2026-08-24",
+   "period_end": "2026-08-30",
+   "series": "DEL-MAA",
+   "value": 112.590425
+  }
+ ]
+}

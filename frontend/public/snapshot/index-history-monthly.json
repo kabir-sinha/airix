@@ -1,12 +1,18 @@
 [
  {
-  "date": "2026-07-31",
   "period_start": "2026-07-01",
-  "airix": 100.85
+  "date": "2026-07-31",
+  "airix": 100.85,
+  "airix_21": 101.09,
+  "airix_short_index": 100.85,
+  "airix_21_short_index": 101.09
  },
  {
-  "date": "2026-08-31",
   "period_start": "2026-08-01",
-  "airix": 103.99
+  "date": "2026-08-31",
+  "airix": 103.99,
+  "airix_21": 104.44,
+  "airix_short_index": 103.99,
+  "airix_21_short_index": 104.44
  }
 ]

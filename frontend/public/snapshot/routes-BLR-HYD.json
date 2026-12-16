@@ -23,7 +23,8 @@
  },
  "convenience_fee_avg": 333.0,
  "contribution_pp": -0.04,
- "contribution_rank": 9,
+ "contribution_rank": 8,
  "total_routes": 10,
- "dgca_weight_pct": 6.4
+ "basket_weight_pct": 6.4,
+ "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
 }

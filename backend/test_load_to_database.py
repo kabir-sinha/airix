@@ -3,13 +3,16 @@ test_load_to_database.py
 Loads a small set of pipeline outputs into the test database and checks
 what is stored.
 """
+import hashlib
 import math
 
 import pandas as pd
 import pytest
 
 import load_to_database
-from database import Base, engine, SessionLocal, PipelineRun, FareObservation, PeriodIndex, SoldOutRate
+from database import (
+    Base, engine, SessionLocal, PipelineRun, FareObservation, PeriodIndex, SoldOutRate, IndexSeries, DataVersion,
+)
 
 
 @pytest.fixture
@@ -26,6 +29,9 @@ def outputs(tmp_path, monkeypatch):
                    "series": "AIRIX", "value": 100.6}]).to_csv(tmp_path / "period_indices.csv", index=False)
     pd.DataFrame([{"collection_round": 2, "route": "DEL-BOM", "sold_out_rate": 0.05}]).to_csv(
         tmp_path / "soldout_rate_daily.csv", index=False)
+    pd.DataFrame([{"index": "AIRIX-21", "method": "short index", "freq": "monthly", "period_start": "2026-07-01",
+                   "period_end": "2026-07-31", "series": "All-India", "value": 101.03}]).to_csv(
+        tmp_path / "index_series.csv", index=False)
     base = {
         "collection_round": 2, "route": "DEL-BOM", "airline": "IndiGo", "flight": "6E101", "channel": "OTA",
         "departure_date": "2026-07-03", "collection_time": "2026-07-02", "booking_horizon": "T+1",
@@ -55,6 +61,15 @@ def test_outputs_are_stored(outputs):
         assert run.data_quality_pct == 50.0
         assert session.query(PeriodIndex).one().value == 100.6
         assert session.query(SoldOutRate).one().sold_out_rate == 0.05
+        stored = session.query(IndexSeries).one()
+        assert (stored.index_name, stored.method, stored.series, stored.value) == (
+            "AIRIX-21", "short index", "All-India", 101.03)
+        stamp = session.query(DataVersion).one()
+        expected = hashlib.sha256(load_to_database.HERE.joinpath("fares_cleaned.csv").read_bytes()).hexdigest()
+        assert stamp.fares_cleaned_sha256 == expected
+        assert stamp.data_as_of == "2026-07-02"          # the last collection day
+        assert stamp.method_version == "1.1"
+        assert stamp.run_id == run.id
     finally:
         session.close()
 

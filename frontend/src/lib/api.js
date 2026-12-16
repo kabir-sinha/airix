@@ -16,10 +16,20 @@ export function onSnapshotChange(listener) {
 /**
  * File name of an API path in the published snapshot (public/snapshot/), the
  * same rule as backend/export_snapshot.py: "/api/routes/DEL-BOM" ->
- * "routes-DEL-BOM.json", "/api/index/history?freq=weekly" -> "index-history-weekly.json".
+ * "routes-DEL-BOM.json", "/api/index/history?freq=weekly" -> "index-history-weekly.json",
+ * "/api/download/series?freq=daily&format=csv" -> "download-series-daily.csv".
  */
 export function snapshotName(path) {
-  return `${path.replace(/^\/api\//, "").replace("?freq=", "-").replaceAll("/", "-")}.json`;
+  const [route, query = ""] = path.replace(/^\/api\//, "").split("?");
+  const params = new URLSearchParams(query);
+  const freq = params.get("freq");
+  return `${route.replaceAll("/", "-")}${freq ? `-${freq}` : ""}.${params.get("format") || "json"}`;
+}
+
+/** Link to a download (series or routes, by frequency, csv or json): the live API, or the snapshot copy. */
+export function downloadHref(dataset, freq, format, fromSnapshot) {
+  const path = `/api/download/${dataset}?freq=${freq}&format=${format}`;
+  return fromSnapshot ? `/snapshot/${snapshotName(path)}` : `${API_URL}${path}`;
 }
 
 /**
@@ -51,7 +61,7 @@ export async function fetchJson(path) {
 
 /**
  * Fetches the detail record (fares, index, lead-time measures, sold-out
- * rate, contribution, DGCA weight) for every tracked route. There is no bulk
+ * rate, contribution, basket weight) for every tracked route. There is no bulk
  * endpoint, so this calls /api/routes/{route} once per route.
  */
 export async function fetchAllRouteDetails() {

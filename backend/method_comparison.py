@@ -48,12 +48,15 @@ SCENARIO_NOTES = {
 }
 
 
-def current_method(sim, weights):
+def current_method(sim, weights, counts=None):
+    """AIRIX by the current method; appends the number of flagged quotes to `counts` if given."""
     recorded = ~np.isnan(sim.fare)
     eligible = recorded & ~sim.sold_out
-    flagged = outlier_mask(np.where(eligible, sim.fare, np.nan))
-    usable = eligible & ~flagged
     route_ids = sim.items["route_id"].to_numpy()
+    flagged = outlier_mask(np.where(eligible, sim.fare, np.nan), route_ids)
+    usable = eligible & ~flagged
+    if counts is not None:
+        counts.append(int(flagged.sum()))
     _, _, _, route_idx = index_from_panel(sim.fare, usable, route_ids, len(ROUTES))
     return airix_series(route_idx, ROUTES, weights)
 
@@ -94,17 +97,19 @@ def main():
     results = {}
     for name, scenario in SCENARIOS.items():
         scores = {"v1.0": [], "current": []}
+        flags = []
         for run in range(RUNS):
             sim = simulate(seed=FIRST_SEED + run, scenario=scenario)
             truth = true_airix(sim, weights)
             scores["v1.0"].append(score(v1_method(sim, weights), truth))
-            scores["current"].append(score(current_method(sim, weights), truth))
+            scores["current"].append(score(current_method(sim, weights, flags), truth))
         results[name] = {
             "description": SCENARIO_NOTES[name],
             **{method: {metric: round(float(np.mean([s[metric] for s in runs])), 4)
                         for metric in ("mae", "rmse", "bias", "day_to_day_noise")}
                for method, runs in scores.items()},
         }
+        results[name]["current"]["flagged_quotes_per_run"] = round(float(np.mean(flags)), 1)
         v1, cur = results[name]["v1.0"], results[name]["current"]
         print(f"{name:30s} MAE {v1['mae']:.2f} -> {cur['mae']:.2f}   RMSE {v1['rmse']:.2f} -> {cur['rmse']:.2f}"
               f"   bias {v1['bias']:+.2f} -> {cur['bias']:+.2f}"
@@ -120,10 +125,12 @@ def main():
             "rmse": "root mean squared error against the true AIRIX",
             "bias": "mean error (computed - true)",
             "day_to_day_noise": "root mean square error of the day-on-day change",
+            "flagged_quotes_per_run": "outliers flagged by the current method, mean per run",
         },
         "methods": {
             "v1.0": "pooled route base; sold-out and outlier quotes kept; rounded to 0.1 before aggregation",
-            "current": "matched-item Jevons; sold-out, missing and flagged quotes imputed; no rounding",
+            "current": "matched-item Jevons; sold-out, missing and flagged quotes imputed; no rounding; "
+                       "outliers by the same-day price-change check",
         },
         "scenarios": results,
     }

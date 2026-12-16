@@ -13,6 +13,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -47,7 +48,9 @@ def read_summary(run_dir):
 def test_headline_numbers(run_dir):
     summary = read_summary(run_dir)
     assert summary["Latest day"] == "2026-08-31"
-    assert float(summary["AIRIX"]) == 105.6
+    assert float(summary["AIRIX-21"]) == 106.8
+    assert float(summary["AIRIX-21 change vs previous day"]) == -0.2
+    assert float(summary["AIRIX"]) == 105.7
     assert float(summary["Change vs previous day"]) == -0.1
     assert int(summary["Routes tracked"]) == 10
     assert int(summary["Items in the index"]) == 360
@@ -56,7 +59,7 @@ def test_headline_numbers(run_dir):
 
 def test_quality_counts(run_dir):
     cleaned = pd.read_csv(run_dir / "fares_cleaned.csv")
-    assert cleaned["quality_status"].value_counts().to_dict() == {"Valid": 21090, "Imputed": 1144, "Flagged": 86}
+    assert cleaned["quality_status"].value_counts().to_dict() == {"Valid": 21083, "Imputed": 1144, "Flagged": 93}
 
 
 def test_recovery_test_metrics(run_dir):
@@ -64,9 +67,9 @@ def test_recovery_test_metrics(run_dir):
     assert metrics["name"] == "recovery test"
     assert metrics["data_source"] == "simulated_true_index"
     assert metrics["periods_compared"] == 62
-    assert metrics["mae"] == pytest.approx(0.2171, abs=1e-4)
-    assert metrics["rmse"] == pytest.approx(0.2635, abs=1e-4)
-    assert metrics["bias"] == pytest.approx(0.0222, abs=1e-4)
+    assert metrics["mae"] == pytest.approx(0.2196, abs=1e-4)
+    assert metrics["rmse"] == pytest.approx(0.2618, abs=1e-4)
+    assert metrics["bias"] == pytest.approx(0.0221, abs=1e-4)
 
 
 def test_dgca_weights(run_dir):
@@ -104,3 +107,106 @@ def test_lead_time_measures(run_dir):
     assert lead.loc["DEL-BOM", "lead_time_elasticity"] == pytest.approx(-0.1808, abs=1e-4)
     assert lead["lead_time_elasticity"].between(-0.25, -0.12).all()
     assert (lead["premium_t1_pct"] > lead["premium_t21_pct"]).all()
+
+
+def all_india(series, index_name, method="direct", freq="daily"):
+    rows = series[(series["index"] == index_name) & (series["method"] == method)
+                  & (series["freq"] == freq) & (series["series"] == "All-India")]
+    return rows.set_index("period_start")["value"]
+
+
+def test_index_series_matches_the_published_trend(run_dir):
+    series = pd.read_csv(run_dir / "index_series.csv")
+    airix = pd.read_csv(run_dir / "airix_trend.csv")["airix"]
+    assert all_india(series, "AIRIX").to_numpy() == pytest.approx(airix.to_numpy(), abs=1e-9)
+    assert all_india(series, "AIRIX-21").iloc[-1] == pytest.approx(106.7789, abs=1e-4)
+
+
+def test_monthly_short_index(run_dir):
+    series = pd.read_csv(run_dir / "index_series.csv")
+    short_21 = all_india(series, "AIRIX-21", "short index", "monthly")
+    short = all_india(series, "AIRIX", "short index", "monthly")
+    assert short_21.index.tolist() == ["2026-07-01", "2026-08-01"]
+    assert short_21.round(2).tolist() == [101.09, 104.44]
+    assert short.round(2).tolist() == [100.85, 103.99]
+    # Every item is priced in both months, so the chain equals the direct monthly values.
+    assert short.to_numpy() == pytest.approx(all_india(series, "AIRIX", "direct", "monthly").to_numpy())
+
+
+def test_airix_21_uses_only_t21_quotes(run_dir, tmp_path):
+    """Changing every other horizon leaves AIRIX-21 as it is; changing T+21 moves it."""
+    def rerun(change):
+        work = tmp_path / change
+        shutil.copytree(run_dir, work)
+        cleaned = pd.read_csv(work / "fares_cleaned.csv")
+        t21 = cleaned["booking_horizon"] == "T+21"
+        rows = t21 if change == "t21" else ~t21
+        # A different movement for each item and day, so no change cancels in the relatives.
+        factor = 1 + (cleaned["collection_round"] % 5) * 0.03 + (cleaned.index % 7) * 0.01
+        cleaned.loc[rows, "total_fare"] *= factor[rows]
+        cleaned.to_csv(work / "fares_cleaned.csv", index=False)
+        subprocess.run([sys.executable, "calculate_index.py"], cwd=work, check=True, capture_output=True)
+        return pd.read_csv(work / "index_series.csv")
+
+    original = pd.read_csv(run_dir / "index_series.csv")
+    other_horizons = rerun("others")
+    headline = original["index"] == "AIRIX-21"
+    assert other_horizons[headline]["value"].to_numpy() == pytest.approx(original[headline]["value"].to_numpy(),
+                                                                         rel=1e-12)
+    assert not np.allclose(other_horizons[~headline]["value"], original[~headline]["value"])
+    t21_moved = rerun("t21")
+    assert not np.allclose(t21_moved[headline]["value"], original[headline]["value"])
+
+
+def test_basket_file_is_the_dgca_basket(run_dir):
+    basket = pd.read_csv(run_dir / "config" / "basket.csv").set_index("route")["weight"]
+    weights = pd.read_csv(run_dir / "route_weights.csv").set_index("route")["weight"]
+    assert basket.to_dict() == weights.to_dict()
+
+
+@pytest.mark.parametrize("cutoff_round, cutoff_date", [(31, "2026-07-31"), (46, "2026-08-15")])
+def test_no_revision_when_later_days_arrive(run_dir, tmp_path, cutoff_round, cutoff_date):
+    """
+    Data truncated at a day give, for every earlier date, the same statuses
+    and the same daily, weekly and monthly values (AIRIX, AIRIX-21, every
+    route) as the full run.
+    """
+    work = tmp_path / f"to_{cutoff_round}"
+    shutil.copytree(run_dir, work)
+    for name in ("fares_synthetic.csv", "round_dates.csv"):
+        table = pd.read_csv(work / name)
+        table[table["collection_round"] <= cutoff_round].to_csv(work / name, index=False)
+    for stage in ("clean_data.py", "calculate_index.py"):
+        subprocess.run([sys.executable, stage], cwd=work, check=True, capture_output=True)
+
+    full_quotes = pd.read_csv(run_dir / "fares_cleaned.csv")
+    part_quotes = pd.read_csv(work / "fares_cleaned.csv")
+    earlier = full_quotes[full_quotes["collection_round"] <= cutoff_round].reset_index(drop=True)
+    assert part_quotes["quality_status"].tolist() == earlier["quality_status"].tolist()
+
+    key = ["index", "method", "freq", "period_start", "period_end", "series"]
+    full = pd.read_csv(run_dir / "index_series.csv")
+    part = pd.read_csv(work / "index_series.csv")
+    expected = full[full["period_end"] <= cutoff_date].set_index(key)["value"].sort_index()
+    published = part.set_index(key)["value"].sort_index()
+    assert published.index.equals(expected.index)
+    assert (published.to_numpy() == expected.to_numpy()).all()   # identical, not approximately equal
+    assert set(part["freq"]) == {"daily", "weekly", "monthly"}
+
+
+def test_two_rebuilds_publish_byte_identical_files(run_dir, tmp_path):
+    """Loading and exporting the same data twice gives the same snapshot and download files."""
+    import hashlib
+    import os
+
+    work = tmp_path / "rebuild" / "backend"
+    shutil.copytree(run_dir, work)
+    env = {**os.environ, "AIRIX_DB_URL": f"sqlite:///{work / 'rebuild.db'}"}
+    snapshot = work.parent / "frontend" / "public" / "snapshot"
+    hashes = []
+    for _ in range(2):
+        for stage in ("load_to_database.py", "export_snapshot.py"):
+            subprocess.run([sys.executable, stage], cwd=work, env=env, check=True, capture_output=True)
+        hashes.append({p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(snapshot.iterdir())})
+    assert len(hashes[0]) == 35
+    assert hashes[0] == hashes[1]

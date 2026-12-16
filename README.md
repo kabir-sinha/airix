@@ -15,18 +15,19 @@ A statistical price index for Indian domestic airfares, built for Smart India Ha
 
 | Measure | Value | Source |
 |---|---|---|
-| AIRIX, latest day (base 1–7 July 2026 = 100) | 101.8 | `backend/airix_summary.txt` |
-| Change on the previous day | −1.2 points | `backend/airix_summary.txt` |
+| AIRIX, latest day, 31 August 2026 (base 1–7 July 2026 = 100) | 105.6 | `backend/airix_summary.txt` |
+| Change on the previous day | −0.1 points | `backend/airix_summary.txt` |
 | Routes in the basket | 10 | `backend/route_weights.csv` |
-| Fare observations | 5,250 | `backend/fares_cleaned.csv` |
-| Observations passing every quality check | 95.2 % (4,997) | `backend/fares_cleaned.csv` |
-| Back-test, 35 days: MAE / RMSE / MAPE | 0.92 / 1.09 points / 0.91 % | `backend/backtest_summary.json` |
-| Heaviest route weights (DGCA traffic) | DEL-BOM 21.1 %, DEL-BLR 15.0 % | `backend/route_weights.csv` |
-| Automated tests | 69 | `backend/test_*.py` |
+| Items tracked daily (route × airline × flight × horizon × channel) | 360 | `backend/airix_summary.txt` |
+| Fare quotes | 22,320 | `backend/fares_cleaned.csv` |
+| Quotes by status | Valid 21,090 (94.5 %), imputed 1,144, flagged 86, excluded 0 | `backend/fares_cleaned.csv` |
+| Index error against v1.0 (simulation, 200 runs) | MAE 0.41 → 0.23 points; with 20 % of T+1 and T+7 quotes missing, 0.61 → 0.24 | `backend/method_comparison.json` |
+| Heaviest route weights (DGCA traffic, November 2025–October 2026) | DEL-BOM 21.0 %, DEL-BLR 15.1 % | `backend/route_weights.csv` |
+| Automated tests | 83 | `backend/test_*.py` |
 
 ## What it does
 
-- **Collects** fares for 10 city pairs, 3 airlines and 5 booking horizons (T+45, T+30, T+15, T+7, T+1).
+- **Collects** fares for 10 city pairs, 3 airlines with 2 flights each and 6 booking horizons (T+45, T+30, T+21, T+15, T+7, T+1).
 - **Cleans** every observation with a recorded status and reason: valid, flagged (sold out, outlier) or excluded (missing, duplicate).
 - **Indexes** each route with the Jevons formula, the geometric mean of price relatives, against a 7-day base period. MoSPI compiles elementary indices in CPI (base 2024 = 100) with the Jevons index (short index formula) ([MoSPI FAQ on the CPI 2024 series](https://www.mospi.gov.in/uploads/documents/documents/1770891066052-Annexure_V.pdf)).
 - **Weights** routes by DGCA passenger traffic, so DEL-BOM moves the index more than a thin route.

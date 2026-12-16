@@ -27,6 +27,7 @@ chained month on month, section 4.6.1.1). Weekly and monthly values cover
 complete periods only.
 """
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -36,8 +37,8 @@ from basket import check_routes_in_data, read_basket
 from clean_data import BASE_DAYS, ITEM_KEY
 from index_math import (
     complete_periods, horizon_premium_pct, item_base_prices, item_relatives,
-    lead_time_elasticity, period_route_index, route_contributions, route_index, short_index_chain,
-    weighted_airix,
+    ELEMENTARY_FORMULAS, lead_time_elasticity, period_route_index, route_contributions, route_index,
+    route_index_by_formula, short_index_chain, weighted_airix,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -109,6 +110,24 @@ def index_series_rows(name, relatives, route_idx, route_ids, routes, weights, da
     return rows
 
 
+def sensitivity_rows(name, base, relatives, route_ids, routes, weights):
+    """
+    Latest-day value of one index under each elementary formula with the
+    basket weights, and under Jevons with equal weights.
+    """
+    rows = []
+    for formula in ELEMENTARY_FORMULAS:
+        values = route_index_by_formula(relatives, base, route_ids, len(routes), formula)[:, -1]
+        by_route = {r: float(v) for r, v in zip(routes, values) if not np.isnan(v)}
+        rows.append({"index": name, "formula": formula, "weights": "basket",
+                     "value": weighted_airix(by_route, weights)})
+    jevons = route_index(relatives, route_ids, len(routes))[:, -1]
+    by_route = {r: float(v) for r, v in zip(routes, jevons) if not np.isnan(v)}
+    equal = {r: 1 / len(weights) for r in weights}
+    rows.append({"index": name, "formula": "Jevons", "weights": "equal", "value": weighted_airix(by_route, equal)})
+    return rows
+
+
 def lead_time_measures(latest):
     """Lead-time curve, elasticity, premiums and the T+21 fare for one route on one day (Valid quotes)."""
     days = latest["booking_horizon"].str.replace("T+", "", regex=False).astype(int)
@@ -148,7 +167,7 @@ def main():
 
     # AIRIX-21: the same method on the T+21 items only.
     headline = (items["booking_horizon"] == HEADLINE_HORIZON).to_numpy()
-    _, relatives_21, _, route_idx_21 = index_from_panel(
+    base_21, relatives_21, _, route_idx_21 = index_from_panel(
         fares[headline], usable[headline], route_ids[headline], len(routes))
     airix_21 = airix_series(route_idx_21, routes, weights)
 
@@ -201,6 +220,15 @@ def main():
     contrib.to_csv(HERE / "route_contributions.csv")
     periods.to_csv(HERE / "period_indices.csv", index=False)
     series.to_csv(HERE / "index_series.csv", index=False)
+    sensitivity = {
+        "date": dates[current],
+        "rows": [{**row, "value": round(row["value"], 4)} for row in
+                 sensitivity_rows(HEADLINE, base_21, relatives_21, route_ids[headline], routes, weights)
+                 + sensitivity_rows(COMPOSITE, base, relatives, route_ids, routes, weights)],
+    }
+    with open(HERE / "sensitivity.json", "w") as f:
+        json.dump(sensitivity, f, indent=2)
+        f.write("\n")
     sold_out.to_csv(HERE / "soldout_rate_daily.csv", index=False)
     lead.astype(float).round(4).to_csv(HERE / "leadtime_by_route.csv")  # published as is, not aggregated
 
@@ -223,7 +251,7 @@ def main():
     print("\nLead-time measures, latest day:")
     print(lead[["lead_time_elasticity", "premium_t21_pct", "premium_t1_pct", "sold_out_rate_pct"]].round(3))
     print("\nSaved: route_indices_by_round.csv, airix_trend.csv, route_contributions.csv, period_indices.csv,"
-          " index_series.csv, soldout_rate_daily.csv, leadtime_by_route.csv, airix_summary.txt")
+          " index_series.csv, sensitivity.json, soldout_rate_daily.csv, leadtime_by_route.csv, airix_summary.txt")
 
 
 if __name__ == "__main__":

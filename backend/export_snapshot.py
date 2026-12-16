@@ -46,6 +46,8 @@ def snapshot_responses():
         "/api/backtest": main.get_backtest(),
         "/api/sold-out": main.get_sold_out(),
         "/api/metadata": main.get_metadata(),
+        "/api/sensitivity": main.get_sensitivity(),
+        "/api/cpi-comparison": main.get_cpi_comparison(),
     }
     for freq in main.FREQUENCIES:
         responses[f"/api/index/history?freq={freq}"] = main.get_index_history(freq)

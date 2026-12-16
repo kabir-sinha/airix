@@ -127,6 +127,36 @@ def route_index(relatives, route_ids, n_routes):
         return 100 * np.exp(totals / counts)
 
 
+ELEMENTARY_FORMULAS = ("Jevons", "Dutot", "Carli")
+
+
+def route_index_by_formula(relatives, base, route_ids, n_routes, formula):
+    """
+    Routes x days under an elementary formula, over the item relatives
+    present each day (observed or imputed):
+    Jevons 100 x geometric mean of relatives; Carli 100 x arithmetic mean of
+    relatives; Dutot 100 x sum of prices / sum of base prices, where an
+    item's price is its base price x relative.
+    """
+    if formula == "Jevons":
+        return route_index(relatives, route_ids, n_routes)
+    if formula not in ELEMENTARY_FORMULAS:
+        raise ValueError(f"formula must be one of {ELEMENTARY_FORMULAS}")
+    route_ids = np.asarray(route_ids)
+    present = ~np.isnan(relatives)
+    if formula == "Carli":
+        numerator, denominator = np.where(present, relatives, 0.0), present.astype(float)
+    else:
+        numerator = np.where(present, relatives * base[:, None], 0.0)
+        denominator = np.where(present, base[:, None], 0.0)
+    totals = np.zeros((n_routes, relatives.shape[1]))
+    weights = np.zeros((n_routes, relatives.shape[1]))
+    np.add.at(totals, route_ids, numerator)
+    np.add.at(weights, route_ids, denominator)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return 100 * totals / weights
+
+
 def weighted_airix(route_indices: dict, weights: dict):
     """
     Young aggregation: sum of weight x route index. With every weighted route

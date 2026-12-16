@@ -5,11 +5,14 @@ annotated-types==0.8.0
 anyio==4.14.2
 APScheduler==3.11.0
 click==8.5.0
+et_xmlfile==2.0.0
 fastapi==0.141.1
 greenlet==3.5.5
 h11==0.16.0
 idna==3.19
 numpy==2.5.2
+openpyxl==3.1.5
+defusedxml==0.7.1  # openpyxl uses it to parse workbooks safely
 pandas==3.0.5
 pydantic==2.13.5
 pydantic_core==2.46.5

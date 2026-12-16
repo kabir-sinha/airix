@@ -12,7 +12,7 @@ import pytest
 from index_math import (
     complete_periods, horizon_premium_pct, item_base_prices, item_relatives, jevons_index,
     lead_time_elasticity, normalise_weights, period_route_index, price_relative, rebase,
-    route_contributions, route_index, short_index_chain, weighted_airix,
+    route_contributions, route_index, route_index_by_formula, short_index_chain, weighted_airix,
 )
 
 
@@ -179,6 +179,31 @@ def test_period_index_is_geometric_mean_of_item_relatives():
     # item 0: gmean(1, 1.21) = 1.1; item 1: 1.0; route: 100 x gmean(1.1, 1.0)
     value = period_route_index(relatives, np.array([0, 0]), 1, [0, 1])[0]
     assert value == pytest.approx(100 * math.sqrt(1.1))
+
+
+# ---- elementary formulas (sensitivity) ----
+
+def test_jevons_dutot_and_carli_on_a_worked_example():
+    # Two items on one route: base prices 1000 and 3000, relatives 2.0 and 0.5.
+    base = np.array([1000.0, 3000.0])
+    relatives = np.array([[2.0], [0.5]])
+    ids = np.array([0, 0])
+    assert route_index_by_formula(relatives, base, ids, 1, "Jevons")[0, 0] == pytest.approx(100.0)
+    assert route_index_by_formula(relatives, base, ids, 1, "Carli")[0, 0] == pytest.approx(125.0)
+    # Dutot: (2000 + 1500) / (1000 + 3000) = 0.875
+    assert route_index_by_formula(relatives, base, ids, 1, "Dutot")[0, 0] == pytest.approx(87.5)
+
+
+def test_formulas_skip_items_without_a_relative():
+    base = np.array([1000.0, 3000.0])
+    relatives = np.array([[1.2], [np.nan]])
+    for formula in ("Jevons", "Dutot", "Carli"):
+        assert route_index_by_formula(relatives, base, np.array([0, 0]), 1, formula)[0, 0] == pytest.approx(120.0)
+
+
+def test_unknown_formula_is_rejected():
+    with pytest.raises(ValueError):
+        route_index_by_formula(np.ones((1, 1)), np.ones(1), np.array([0]), 1, "Fisher")
 
 
 # ---- monthly short index (Expert Group 4.6.1.1) ----

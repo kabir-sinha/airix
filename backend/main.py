@@ -20,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func
 
 import basket
+import official_cpi
 from calculate_index import (
     ALL_INDIA, COMPOSITE, DIRECT, HEADLINE, HEADLINE_HORIZON, HORIZON_ORDER, SHORT_INDEX, lead_time_measures,
 )
@@ -411,6 +412,50 @@ def get_heatmap(freq: str = "weekly"):
         }
     finally:
         session.close()
+
+
+@app.get("/api/sensitivity")
+def get_sensitivity():
+    """
+    Latest AIRIX-21 and AIRIX under the Jevons, Dutot and Carli elementary
+    formulas with the basket weights, and under Jevons with equal weights;
+    with the method comparison over simulated runs (method_comparison.json).
+    """
+    path = DATA_DIR / "sensitivity.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="No sensitivity results. Run calculate_index.py first.")
+    with open(path) as f:
+        latest = json.load(f)
+    comparison = None
+    comparison_path = DATA_DIR / "method_comparison.json"
+    if comparison_path.exists():
+        with open(comparison_path) as f:
+            study = json.load(f)
+        comparison = {
+            "runs_per_scenario": study["runs_per_scenario"],
+            "scenarios": [{"scenario": name, "description": s["description"], "v1.0": s["v1.0"],
+                           "current": s["current"]} for name, s in study["scenarios"].items()],
+        }
+    return {"date": latest["date"], "latest": latest["rows"], "method_comparison": comparison}
+
+
+@app.get("/api/cpi-comparison")
+def get_cpi_comparison():
+    """
+    The CPI 2024 all-India Airfare item index (07.3.3.1.2.01), from a file
+    placed by hand in backend/data_official/, beside the AIRIX monthly values.
+    Shown side by side only; no error metric is computed.
+    """
+    session = SessionLocal()
+    try:
+        latest = get_latest_run(session)
+        monthly = {}
+        for field, name in (("airix_21", HEADLINE), ("airix", COMPOSITE)):
+            for row in series_values(session, latest.id, name, DIRECT, "monthly"):
+                monthly.setdefault(row.period_start[:7], {"airix_21": None, "airix": None})[field] = round(row.value, 2)
+    finally:
+        session.close()
+    return official_cpi.comparison(monthly, folder=DATA_DIR / "data_official")
 
 
 @app.get("/api/metadata")

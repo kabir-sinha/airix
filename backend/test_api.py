@@ -308,3 +308,42 @@ def test_cors_allows_get_from_dashboard_only():
     assert post.status_code == 400
     other = client.get("/api/summary", headers={"Origin": "http://example.com"})
     assert "access-control-allow-origin" not in other.headers
+
+
+# ---- sensitivity and CPI comparison ----
+
+def test_sensitivity_lists_each_formula_and_weighting(monkeypatch, tmp_path):
+    rows = [{"index": i, "formula": f, "weights": w, "value": 100.0}
+            for i in ("AIRIX-21", "AIRIX") for f, w in
+            (("Jevons", "basket"), ("Dutot", "basket"), ("Carli", "basket"), ("Jevons", "equal"))]
+    (tmp_path / "sensitivity.json").write_text(json.dumps({"date": "2026-08-31", "rows": rows}))
+    (tmp_path / "method_comparison.json").write_text(json.dumps({
+        "runs_per_scenario": 200,
+        "scenarios": {"base": {"description": "the published model", "v1.0": {"mae": 0.41}, "current": {"mae": 0.23}}},
+    }))
+    monkeypatch.setattr(main, "DATA_DIR", tmp_path)
+    body = client.get("/api/sensitivity").json()
+    assert body["date"] == "2026-08-31" and body["latest"] == rows
+    assert body["method_comparison"]["scenarios"][0]["current"] == {"mae": 0.23}
+
+
+def test_sensitivity_without_results_is_404(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "DATA_DIR", tmp_path)
+    assert client.get("/api/sensitivity").status_code == 404
+
+
+def test_cpi_comparison_without_a_file_says_where_to_place_it(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "DATA_DIR", tmp_path)
+    body = client.get("/api/cpi-comparison").json()
+    assert body["available"] is False and body["place_file_in"] == "backend/data_official/"
+
+
+def test_cpi_comparison_shows_the_file_beside_airix_monthly_values(monkeypatch, tmp_path):
+    (tmp_path / "data_official").mkdir()
+    (tmp_path / "data_official" / "cpi.csv").write_text("month,value\n2026-07,181.0\n")
+    monkeypatch.setattr(main, "DATA_DIR", tmp_path)
+    body = client.get("/api/cpi-comparison").json()
+    (row,) = body["rows"]
+    assert row["cpi_index"] == 181.0
+    assert row["airix_21"] == round(all_india({"DEL-BOM": 101.9, "DEL-BLR": 99.1}), 2)
+    assert body["source"] == "cpi.csv" and body["first_month"] == body["last_month"] == "2026-07"

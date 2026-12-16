@@ -1,0 +1,10 @@
+# Airport charges per departing passenger, in rupees: demonstration values, not
+# published tariffs. udf = user development fee, asf = aviation security fee.
+# Charged at the origin airport of a one-way domestic journey.
+airport,udf,asf
+DEL,140,236
+BOM,175,236
+BLR,310,236
+HYD,285,236
+MAA,270,236
+CCU,125,236

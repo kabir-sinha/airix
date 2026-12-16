@@ -1,99 +1,115 @@
 """
 clean_data.py
-Reads the demonstration fare data, applies the quality checks and writes
-fares_cleaned.csv with a status and reason for every observation.
-Excluded observations (missing fare, duplicate) are removed from the
-index; flagged observations (sold out, outlier) are retained and marked.
+Reads the demonstration quotes, applies the quality checks and writes
+fares_cleaned.csv with a status and a reason for every quote.
+
+Statuses
+- Valid: used in the index as quoted.
+- Imputed: sold out or missing; the index imputes the item's relative.
+- Flagged: an outlier; kept in the audit trail, left out of the index and
+  imputed there like a missing quote.
+- Excluded: a duplicate; only the first quote of a duplicate key is used.
+
+Outliers: robust z of the log fare per item over time, with the median and
+the median absolute deviation (MAD) scaled by 1.4826; |z| > 3.5 is flagged.
 The checks are pure functions, tested in test_clean_data.py.
 """
 
+import warnings
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 
+ITEM_KEY = ["route", "airline", "flight", "booking_horizon", "channel"]
+DUPLICATE_KEY = ["collection_time", *ITEM_KEY]
+MAD_SCALE = 1.4826
+ROBUST_Z_THRESHOLD = 3.5
 
-def merge_scraped(synthetic_df, scraped_df):
+REASON_DUPLICATE = "Duplicate quote: first quote kept"
+REASON_MISSING = "Missing fare: imputed in the index"
+REASON_SOLD_OUT = "Sold out at collection time: imputed in the index"
+REASON_OUTLIER = "Outlier: robust z of log fare beyond 3.5 for this item; imputed in the index"
+
+
+def robust_z(log_fares):
     """
-    Appends scraped observations to the demonstration dataset, in the latest
-    collection round and with new record_ids. Not called by default: see
-    the note in __main__.
+    Robust z of each value against its row (one item over time): (x - median)
+    / (1.4826 x MAD). NaN values are ignored and stay NaN. A row with MAD 0
+    gives z 0 for values at the median and infinity for any other value.
     """
-    if scraped_df.empty:
-        return synthetic_df
-    latest_round = synthetic_df["collection_round"].max()
-    next_id = synthetic_df["record_id"].max() + 1
-
-    scraped_df = scraped_df.copy()
-    scraped_df["collection_round"] = latest_round
-    scraped_df["record_id"] = range(next_id, next_id + len(scraped_df))
-    return pd.concat([synthetic_df, scraped_df], ignore_index=True)
-
-
-def flag_missing_fares(df):
-    df = df.copy()
-    missing_fare = df["total_fare"].isna()
-    df.loc[missing_fare, "quality_status"] = "Excluded"
-    df.loc[missing_fare, "exclusion_reason"] = "Missing fare"
-    return df
+    log_fares = np.asarray(log_fares, dtype=float)
+    with np.errstate(invalid="ignore", divide="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN rows have no median
+        median = np.nanmedian(log_fares, axis=1, keepdims=True)
+        mad = MAD_SCALE * np.nanmedian(np.abs(log_fares - median), axis=1, keepdims=True)
+        deviation = log_fares - median
+        z = np.where(deviation == 0, 0.0, deviation / mad)
+    return np.where(np.isnan(log_fares), np.nan, z)
 
 
-def flag_sold_out(df):
-    df = df.copy()
-    sold_out = df["availability"] == "Sold Out"
-    df.loc[sold_out & (df["quality_status"] == "Valid"), "quality_status"] = "Flagged"
-    df.loc[sold_out & (df["exclusion_reason"] == ""), "exclusion_reason"] = "Sold out at collection time"
-    return df
+def outlier_mask(fares):
+    """True where |robust z| of the log fare exceeds the threshold (items x days)."""
+    with np.errstate(invalid="ignore"):
+        z = robust_z(np.log(fares))
+        return np.abs(z) > ROBUST_Z_THRESHOLD
+
+
+def _mark(df, mask, status, reason):
+    df.loc[mask, "quality_status"] = status
+    df.loc[mask, "exclusion_reason"] = reason
 
 
 def flag_duplicates(df):
     df = df.copy()
-    duplicate_mask = df.duplicated(
-        subset=["collection_round", "route", "airline", "flight", "booking_horizon"],
-        keep="first"
-    )
-    df.loc[duplicate_mask, "quality_status"] = "Excluded"
-    df.loc[duplicate_mask, "exclusion_reason"] = "Duplicate observation"
+    _mark(df, df.duplicated(subset=DUPLICATE_KEY, keep="first"), "Excluded", REASON_DUPLICATE)
+    return df
+
+
+def mark_missing(df):
+    df = df.copy()
+    _mark(df, (df["quality_status"] == "Valid") & df["total_fare"].isna(), "Imputed", REASON_MISSING)
+    return df
+
+
+def mark_sold_out(df):
+    df = df.copy()
+    _mark(df, (df["quality_status"] == "Valid") & (df["availability"] == "Sold Out"), "Imputed", REASON_SOLD_OUT)
     return df
 
 
 def flag_outliers(df):
+    """Robust z per item over time, on the quotes still Valid."""
     df = df.copy()
-    route_mean = df.groupby("route")["total_fare"].transform("mean")
-    route_std = df.groupby("route")["total_fare"].transform("std")
-
-    is_outlier = (df["total_fare"] - route_mean).abs() > 2.5 * route_std
-    still_valid = df["quality_status"] == "Valid"
-    outlier_mask = is_outlier & still_valid & route_std.notna() & (route_std != 0)
-
-    df.loc[outlier_mask, "quality_status"] = "Flagged"
-    df.loc[outlier_mask, "exclusion_reason"] = "Outlier fare for this route"
+    valid = df[df["quality_status"] == "Valid"]
+    if valid.empty:
+        return df
+    panel = valid.pivot_table(index=ITEM_KEY, columns="collection_time", values="total_fare", aggfunc="first")
+    flags = pd.DataFrame(outlier_mask(panel.to_numpy()), index=panel.index, columns=panel.columns)
+    flagged = flags.stack()
+    flagged = flagged[flagged].index
+    keys = pd.MultiIndex.from_frame(valid[ITEM_KEY + ["collection_time"]])
+    _mark(df, df.index.isin(valid.index[keys.isin(flagged)]), "Flagged", REASON_OUTLIER)
     return df
 
 
-if __name__ == "__main__":
-    synthetic = pd.read_csv(HERE / "fares_synthetic.csv")
-
-    # merge_scraped() is not called: fares from the bundled booking site run
-    # 60-100% above the demonstration data at every horizon, so merging them
-    # would move the index without any change in price. Calibrate the two
-    # sources to a comparable scale before merging.
-    df = synthetic
-
-    print(f"Loaded {len(df)} raw records.")
-
+def clean(df):
+    df = df.copy()
     df["quality_status"] = "Valid"
     df["exclusion_reason"] = ""
-
-    df = flag_missing_fares(df)
-    df = flag_sold_out(df)
     df = flag_duplicates(df)
-    df = flag_outliers(df)
+    df = mark_missing(df)
+    df = mark_sold_out(df)
+    return flag_outliers(df)
 
-    df.to_csv(HERE / "fares_cleaned.csv", index=False)
 
-    summary = df["quality_status"].value_counts()
+if __name__ == "__main__":
+    raw = pd.read_csv(HERE / "fares_synthetic.csv")
+    print(f"Loaded {len(raw)} quotes.")
+    cleaned = clean(raw)
+    cleaned.to_csv(HERE / "fares_cleaned.csv", index=False)
     print("\nData quality summary:")
-    print(summary)
-    print(f"\nSaved cleaned data to: fares_cleaned.csv")
+    print(cleaned["quality_status"].value_counts())
+    print("\nSaved cleaned data to: fares_cleaned.csv")

@@ -20,13 +20,14 @@ from playwright.sync_api import sync_playwright
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(SCRIPT_DIR, "..", "backend"))
-from fare_breakdown import split_total_fare  # noqa: E402
+from fare_breakdown import convenience_fee, split_total_fare  # noqa: E402
 
 MOCK_SITE_URL = f"file://{os.path.join(SCRIPT_DIR, 'mock_site', 'index.html')}"
 OUTPUT_FILE = os.path.join(SCRIPT_DIR, "..", "backend", "fares_scraped.csv")
+CHANNEL = "OTA"  # the bundled booking site is a travel-agency site
 
 ROUTES = [("DEL", "BOM"), ("DEL", "BLR")]
-HORIZONS = [45, 30, 15, 7, 1]                # days before departure
+HORIZONS = [45, 30, 21, 15, 7, 1]                # days before departure
 DELAY_RANGE_SECONDS = (1.0, 2.5)             # randomised pause between searches
 
 USER_AGENT = "AIRIX-research-scraper/1.0 (+https://github.com/kabir-sinha/airix)"
@@ -51,7 +52,7 @@ def scrape_one_search(page, origin, destination, days_out):
         flight_code = airline_text.split(" · ")[1] if " · " in airline_text else ""
         fare_text = card.query_selector("[data-testid='fare-price']").inner_text()
         fare = int(fare_text.replace("₹", "").replace(",", ""))
-        components = split_total_fare(fare)
+        components = split_total_fare(fare, origin)
 
         results.append({
             "route": f"{origin}-{destination}",
@@ -60,16 +61,14 @@ def scrape_one_search(page, origin, destination, days_out):
             "departure_date": departure_date,
             "collection_time": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "booking_horizon": f"T+{days_out}",
+            "channel": CHANNEL,
             "cabin": "Economy",
-            "base_fare": components["base_fare"],
-            "fuel_surcharge": components["fuel_surcharge"],
-            "udf": components["udf"],
-            "convenience_fee": components["convenience_fee"],
-            "gst": components["gst"],
+            "fare_class": "Lowest available economy",
+            **components,
             "total_fare": fare,
+            "convenience_fee": convenience_fee(CHANNEL),
             "availability": "Available",
             "source": "Scraped (technical demo site)",
-            "quality_status": "Valid",
         })
     return results
 

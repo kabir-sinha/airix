@@ -16,6 +16,7 @@ next-env.d.ts
 
 # Generated data
 *.db
+backend/fares_synthetic.csv
 *.sqlite
 *.sqlite3
 

@@ -3,7 +3,7 @@
  "freq": "weekly",
  "data_version": {
   "data_as_of": "2026-08-31",
-  "fares_cleaned_sha256": "250d52a11cd26ea4366d84adc33945924269abf6f6a17067b53360397506a9d6",
+  "fares_cleaned_sha256": "1c7fd0b3238295607b4180f36cac22d99bf5dd4ed1cdacd6682921bae0ecfc7d",
   "method_version": "1.1"
  },
  "classification": {
@@ -32,7 +32,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "All-India",
-   "value": 100.529452
+   "value": 100.368762
   },
   {
    "index": "AIRIX-21",
@@ -41,7 +41,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "All-India",
-   "value": 100.907175
+   "value": 100.924612
   },
   {
    "index": "AIRIX-21",
@@ -50,7 +50,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "All-India",
-   "value": 101.838068
+   "value": 101.649165
   },
   {
    "index": "AIRIX-21",
@@ -59,7 +59,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "All-India",
-   "value": 102.131027
+   "value": 101.933726
   },
   {
    "index": "AIRIX-21",
@@ -68,7 +68,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "All-India",
-   "value": 103.205245
+   "value": 103.093483
   },
   {
    "index": "AIRIX-21",
@@ -77,7 +77,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "All-India",
-   "value": 104.400567
+   "value": 104.219747
   },
   {
    "index": "AIRIX-21",
@@ -86,7 +86,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "All-India",
-   "value": 104.69357
+   "value": 104.481805
   },
   {
    "index": "AIRIX-21",
@@ -95,7 +95,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "All-India",
-   "value": 105.928901
+   "value": 105.627847
   },
   {
    "index": "AIRIX",
@@ -104,7 +104,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "All-India",
-   "value": 100.594473
+   "value": 100.436965
   },
   {
    "index": "AIRIX",
@@ -113,7 +113,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "All-India",
-   "value": 100.847383
+   "value": 100.781001
   },
   {
    "index": "AIRIX",
@@ -122,7 +122,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "All-India",
-   "value": 101.293129
+   "value": 101.270094
   },
   {
    "index": "AIRIX",
@@ -131,7 +131,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "All-India",
-   "value": 101.637143
+   "value": 101.608507
   },
   {
    "index": "AIRIX",
@@ -140,7 +140,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "All-India",
-   "value": 102.836205
+   "value": 102.763534
   },
   {
    "index": "AIRIX",
@@ -149,7 +149,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "All-India",
-   "value": 103.875036
+   "value": 103.832773
   },
   {
    "index": "AIRIX",
@@ -158,7 +158,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "All-India",
-   "value": 104.42844
+   "value": 104.408527
   },
   {
    "index": "AIRIX",
@@ -167,7 +167,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "All-India",
-   "value": 105.354909
+   "value": 105.310773
   }
  ]
 }

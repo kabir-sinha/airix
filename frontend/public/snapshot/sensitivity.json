@@ -1,0 +1,126 @@
+{
+ "date": "2026-08-31",
+ "latest": [
+  {
+   "index": "AIRIX-21",
+   "formula": "Jevons",
+   "weights": "basket",
+   "value": 106.6685
+  },
+  {
+   "index": "AIRIX-21",
+   "formula": "Dutot",
+   "weights": "basket",
+   "value": 106.8329
+  },
+  {
+   "index": "AIRIX-21",
+   "formula": "Carli",
+   "weights": "basket",
+   "value": 106.8321
+  },
+  {
+   "index": "AIRIX-21",
+   "formula": "Jevons",
+   "weights": "equal",
+   "value": 104.203
+  },
+  {
+   "index": "AIRIX",
+   "formula": "Jevons",
+   "weights": "basket",
+   "value": 105.6527
+  },
+  {
+   "index": "AIRIX",
+   "formula": "Dutot",
+   "weights": "basket",
+   "value": 105.7102
+  },
+  {
+   "index": "AIRIX",
+   "formula": "Carli",
+   "weights": "basket",
+   "value": 105.7979
+  },
+  {
+   "index": "AIRIX",
+   "formula": "Jevons",
+   "weights": "equal",
+   "value": 103.2769
+  }
+ ],
+ "method_comparison": {
+  "runs_per_scenario": 200,
+  "scenarios": [
+   {
+    "scenario": "base",
+    "description": "the published model",
+    "v1.0": {
+     "mae": 0.4112,
+     "rmse": 0.5212,
+     "bias": -0.0178,
+     "day_to_day_noise": 0.6837
+    },
+    "current": {
+     "mae": 0.2334,
+     "rmse": 0.2894,
+     "bias": -0.0076,
+     "day_to_day_noise": 0.3532,
+     "flagged_quotes_per_run": 95.4
+    }
+   },
+   {
+    "scenario": "sold_out_x2",
+    "description": "sold-out probability doubled",
+    "v1.0": {
+     "mae": 0.4112,
+     "rmse": 0.5212,
+     "bias": -0.0178,
+     "day_to_day_noise": 0.6837
+    },
+    "current": {
+     "mae": 0.2357,
+     "rmse": 0.2924,
+     "bias": -0.0086,
+     "day_to_day_noise": 0.3588,
+     "flagged_quotes_per_run": 93.4
+    }
+   },
+   {
+    "scenario": "noise_x2",
+    "description": "transient quote noise doubled (sd 8 %)",
+    "v1.0": {
+     "mae": 0.5456,
+     "rmse": 0.684,
+     "bias": -0.0147,
+     "day_to_day_noise": 0.9065
+    },
+    "current": {
+     "mae": 0.4377,
+     "rmse": 0.5438,
+     "bias": 0.0002,
+     "day_to_day_noise": 0.7063,
+     "flagged_quotes_per_run": 101.2
+    }
+   },
+   {
+    "scenario": "short_horizon_missing_20pct",
+    "description": "a further 20 % of T+1 and T+7 quotes missing",
+    "v1.0": {
+     "mae": 0.6146,
+     "rmse": 0.77,
+     "bias": -0.0526,
+     "day_to_day_noise": 1.0099
+    },
+    "current": {
+     "mae": 0.2471,
+     "rmse": 0.3071,
+     "bias": -0.0008,
+     "day_to_day_noise": 0.3765,
+     "flagged_quotes_per_run": 92.6
+    }
+   }
+  ]
+ }
+}

@@ -1,12 +1,12 @@
 Latest day: 2026-08-31
-AIRIX-21: 106.8
-AIRIX-21 change vs previous day: -0.2
+AIRIX-21: 106.7
+AIRIX-21 change vs previous day: 0.5
 AIRIX: 105.7
-Change vs previous day: -0.1
+Change vs previous day: 0.0
 Routes tracked: 10
-Items in the index: 360
-Observations: 22320
-Valid: 21083
-Imputed: 1144
-Flagged: 93
+Items in the index: 720
+Observations: 44640
+Valid: 42672
+Imputed: 1839
+Flagged: 129
 Excluded: 0

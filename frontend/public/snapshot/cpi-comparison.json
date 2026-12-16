@@ -1,0 +1,7 @@
+{
+ "item_code": "07.3.3.1.2.01",
+ "item": "CPI 2024 all-India Airfare item index",
+ "place_file_in": "backend/data_official/",
+ "accepted": "one .csv or .xlsx file, up to 5 MB, with columns month (or date) and value (or index)",
+ "available": false
+}

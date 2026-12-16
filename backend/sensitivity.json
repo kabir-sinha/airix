@@ -1,0 +1,53 @@
+{
+  "date": "2026-08-31",
+  "rows": [
+    {
+      "index": "AIRIX-21",
+      "formula": "Jevons",
+      "weights": "basket",
+      "value": 106.6685
+    },
+    {
+      "index": "AIRIX-21",
+      "formula": "Dutot",
+      "weights": "basket",
+      "value": 106.8329
+    },
+    {
+      "index": "AIRIX-21",
+      "formula": "Carli",
+      "weights": "basket",
+      "value": 106.8321
+    },
+    {
+      "index": "AIRIX-21",
+      "formula": "Jevons",
+      "weights": "equal",
+      "value": 104.203
+    },
+    {
+      "index": "AIRIX",
+      "formula": "Jevons",
+      "weights": "basket",
+      "value": 105.6527
+    },
+    {
+      "index": "AIRIX",
+      "formula": "Dutot",
+      "weights": "basket",
+      "value": 105.7102
+    },
+    {
+      "index": "AIRIX",
+      "formula": "Carli",
+      "weights": "basket",
+      "value": 105.7979
+    },
+    {
+      "index": "AIRIX",
+      "formula": "Jevons",
+      "weights": "equal",
+      "value": 103.2769
+    }
+  ]
+}

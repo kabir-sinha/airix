@@ -35,6 +35,7 @@ def run_dir(tmp_path_factory):
             shutil.copy(script, work / script.name)
     shutil.copytree(BACKEND / "dgca_data", work / "dgca_data")
     shutil.copytree(BACKEND / "config", work / "config")
+    shutil.copy(BACKEND / "fares_scraped.csv", work / "fares_scraped.csv")   # the collector's quotes
     for stage in STAGES:
         subprocess.run([sys.executable, stage], cwd=work, check=True, capture_output=True)
     return work
@@ -48,18 +49,19 @@ def read_summary(run_dir):
 def test_headline_numbers(run_dir):
     summary = read_summary(run_dir)
     assert summary["Latest day"] == "2026-08-31"
-    assert float(summary["AIRIX-21"]) == 106.8
-    assert float(summary["AIRIX-21 change vs previous day"]) == -0.2
+    assert float(summary["AIRIX-21"]) == 106.7
+    assert float(summary["AIRIX-21 change vs previous day"]) == 0.5
     assert float(summary["AIRIX"]) == 105.7
-    assert float(summary["Change vs previous day"]) == -0.1
+    assert float(summary["Change vs previous day"]) == 0.0
     assert int(summary["Routes tracked"]) == 10
-    assert int(summary["Items in the index"]) == 360
-    assert int(summary["Observations"]) == 22320
+    assert int(summary["Items in the index"]) == 720
+    assert int(summary["Observations"]) == 44640
 
 
 def test_quality_counts(run_dir):
     cleaned = pd.read_csv(run_dir / "fares_cleaned.csv")
-    assert cleaned["quality_status"].value_counts().to_dict() == {"Valid": 21083, "Imputed": 1144, "Flagged": 93}
+    assert (cleaned["channel"] == "collector").sum() == 22320
+    assert cleaned["quality_status"].value_counts().to_dict() == {"Valid": 42672, "Imputed": 1839, "Flagged": 129}
 
 
 def test_recovery_test_metrics(run_dir):
@@ -67,9 +69,9 @@ def test_recovery_test_metrics(run_dir):
     assert metrics["name"] == "recovery test"
     assert metrics["data_source"] == "simulated_true_index"
     assert metrics["periods_compared"] == 62
-    assert metrics["mae"] == pytest.approx(0.2196, abs=1e-4)
-    assert metrics["rmse"] == pytest.approx(0.2618, abs=1e-4)
-    assert metrics["bias"] == pytest.approx(0.0221, abs=1e-4)
+    assert metrics["mae"] == pytest.approx(0.1435, abs=1e-4)
+    assert metrics["rmse"] == pytest.approx(0.1971, abs=1e-4)
+    assert metrics["bias"] == pytest.approx(-0.0275, abs=1e-4)
 
 
 def test_dgca_weights(run_dir):
@@ -104,7 +106,7 @@ def test_weekly_and_monthly_are_complete_periods_only(run_dir):
 
 def test_lead_time_measures(run_dir):
     lead = pd.read_csv(run_dir / "leadtime_by_route.csv").set_index("route")
-    assert lead.loc["DEL-BOM", "lead_time_elasticity"] == pytest.approx(-0.1808, abs=1e-4)
+    assert lead.loc["DEL-BOM", "lead_time_elasticity"] == pytest.approx(-0.1752, abs=1e-4)
     assert lead["lead_time_elasticity"].between(-0.25, -0.12).all()
     assert (lead["premium_t1_pct"] > lead["premium_t21_pct"]).all()
 
@@ -119,7 +121,7 @@ def test_index_series_matches_the_published_trend(run_dir):
     series = pd.read_csv(run_dir / "index_series.csv")
     airix = pd.read_csv(run_dir / "airix_trend.csv")["airix"]
     assert all_india(series, "AIRIX").to_numpy() == pytest.approx(airix.to_numpy(), abs=1e-9)
-    assert all_india(series, "AIRIX-21").iloc[-1] == pytest.approx(106.7789, abs=1e-4)
+    assert all_india(series, "AIRIX-21").iloc[-1] == pytest.approx(106.6685, abs=1e-4)
 
 
 def test_monthly_short_index(run_dir):
@@ -127,8 +129,8 @@ def test_monthly_short_index(run_dir):
     short_21 = all_india(series, "AIRIX-21", "short index", "monthly")
     short = all_india(series, "AIRIX", "short index", "monthly")
     assert short_21.index.tolist() == ["2026-07-01", "2026-08-01"]
-    assert short_21.round(2).tolist() == [101.09, 104.44]
-    assert short.round(2).tolist() == [100.85, 103.99]
+    assert short_21.round(2).tolist() == [100.95, 104.27]
+    assert short.round(2).tolist() == [100.77, 103.97]
     # Every item is priced in both months, so the chain equals the direct monthly values.
     assert short.to_numpy() == pytest.approx(all_india(series, "AIRIX", "direct", "monthly").to_numpy())
 
@@ -176,6 +178,8 @@ def test_no_revision_when_later_days_arrive(run_dir, tmp_path, cutoff_round, cut
     for name in ("fares_synthetic.csv", "round_dates.csv"):
         table = pd.read_csv(work / name)
         table[table["collection_round"] <= cutoff_round].to_csv(work / name, index=False)
+    scraped = pd.read_csv(work / "fares_scraped.csv")
+    scraped[scraped["collection_time"] <= cutoff_date].to_csv(work / "fares_scraped.csv", index=False)
     for stage in ("clean_data.py", "calculate_index.py"):
         subprocess.run([sys.executable, stage], cwd=work, check=True, capture_output=True)
 
@@ -208,5 +212,5 @@ def test_two_rebuilds_publish_byte_identical_files(run_dir, tmp_path):
         for stage in ("load_to_database.py", "export_snapshot.py"):
             subprocess.run([sys.executable, stage], cwd=work, env=env, check=True, capture_output=True)
         hashes.append({p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(snapshot.iterdir())})
-    assert len(hashes[0]) == 35
+    assert len(hashes[0]) == 37
     assert hashes[0] == hashes[1]

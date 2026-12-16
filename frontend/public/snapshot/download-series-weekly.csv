@@ -1,19 +1,19 @@
 # AIRIX series, weekly; base period 1-7 July 2026 = 100
-# data_version: data_as_of=2026-08-31; fares_cleaned_sha256=250d52a11cd26ea4366d84adc33945924269abf6f6a17067b53360397506a9d6; method_version=1.1
+# data_version: data_as_of=2026-08-31; fares_cleaned_sha256=1c7fd0b3238295607b4180f36cac22d99bf5dd4ed1cdacd6682921bae0ecfc7d; method_version=1.1
 index,method,freq,period_start,period_end,series,value
-AIRIX-21,direct,weekly,2026-07-06,2026-07-12,All-India,100.529452
-AIRIX-21,direct,weekly,2026-07-13,2026-07-19,All-India,100.907175
-AIRIX-21,direct,weekly,2026-07-20,2026-07-26,All-India,101.838068
-AIRIX-21,direct,weekly,2026-07-27,2026-08-02,All-India,102.131027
-AIRIX-21,direct,weekly,2026-08-03,2026-08-09,All-India,103.205245
-AIRIX-21,direct,weekly,2026-08-10,2026-08-16,All-India,104.400567
-AIRIX-21,direct,weekly,2026-08-17,2026-08-23,All-India,104.69357
-AIRIX-21,direct,weekly,2026-08-24,2026-08-30,All-India,105.928901
-AIRIX,direct,weekly,2026-07-06,2026-07-12,All-India,100.594473
-AIRIX,direct,weekly,2026-07-13,2026-07-19,All-India,100.847383
-AIRIX,direct,weekly,2026-07-20,2026-07-26,All-India,101.293129
-AIRIX,direct,weekly,2026-07-27,2026-08-02,All-India,101.637143
-AIRIX,direct,weekly,2026-08-03,2026-08-09,All-India,102.836205
-AIRIX,direct,weekly,2026-08-10,2026-08-16,All-India,103.875036
-AIRIX,direct,weekly,2026-08-17,2026-08-23,All-India,104.42844
-AIRIX,direct,weekly,2026-08-24,2026-08-30,All-India,105.354909
+AIRIX-21,direct,weekly,2026-07-06,2026-07-12,All-India,100.368762
+AIRIX-21,direct,weekly,2026-07-13,2026-07-19,All-India,100.924612
+AIRIX-21,direct,weekly,2026-07-20,2026-07-26,All-India,101.649165
+AIRIX-21,direct,weekly,2026-07-27,2026-08-02,All-India,101.933726
+AIRIX-21,direct,weekly,2026-08-03,2026-08-09,All-India,103.093483
+AIRIX-21,direct,weekly,2026-08-10,2026-08-16,All-India,104.219747
+AIRIX-21,direct,weekly,2026-08-17,2026-08-23,All-India,104.481805
+AIRIX-21,direct,weekly,2026-08-24,2026-08-30,All-India,105.627847
+AIRIX,direct,weekly,2026-07-06,2026-07-12,All-India,100.436965
+AIRIX,direct,weekly,2026-07-13,2026-07-19,All-India,100.781001
+AIRIX,direct,weekly,2026-07-20,2026-07-26,All-India,101.270094
+AIRIX,direct,weekly,2026-07-27,2026-08-02,All-India,101.608507
+AIRIX,direct,weekly,2026-08-03,2026-08-09,All-India,102.763534
+AIRIX,direct,weekly,2026-08-10,2026-08-16,All-India,103.832773
+AIRIX,direct,weekly,2026-08-17,2026-08-23,All-India,104.408527
+AIRIX,direct,weekly,2026-08-24,2026-08-30,All-India,105.310773

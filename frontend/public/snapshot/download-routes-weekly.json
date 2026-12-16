@@ -3,7 +3,7 @@
  "freq": "weekly",
  "data_version": {
   "data_as_of": "2026-08-31",
-  "fares_cleaned_sha256": "250d52a11cd26ea4366d84adc33945924269abf6f6a17067b53360397506a9d6",
+  "fares_cleaned_sha256": "1c7fd0b3238295607b4180f36cac22d99bf5dd4ed1cdacd6682921bae0ecfc7d",
   "method_version": "1.1"
  },
  "classification": {
@@ -32,7 +32,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "BLR-HYD",
-   "value": 98.360142
+   "value": 97.691887
   },
   {
    "index": "AIRIX-21",
@@ -41,7 +41,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "BOM-BLR",
-   "value": 101.427729
+   "value": 101.112852
   },
   {
    "index": "AIRIX-21",
@@ -50,7 +50,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "BOM-HYD",
-   "value": 98.696824
+   "value": 98.573383
   },
   {
    "index": "AIRIX-21",
@@ -59,7 +59,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "BOM-MAA",
-   "value": 102.201215
+   "value": 101.001798
   },
   {
    "index": "AIRIX-21",
@@ -68,7 +68,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "CCU-BLR",
-   "value": 98.966594
+   "value": 99.917664
   },
   {
    "index": "AIRIX-21",
@@ -77,7 +77,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-BLR",
-   "value": 100.926678
+   "value": 101.207451
   },
   {
    "index": "AIRIX-21",
@@ -86,7 +86,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-BOM",
-   "value": 100.782768
+   "value": 100.028933
   },
   {
    "index": "AIRIX-21",
@@ -95,7 +95,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-CCU",
-   "value": 100.899789
+   "value": 101.401791
   },
   {
    "index": "AIRIX-21",
@@ -104,7 +104,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-HYD",
-   "value": 99.569026
+   "value": 99.233722
   },
   {
    "index": "AIRIX-21",
@@ -113,7 +113,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-MAA",
-   "value": 101.622737
+   "value": 102.468069
   },
   {
    "index": "AIRIX-21",
@@ -122,7 +122,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "BLR-HYD",
-   "value": 97.206346
+   "value": 97.772816
   },
   {
    "index": "AIRIX-21",
@@ -131,7 +131,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "BOM-BLR",
-   "value": 101.013808
+   "value": 101.296951
   },
   {
    "index": "AIRIX-21",
@@ -140,7 +140,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "BOM-HYD",
-   "value": 96.032634
+   "value": 96.09101
   },
   {
    "index": "AIRIX-21",
@@ -149,7 +149,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "BOM-MAA",
-   "value": 101.243524
+   "value": 101.094361
   },
   {
    "index": "AIRIX-21",
@@ -158,7 +158,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "CCU-BLR",
-   "value": 97.593328
+   "value": 98.648148
   },
   {
    "index": "AIRIX-21",
@@ -167,7 +167,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-BLR",
-   "value": 101.424868
+   "value": 102.143771
   },
   {
    "index": "AIRIX-21",
@@ -176,7 +176,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-BOM",
-   "value": 102.647411
+   "value": 101.827144
   },
   {
    "index": "AIRIX-21",
@@ -185,7 +185,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-CCU",
-   "value": 103.072538
+   "value": 103.313384
   },
   {
    "index": "AIRIX-21",
@@ -194,7 +194,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-HYD",
-   "value": 99.594738
+   "value": 99.199091
   },
   {
    "index": "AIRIX-21",
@@ -203,7 +203,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-MAA",
-   "value": 104.148544
+   "value": 103.627194
   },
   {
    "index": "AIRIX-21",
@@ -212,7 +212,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "BLR-HYD",
-   "value": 97.450466
+   "value": 97.340121
   },
   {
    "index": "AIRIX-21",
@@ -221,7 +221,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "BOM-BLR",
-   "value": 102.739584
+   "value": 102.515463
   },
   {
    "index": "AIRIX-21",
@@ -230,7 +230,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "BOM-HYD",
-   "value": 94.323978
+   "value": 95.186112
   },
   {
    "index": "AIRIX-21",
@@ -239,7 +239,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "BOM-MAA",
-   "value": 102.245333
+   "value": 101.342825
   },
   {
    "index": "AIRIX-21",
@@ -248,7 +248,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "CCU-BLR",
-   "value": 94.855505
+   "value": 97.028
   },
   {
    "index": "AIRIX-21",
@@ -257,7 +257,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-BLR",
-   "value": 103.735882
+   "value": 103.491312
   },
   {
    "index": "AIRIX-21",
@@ -266,7 +266,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-BOM",
-   "value": 104.489427
+   "value": 103.314741
   },
   {
    "index": "AIRIX-21",
@@ -275,7 +275,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-CCU",
-   "value": 103.012819
+   "value": 104.116577
   },
   {
    "index": "AIRIX-21",
@@ -284,7 +284,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-HYD",
-   "value": 100.219897
+   "value": 99.592816
   },
   {
    "index": "AIRIX-21",
@@ -293,7 +293,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-MAA",
-   "value": 105.945747
+   "value": 105.352854
   },
   {
    "index": "AIRIX-21",
@@ -302,7 +302,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "BLR-HYD",
-   "value": 97.104004
+   "value": 96.85537
   },
   {
    "index": "AIRIX-21",
@@ -311,7 +311,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "BOM-BLR",
-   "value": 100.321694
+   "value": 100.716117
   },
   {
    "index": "AIRIX-21",
@@ -320,7 +320,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "BOM-HYD",
-   "value": 93.102109
+   "value": 93.496735
   },
   {
    "index": "AIRIX-21",
@@ -329,7 +329,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "BOM-MAA",
-   "value": 101.725619
+   "value": 101.868541
   },
   {
    "index": "AIRIX-21",
@@ -338,7 +338,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "CCU-BLR",
-   "value": 95.564169
+   "value": 96.119258
   },
   {
    "index": "AIRIX-21",
@@ -347,7 +347,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-BLR",
-   "value": 105.352029
+   "value": 105.449632
   },
   {
    "index": "AIRIX-21",
@@ -356,7 +356,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-BOM",
-   "value": 105.464
+   "value": 104.556756
   },
   {
    "index": "AIRIX-21",
@@ -365,7 +365,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-CCU",
-   "value": 106.681167
+   "value": 106.367491
   },
   {
    "index": "AIRIX-21",
@@ -374,7 +374,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-HYD",
-   "value": 99.382209
+   "value": 98.638427
   },
   {
    "index": "AIRIX-21",
@@ -383,7 +383,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-MAA",
-   "value": 105.942817
+   "value": 105.522475
   },
   {
    "index": "AIRIX-21",
@@ -392,7 +392,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "BLR-HYD",
-   "value": 95.277121
+   "value": 95.4738
   },
   {
    "index": "AIRIX-21",
@@ -401,7 +401,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "BOM-BLR",
-   "value": 100.207869
+   "value": 100.361101
   },
   {
    "index": "AIRIX-21",
@@ -410,7 +410,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "BOM-HYD",
-   "value": 90.860176
+   "value": 91.531949
   },
   {
    "index": "AIRIX-21",
@@ -419,7 +419,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "BOM-MAA",
-   "value": 101.946253
+   "value": 102.638131
   },
   {
    "index": "AIRIX-21",
@@ -428,7 +428,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "CCU-BLR",
-   "value": 96.256571
+   "value": 97.255396
   },
   {
    "index": "AIRIX-21",
@@ -437,7 +437,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-BLR",
-   "value": 108.02038
+   "value": 107.891311
   },
   {
    "index": "AIRIX-21",
@@ -446,7 +446,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-BOM",
-   "value": 108.409906
+   "value": 107.536042
   },
   {
    "index": "AIRIX-21",
@@ -455,7 +455,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-CCU",
-   "value": 108.952095
+   "value": 108.598928
   },
   {
    "index": "AIRIX-21",
@@ -464,7 +464,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-HYD",
-   "value": 98.983662
+   "value": 98.211629
   },
   {
    "index": "AIRIX-21",
@@ -473,7 +473,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-MAA",
-   "value": 107.571123
+   "value": 107.73001
   },
   {
    "index": "AIRIX-21",
@@ -482,7 +482,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "BLR-HYD",
-   "value": 94.157255
+   "value": 93.544217
   },
   {
    "index": "AIRIX-21",
@@ -491,7 +491,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "BOM-BLR",
-   "value": 101.443895
+   "value": 102.35939
   },
   {
    "index": "AIRIX-21",
@@ -500,7 +500,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "BOM-HYD",
-   "value": 89.967871
+   "value": 89.563126
   },
   {
    "index": "AIRIX-21",
@@ -509,7 +509,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "BOM-MAA",
-   "value": 103.584468
+   "value": 103.368233
   },
   {
    "index": "AIRIX-21",
@@ -518,7 +518,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "CCU-BLR",
-   "value": 96.377516
+   "value": 97.576751
   },
   {
    "index": "AIRIX-21",
@@ -527,7 +527,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-BLR",
-   "value": 109.016607
+   "value": 108.542521
   },
   {
    "index": "AIRIX-21",
@@ -536,7 +536,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-BOM",
-   "value": 109.704751
+   "value": 109.124687
   },
   {
    "index": "AIRIX-21",
@@ -545,7 +545,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-CCU",
-   "value": 113.304745
+   "value": 113.24147
   },
   {
    "index": "AIRIX-21",
@@ -554,7 +554,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-HYD",
-   "value": 99.371415
+   "value": 98.51465
   },
   {
    "index": "AIRIX-21",
@@ -563,7 +563,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-MAA",
-   "value": 110.586444
+   "value": 110.404804
   },
   {
    "index": "AIRIX-21",
@@ -572,7 +572,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "BLR-HYD",
-   "value": 92.430788
+   "value": 92.910548
   },
   {
    "index": "AIRIX-21",
@@ -581,7 +581,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "BOM-BLR",
-   "value": 101.789104
+   "value": 101.869989
   },
   {
    "index": "AIRIX-21",
@@ -590,7 +590,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "BOM-HYD",
-   "value": 88.220675
+   "value": 89.153635
   },
   {
    "index": "AIRIX-21",
@@ -599,7 +599,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "BOM-MAA",
-   "value": 103.986202
+   "value": 104.278308
   },
   {
    "index": "AIRIX-21",
@@ -608,7 +608,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "CCU-BLR",
-   "value": 93.714618
+   "value": 94.608701
   },
   {
    "index": "AIRIX-21",
@@ -617,7 +617,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-BLR",
-   "value": 109.331322
+   "value": 110.041532
   },
   {
    "index": "AIRIX-21",
@@ -626,7 +626,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-BOM",
-   "value": 111.103243
+   "value": 109.708284
   },
   {
    "index": "AIRIX-21",
@@ -635,7 +635,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-CCU",
-   "value": 117.005789
+   "value": 116.637574
   },
   {
    "index": "AIRIX-21",
@@ -644,7 +644,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-HYD",
-   "value": 97.205109
+   "value": 96.003838
   },
   {
    "index": "AIRIX-21",
@@ -653,7 +653,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-MAA",
-   "value": 112.789763
+   "value": 111.929436
   },
   {
    "index": "AIRIX-21",
@@ -662,7 +662,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "BLR-HYD",
-   "value": 93.53107
+   "value": 93.11891
   },
   {
    "index": "AIRIX-21",
@@ -671,7 +671,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "BOM-BLR",
-   "value": 102.636399
+   "value": 102.30731
   },
   {
    "index": "AIRIX-21",
@@ -680,7 +680,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "BOM-HYD",
-   "value": 88.825865
+   "value": 89.351877
   },
   {
    "index": "AIRIX-21",
@@ -689,7 +689,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "BOM-MAA",
-   "value": 105.742657
+   "value": 105.94822
   },
   {
    "index": "AIRIX-21",
@@ -698,7 +698,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "CCU-BLR",
-   "value": 93.179793
+   "value": 94.43052
   },
   {
    "index": "AIRIX-21",
@@ -707,7 +707,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-BLR",
-   "value": 111.725264
+   "value": 111.334656
   },
   {
    "index": "AIRIX-21",
@@ -716,7 +716,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-BOM",
-   "value": 113.477172
+   "value": 112.507424
   },
   {
    "index": "AIRIX-21",
@@ -725,7 +725,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-CCU",
-   "value": 118.205784
+   "value": 117.636401
   },
   {
    "index": "AIRIX-21",
@@ -734,7 +734,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-HYD",
-   "value": 94.897227
+   "value": 94.610564
   },
   {
    "index": "AIRIX-21",
@@ -743,7 +743,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-MAA",
-   "value": 115.537198
+   "value": 115.26228
   },
   {
    "index": "AIRIX",
@@ -752,7 +752,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "BLR-HYD",
-   "value": 98.992053
+   "value": 98.709097
   },
   {
    "index": "AIRIX",
@@ -761,7 +761,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "BOM-BLR",
-   "value": 100.4028
+   "value": 100.465046
   },
   {
    "index": "AIRIX",
@@ -770,7 +770,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "BOM-HYD",
-   "value": 99.705834
+   "value": 99.267645
   },
   {
    "index": "AIRIX",
@@ -779,7 +779,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "BOM-MAA",
-   "value": 100.849812
+   "value": 100.674946
   },
   {
    "index": "AIRIX",
@@ -788,7 +788,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "CCU-BLR",
-   "value": 99.695398
+   "value": 99.735913
   },
   {
    "index": "AIRIX",
@@ -797,7 +797,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-BLR",
-   "value": 101.215625
+   "value": 100.894118
   },
   {
    "index": "AIRIX",
@@ -806,7 +806,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-BOM",
-   "value": 100.770945
+   "value": 100.638546
   },
   {
    "index": "AIRIX",
@@ -815,7 +815,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-CCU",
-   "value": 101.543374
+   "value": 101.14915
   },
   {
    "index": "AIRIX",
@@ -824,7 +824,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-HYD",
-   "value": 99.775833
+   "value": 99.572474
   },
   {
    "index": "AIRIX",
@@ -833,7 +833,7 @@
    "period_start": "2026-07-06",
    "period_end": "2026-07-12",
    "series": "DEL-MAA",
-   "value": 101.894515
+   "value": 102.223834
   },
   {
    "index": "AIRIX",
@@ -842,7 +842,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "BLR-HYD",
-   "value": 98.391484
+   "value": 98.080336
   },
   {
    "index": "AIRIX",
@@ -851,7 +851,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "BOM-BLR",
-   "value": 101.073838
+   "value": 100.944868
   },
   {
    "index": "AIRIX",
@@ -860,7 +860,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "BOM-HYD",
-   "value": 96.649672
+   "value": 96.097278
   },
   {
    "index": "AIRIX",
@@ -869,7 +869,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "BOM-MAA",
-   "value": 101.3929
+   "value": 101.079923
   },
   {
    "index": "AIRIX",
@@ -878,7 +878,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "CCU-BLR",
-   "value": 98.769677
+   "value": 98.917307
   },
   {
    "index": "AIRIX",
@@ -887,7 +887,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-BLR",
-   "value": 102.305356
+   "value": 102.335235
   },
   {
    "index": "AIRIX",
@@ -896,7 +896,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-BOM",
-   "value": 101.270778
+   "value": 101.398219
   },
   {
    "index": "AIRIX",
@@ -905,7 +905,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-CCU",
-   "value": 102.848595
+   "value": 102.931359
   },
   {
    "index": "AIRIX",
@@ -914,7 +914,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-HYD",
-   "value": 99.442375
+   "value": 99.056306
   },
   {
    "index": "AIRIX",
@@ -923,7 +923,7 @@
    "period_start": "2026-07-13",
    "period_end": "2026-07-19",
    "series": "DEL-MAA",
-   "value": 102.995893
+   "value": 103.245527
   },
   {
    "index": "AIRIX",
@@ -932,7 +932,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "BLR-HYD",
-   "value": 98.389239
+   "value": 97.967543
   },
   {
    "index": "AIRIX",
@@ -941,7 +941,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "BOM-BLR",
-   "value": 100.745205
+   "value": 100.836673
   },
   {
    "index": "AIRIX",
@@ -950,7 +950,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "BOM-HYD",
-   "value": 95.607249
+   "value": 95.683443
   },
   {
    "index": "AIRIX",
@@ -959,7 +959,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "BOM-MAA",
-   "value": 101.844901
+   "value": 101.744618
   },
   {
    "index": "AIRIX",
@@ -968,7 +968,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "CCU-BLR",
-   "value": 96.815124
+   "value": 96.996983
   },
   {
    "index": "AIRIX",
@@ -977,7 +977,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-BLR",
-   "value": 103.313222
+   "value": 103.355124
   },
   {
    "index": "AIRIX",
@@ -986,7 +986,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-BOM",
-   "value": 102.940019
+   "value": 102.758188
   },
   {
    "index": "AIRIX",
@@ -995,7 +995,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-CCU",
-   "value": 104.595544
+   "value": 104.742622
   },
   {
    "index": "AIRIX",
@@ -1004,7 +1004,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-HYD",
-   "value": 98.962131
+   "value": 98.685129
   },
   {
    "index": "AIRIX",
@@ -1013,7 +1013,7 @@
    "period_start": "2026-07-20",
    "period_end": "2026-07-26",
    "series": "DEL-MAA",
-   "value": 103.51155
+   "value": 103.929227
   },
   {
    "index": "AIRIX",
@@ -1022,7 +1022,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "BLR-HYD",
-   "value": 98.120014
+   "value": 97.846038
   },
   {
    "index": "AIRIX",
@@ -1031,7 +1031,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "BOM-BLR",
-   "value": 99.844273
+   "value": 100.123534
   },
   {
    "index": "AIRIX",
@@ -1040,7 +1040,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "BOM-HYD",
-   "value": 93.521722
+   "value": 93.421443
   },
   {
    "index": "AIRIX",
@@ -1049,7 +1049,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "BOM-MAA",
-   "value": 101.606512
+   "value": 101.413209
   },
   {
    "index": "AIRIX",
@@ -1058,7 +1058,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "CCU-BLR",
-   "value": 95.690636
+   "value": 95.615407
   },
   {
    "index": "AIRIX",
@@ -1067,7 +1067,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-BLR",
-   "value": 104.935218
+   "value": 104.881604
   },
   {
    "index": "AIRIX",
@@ -1076,7 +1076,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-BOM",
-   "value": 104.053185
+   "value": 104.211906
   },
   {
    "index": "AIRIX",
@@ -1085,7 +1085,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-CCU",
-   "value": 106.866483
+   "value": 106.521532
   },
   {
    "index": "AIRIX",
@@ -1094,7 +1094,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-HYD",
-   "value": 98.094619
+   "value": 97.689807
   },
   {
    "index": "AIRIX",
@@ -1103,7 +1103,7 @@
    "period_start": "2026-07-27",
    "period_end": "2026-08-02",
    "series": "DEL-MAA",
-   "value": 105.040487
+   "value": 105.364741
   },
   {
    "index": "AIRIX",
@@ -1112,7 +1112,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "BLR-HYD",
-   "value": 96.827652
+   "value": 96.372226
   },
   {
    "index": "AIRIX",
@@ -1121,7 +1121,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "BOM-BLR",
-   "value": 100.132733
+   "value": 100.148944
   },
   {
    "index": "AIRIX",
@@ -1130,7 +1130,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "BOM-HYD",
-   "value": 92.101382
+   "value": 92.004292
   },
   {
    "index": "AIRIX",
@@ -1139,7 +1139,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "BOM-MAA",
-   "value": 101.631401
+   "value": 101.977835
   },
   {
    "index": "AIRIX",
@@ -1148,7 +1148,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "CCU-BLR",
-   "value": 95.802691
+   "value": 95.962731
   },
   {
    "index": "AIRIX",
@@ -1157,7 +1157,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-BLR",
-   "value": 107.299029
+   "value": 107.139931
   },
   {
    "index": "AIRIX",
@@ -1166,7 +1166,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-BOM",
-   "value": 106.964147
+   "value": 106.974248
   },
   {
    "index": "AIRIX",
@@ -1175,7 +1175,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-CCU",
-   "value": 109.545906
+   "value": 109.257947
   },
   {
    "index": "AIRIX",
@@ -1184,7 +1184,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-HYD",
-   "value": 97.94922
+   "value": 97.340236
   },
   {
    "index": "AIRIX",
@@ -1193,7 +1193,7 @@
    "period_start": "2026-08-03",
    "period_end": "2026-08-09",
    "series": "DEL-MAA",
-   "value": 107.07975
+   "value": 107.572842
   },
   {
    "index": "AIRIX",
@@ -1202,7 +1202,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "BLR-HYD",
-   "value": 94.344317
+   "value": 94.223627
   },
   {
    "index": "AIRIX",
@@ -1211,7 +1211,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "BOM-BLR",
-   "value": 101.841151
+   "value": 101.665534
   },
   {
    "index": "AIRIX",
@@ -1220,7 +1220,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "BOM-HYD",
-   "value": 90.141502
+   "value": 89.961132
   },
   {
    "index": "AIRIX",
@@ -1229,7 +1229,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "BOM-MAA",
-   "value": 102.769626
+   "value": 102.82576
   },
   {
    "index": "AIRIX",
@@ -1238,7 +1238,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "CCU-BLR",
-   "value": 95.813707
+   "value": 95.840643
   },
   {
    "index": "AIRIX",
@@ -1247,7 +1247,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-BLR",
-   "value": 109.075868
+   "value": 108.775152
   },
   {
    "index": "AIRIX",
@@ -1256,7 +1256,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-BOM",
-   "value": 108.384187
+   "value": 108.575717
   },
   {
    "index": "AIRIX",
@@ -1265,7 +1265,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-CCU",
-   "value": 112.898046
+   "value": 112.946271
   },
   {
    "index": "AIRIX",
@@ -1274,7 +1274,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-HYD",
-   "value": 98.375371
+   "value": 97.977959
   },
   {
    "index": "AIRIX",
@@ -1283,7 +1283,7 @@
    "period_start": "2026-08-10",
    "period_end": "2026-08-16",
    "series": "DEL-MAA",
-   "value": 108.925417
+   "value": 109.4236
   },
   {
    "index": "AIRIX",
@@ -1292,7 +1292,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "BLR-HYD",
-   "value": 93.750637
+   "value": 93.424049
   },
   {
    "index": "AIRIX",
@@ -1301,7 +1301,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "BOM-BLR",
-   "value": 100.716417
+   "value": 100.993058
   },
   {
    "index": "AIRIX",
@@ -1310,7 +1310,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "BOM-HYD",
-   "value": 89.376045
+   "value": 89.342169
   },
   {
    "index": "AIRIX",
@@ -1319,7 +1319,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "BOM-MAA",
-   "value": 103.23924
+   "value": 103.196443
   },
   {
    "index": "AIRIX",
@@ -1328,7 +1328,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "CCU-BLR",
-   "value": 93.467243
+   "value": 93.779986
   },
   {
    "index": "AIRIX",
@@ -1337,7 +1337,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-BLR",
-   "value": 111.225061
+   "value": 111.069951
   },
   {
    "index": "AIRIX",
@@ -1346,7 +1346,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-BOM",
-   "value": 109.994142
+   "value": 109.893697
   },
   {
    "index": "AIRIX",
@@ -1355,7 +1355,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-CCU",
-   "value": 116.385094
+   "value": 116.235519
   },
   {
    "index": "AIRIX",
@@ -1364,7 +1364,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-HYD",
-   "value": 96.242782
+   "value": 95.983904
   },
   {
    "index": "AIRIX",
@@ -1373,7 +1373,7 @@
    "period_start": "2026-08-17",
    "period_end": "2026-08-23",
    "series": "DEL-MAA",
-   "value": 110.860579
+   "value": 111.368225
   },
   {
    "index": "AIRIX",
@@ -1382,7 +1382,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "BLR-HYD",
-   "value": 92.410514
+   "value": 92.296257
   },
   {
    "index": "AIRIX",
@@ -1391,7 +1391,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "BOM-BLR",
-   "value": 101.626126
+   "value": 101.68362
   },
   {
    "index": "AIRIX",
@@ -1400,7 +1400,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "BOM-HYD",
-   "value": 88.679917
+   "value": 88.998905
   },
   {
    "index": "AIRIX",
@@ -1409,7 +1409,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "BOM-MAA",
-   "value": 103.694997
+   "value": 103.652679
   },
   {
    "index": "AIRIX",
@@ -1418,7 +1418,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "CCU-BLR",
-   "value": 92.198752
+   "value": 92.524465
   },
   {
    "index": "AIRIX",
@@ -1427,7 +1427,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-BLR",
-   "value": 112.840885
+   "value": 112.484894
   },
   {
    "index": "AIRIX",
@@ -1436,7 +1436,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-BOM",
-   "value": 112.668084
+   "value": 112.489022
   },
   {
    "index": "AIRIX",
@@ -1445,7 +1445,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-CCU",
-   "value": 118.623562
+   "value": 118.479769
   },
   {
    "index": "AIRIX",
@@ -1454,7 +1454,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-HYD",
-   "value": 94.856216
+   "value": 94.820229
   },
   {
    "index": "AIRIX",
@@ -1463,7 +1463,7 @@
    "period_start": "2026-08-24",
    "period_end": "2026-08-30",
    "series": "DEL-MAA",
-   "value": 112.590425
+   "value": 112.968411
   }
  ]
 }

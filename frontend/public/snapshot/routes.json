@@ -1,15 +1,15 @@
 [
  {
   "route": "BLR-HYD",
-  "current_index": 91.6
+  "current_index": 91.3
  },
  {
   "route": "BOM-BLR",
-  "current_index": 102.0
+  "current_index": 102.2
  },
  {
   "route": "BOM-HYD",
-  "current_index": 89.2
+  "current_index": 89.1
  },
  {
   "route": "BOM-MAA",
@@ -17,26 +17,26 @@
  },
  {
   "route": "CCU-BLR",
-  "current_index": 90.6
+  "current_index": 91.3
  },
  {
   "route": "DEL-BLR",
-  "current_index": 111.4
+  "current_index": 111.6
  },
  {
   "route": "DEL-BOM",
-  "current_index": 113.8
+  "current_index": 113.6
  },
  {
   "route": "DEL-CCU",
-  "current_index": 119.9
+  "current_index": 119.2
  },
  {
   "route": "DEL-HYD",
-  "current_index": 95.6
+  "current_index": 96.2
  },
  {
   "route": "DEL-MAA",
-  "current_index": 113.6
+  "current_index": 113.1
  }
 ]

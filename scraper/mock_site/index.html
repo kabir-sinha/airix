@@ -91,7 +91,10 @@
     const from = document.getElementById("from").value;
     const to = document.getElementById("to").value;
     const date = document.getElementById("date").value;
-    window.location.href = `results.html?from=${from}&to=${to}&date=${date}`;
+    // URLSearchParams encodes every value; the path is fixed to results.html.
+    const url = new URL("results.html", window.location.href);
+    url.search = new URLSearchParams({ from, to, date }).toString();
+    window.location.assign(url.href);
   });
 </script>
 

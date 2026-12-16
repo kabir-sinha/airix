@@ -2,39 +2,41 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] — 2026-12-17
 
 ### Added
-- Collection design with fixed flights: each day the same 60 flights are quoted at 6 horizons (T+21 added), with the channel fixed per item.
-- Price specification: lowest bookable one-way economy fare including taxes and mandatory charges; GST at 5 %, airport charges from `backend/config/airport_charges.csv` (demonstration values), convenience fee recorded separately; `fare_class` column.
-- Imputation of missing, sold-out and flagged quotes as in the CPI 2024 Expert Group report, section 4.6.4.3, for at most 7 days in a row.
-- Daily sold-out rate per route (`soldout_rate_daily.csv`, `GET /api/sold-out`); T+1 and T+21 premiums over T+45.
-- `backend/method_comparison.py`: Monte Carlo comparison of the v1.0 and current methods, 200 runs per scenario.
-- Published snapshot of the API responses in `frontend/public/snapshot/`, shown by the dashboard when the live API is unavailable.
-- Dashboard header chip naming the demonstration dataset and base period.
-- AIRIX-21, the headline index: T+21 quotes only, the CPI 2024 21-day advance-purchase window, beside the all-horizon composite (`airix_21` in `GET /api/summary` and `GET /api/index/history`; dashboard headline card).
-- Monthly short index, chained month on month (CPI 2024 Expert Group report, section 4.6.1.1), beside the direct monthly values.
-- `GET /api/metadata`: COICOP 2018 classification (07.3.3.1.2.01 Airfare), method and data version.
-- Basket file `backend/config/basket.csv` (route, weight, optional source) with checks; `backend/pipeline.py --basket FILE` installs another basket and rebuilds.
-- Downloads: `GET /api/download/series` and `GET /api/download/routes`, daily, weekly or monthly, CSV or JSON, with a data-version stamp (data as-of date, SHA-256 of `fares_cleaned.csv`, method version `1.1`), so rebuilds of the same data are byte-identical; written to the snapshot too.
-- `backend/index_series.csv`: both indices by method, frequency and series.
+- AIRIX-21, the headline index: T+21 quotes only, beside the all-horizon composite; classified as COICOP 2018 item 07.3.3.1.2.01 Airfare (`GET /api/metadata`).
+- Monthly short index, chained month on month, beside the direct monthly values.
+- Collector: fills the bundled booking site's search form for every route, horizon and collection day; its 22,320 quotes enter the index as channel `collector`. The site serves the generator's fare model. A source gate refuses every address outside `scraper/mock_site/` and `http://127.0.0.1`.
+- Basket file `backend/config/basket.csv` (route, weight, optional source), checked on install and use; `python pipeline.py --basket FILE` installs another basket and rebuilds.
+- Downloads: `GET /api/download/series` and `GET /api/download/routes`, daily, weekly or monthly, CSV or JSON, with a data-version stamp (data as-of date, SHA-256 of `fares_cleaned.csv`, method version `1.1`); also in the published snapshot.
+- Sensitivity panel: latest AIRIX-21 and AIRIX under the Jevons, Dutot and Carli formulas and under equal weights, with the method comparison (`GET /api/sensitivity`).
+- CPI comparison panel: the CPI 2024 Airfare item index from a file placed in `backend/data_official/` (`.csv` or `.xlsx`, up to 5 MB, `.xlsm` refused), shown beside AIRIX monthly values (`GET /api/cpi-comparison`).
+- Fixed flights quoted daily at 6 horizons (T+21 added); price specification with GST at 5 %, airport charges and the convenience fee recorded separately.
+- Imputation of missing, sold-out and flagged quotes from matched items, for at most 7 days in a row.
+- Daily sold-out rate per route; T+1 and T+21 premiums over T+45.
+- `backend/method_comparison.py`: v1.0 against the current method, 200 simulated runs per scenario.
+- Published snapshot of every API response, shown by the dashboard when the API is unavailable.
+- Tests for no revision (data cut at 31 July and 15 August) and for byte-identical rebuilds; 194 tests in all.
 
 ### Changed
-- Elementary index: matched-item Jevons with a base price per item, replacing one pooled base per route.
-- Aggregation: Young aggregate with no rounding before aggregation; contributions sum exactly to the change.
-- Quality checks: statuses Valid, Imputed, Flagged and Excluded; duplicates keyed on date, route, airline, flight, horizon and channel. Outliers use only past and same-day data: in the base week, each fare against the item's base-week fares; from the 8th day, a same-day price-change check against the route's matched items (robust z beyond 5, MAD floor 0.01). Published values are never revised; the base week is provisional until it completes.
+- Elementary index: matched-item Jevons with a base price per item.
+- Aggregation: Young (Modified Laspeyres), nothing rounded before aggregation; contributions sum exactly to the change.
+- Quality checks: statuses Valid, Imputed, Flagged and Excluded. Outliers use only past and same-day data: base-week fares against the item's base week, then a same-day price-change check against the route's matched items (robust z beyond 5, MAD floor 0.01). Published values are never revised.
 - Weekly and monthly values from item relatives over complete periods only.
+- Weights: DGCA traffic for November 2025 to October 2026.
 - Lead-time elasticity: slope of log fare on log days to departure.
-- Weights: DGCA traffic for November 2025 to October 2026, summing to exactly 1.
-- Back-test renamed recovery test, with data source `simulated_true_index`; `--reference` takes a monthly series.
-- API: `latest_geomean_fare_t21` replaces `current_average_fare`; `lead_time_elasticity`, `premium_t1_pct`, `premium_t21_pct` and `sold_out_rate_pct` added; airport charges replace the UDF field.
-- Dashboard: "Method Validation" replaces "Model Validation"; new lead-time subtitle; the lead-time page shows the T+21 premium and elasticity per route; the recovery-test chart has a fitted scale and labelled days.
-- API: `basket_weight_pct` and `weight_source` replace `dgca_weight_pct`.
-- Pipeline stages and the run loop move from `backend/scheduler.py` to `backend/pipeline.py`.
+- Recovery test against the simulated true index replaces the back-test.
+- API: `latest_geomean_fare_t21`, `lead_time_elasticity`, `premium_t1_pct`, `premium_t21_pct`, `sold_out_rate_pct`, `basket_weight_pct` and `weight_source`; airport charges replace the UDF field.
+- Pipeline stages move to `backend/pipeline.py`; `backend/scheduler.py` runs it daily.
+- Dashboard: AIRIX-21 headline card, monthly values, downloads, sensitivity and CPI comparison panels; "Method Validation" page.
 
 ### Removed
-- `backend/aggregate_frequency.py` (weekly and monthly values now come from item relatives).
-- `clean_data.merge_scraped`, which no longer matched the collection design.
+- `backend/aggregate_frequency.py`.
+
+### Security
+- `defusedxml` added: workbooks are parsed safely.
+- Dev-only `semver` advisory resolved.
 
 ## [1.0.0] — 2026-12-15
 

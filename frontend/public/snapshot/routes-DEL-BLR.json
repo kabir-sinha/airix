@@ -1,0 +1,29 @@
+{
+ "route": "DEL-BLR",
+ "current_index": 111.1,
+ "own_index_change": -2.19,
+ "latest_geomean_fare_t21": 5411.0,
+ "fare_by_horizon": {
+  "T+45": 4893.0,
+  "T+30": 5297.0,
+  "T+21": 5411.0,
+  "T+15": 5878.0,
+  "T+7": 6789.0,
+  "T+1": 9154.0
+ },
+ "premium_t1_pct": 82.1,
+ "premium_t21_pct": 11.8,
+ "lead_time_elasticity": -0.167,
+ "sold_out_rate_pct": 2.9,
+ "fare_breakdown": {
+  "base_fare": 4325.0,
+  "fuel_surcharge": 481.0,
+  "gst": 240.0,
+  "airport_charges": 376.0
+ },
+ "convenience_fee_avg": 317.0,
+ "contribution_pp": -0.33,
+ "contribution_rank": 1,
+ "total_routes": 10,
+ "dgca_weight_pct": 15.1
+}

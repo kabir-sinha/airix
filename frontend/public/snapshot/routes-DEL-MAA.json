@@ -1,0 +1,29 @@
+{
+ "route": "DEL-MAA",
+ "current_index": 113.6,
+ "own_index_change": -0.6,
+ "latest_geomean_fare_t21": 5743.0,
+ "fare_by_horizon": {
+  "T+45": 5046.0,
+  "T+30": 5407.0,
+  "T+21": 5743.0,
+  "T+15": 6032.0,
+  "T+7": 6842.0,
+  "T+1": 9796.0
+ },
+ "premium_t1_pct": 94.1,
+ "premium_t21_pct": 13.6,
+ "lead_time_elasticity": -0.174,
+ "sold_out_rate_pct": 0.0,
+ "fare_breakdown": {
+  "base_fare": 4603.0,
+  "fuel_surcharge": 511.0,
+  "gst": 256.0,
+  "airport_charges": 376.0
+ },
+ "convenience_fee_avg": 310.0,
+ "contribution_pp": -0.04,
+ "contribution_rank": 7,
+ "total_routes": 10,
+ "dgca_weight_pct": 6.6
+}

@@ -1,0 +1,42 @@
+[
+ {
+  "route": "DEL-BOM",
+  "contribution_pp": 0.14
+ },
+ {
+  "route": "DEL-HYD",
+  "contribution_pp": 0.12
+ },
+ {
+  "route": "BOM-HYD",
+  "contribution_pp": 0.05
+ },
+ {
+  "route": "BOM-MAA",
+  "contribution_pp": 0.04
+ },
+ {
+  "route": "BOM-BLR",
+  "contribution_pp": 0.04
+ },
+ {
+  "route": "DEL-CCU",
+  "contribution_pp": -0.0
+ },
+ {
+  "route": "BLR-HYD",
+  "contribution_pp": -0.04
+ },
+ {
+  "route": "DEL-MAA",
+  "contribution_pp": -0.04
+ },
+ {
+  "route": "CCU-BLR",
+  "contribution_pp": -0.09
+ },
+ {
+  "route": "DEL-BLR",
+  "contribution_pp": -0.33
+ }
+]

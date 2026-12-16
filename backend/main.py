@@ -7,16 +7,22 @@ database, read-only, through GET endpoints.
 import json
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 from fastapi import FastAPI, HTTPException, Path as PathParam
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func
-import pandas as pd
-from index_math import weighted_airix, lead_time_elasticity
-from aggregate_frequency import aggregate_series
-from database import SessionLocal, PipelineRun, RouteIndexSnapshot, RouteContribution, FareObservation
+
+from calculate_index import HORIZON_ORDER, lead_time_measures
+from database import (
+    SessionLocal, PipelineRun, RouteIndexSnapshot, RouteContribution, FareObservation, PeriodIndex, SoldOutRate,
+)
+from index_math import weighted_airix
 
 DATA_DIR = Path(__file__).resolve().parent
 ROUTE_PATTERN = r"^[A-Z]{3}-[A-Z]{3}$"
+FREQUENCIES = ("daily", "weekly", "monthly")
+BREAKDOWN_FIELDS = ["base_fare", "fuel_surcharge", "gst", "airport_charges"]
 
 app = FastAPI(title="AIRIX API")
 
@@ -39,43 +45,61 @@ def get_latest_run(session):
     return run
 
 
+def latest_round(session, run_id):
+    return (
+        session.query(func.max(RouteIndexSnapshot.collection_round))
+        .filter(RouteIndexSnapshot.run_id == run_id)
+        .scalar()
+    )
+
+
+def snapshots_by_round(session, run_id):
+    by_round, dates = {}, {}
+    for s in session.query(RouteIndexSnapshot).filter(RouteIndexSnapshot.run_id == run_id).all():
+        by_round.setdefault(s.collection_round, {})[s.route] = s.index_value
+        dates[s.collection_round] = s.collection_date
+    return by_round, dates
+
+
+def check_freq(freq):
+    if freq not in FREQUENCIES:
+        raise HTTPException(status_code=400, detail="freq must be daily, weekly, or monthly")
+
+
+def rounded(value, digits):
+    """Round for display; NaN (no data) becomes None."""
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return None
+    return round(float(value), digits)
+
+
 @app.get("/api/summary")
 def get_summary():
     session = SessionLocal()
     try:
         latest = get_latest_run(session)
-        # Change on the previous collection round within the latest run, in
-        # index points: the same comparison as calculate_index.py.
-        max_round = (
-            session.query(func.max(RouteIndexSnapshot.collection_round))
-            .filter(RouteIndexSnapshot.run_id == latest.id)
-            .scalar()
-        )
-        by_round = {}
-        if max_round is not None:
-            snaps = (
-                session.query(RouteIndexSnapshot)
-                .filter(
-                    RouteIndexSnapshot.run_id == latest.id,
-                    RouteIndexSnapshot.collection_round.in_([max_round - 1, max_round]),
-                )
-                .all()
-            )
-            for s in snaps:
-                by_round.setdefault(s.collection_round, {})[s.route] = s.index_value
-        change = 0.0
+        max_round = latest_round(session, latest.id)
+        by_round, dates = snapshots_by_round(session, latest.id)
+        weights = load_weights()
+        # Change on the previous day, from unrounded values: the same comparison as calculate_index.py.
+        change = None
         if max_round in by_round and max_round - 1 in by_round:
-            weights = load_weights()
-            current = round(weighted_airix(by_round[max_round], weights), 1)
-            previous = round(weighted_airix(by_round[max_round - 1], weights), 1)
-            change = round(current - previous, 1)
-
+            change = weighted_airix(by_round[max_round], weights) - weighted_airix(by_round[max_round - 1], weights)
+        latest_quotes = (
+            session.query(FareObservation.availability)
+            .filter(FareObservation.run_id == latest.id, FareObservation.collection_round == max_round,
+                    FareObservation.quality_status != "Excluded", FareObservation.total_fare.isnot(None))
+            .all()
+        )
+        sold_out = sum(1 for (a,) in latest_quotes if a == "Sold Out")
         return {
             "current_airix": round(latest.current_airix, 1),
-            "change_vs_previous": change,
+            "change_vs_previous": rounded(change, 1),
+            "latest_date": dates.get(max_round),
             "routes_tracked": latest.routes_tracked,
             "observations": latest.observations,
             "data_quality_pct": latest.data_quality_pct,
+            "sold_out_rate_pct": round(sold_out / len(latest_quotes) * 100, 1) if latest_quotes else None,
         }
     finally:
         session.close()
@@ -83,37 +107,24 @@ def get_summary():
 
 @app.get("/api/index/history")
 def get_index_history(freq: str = "daily"):
-    if freq not in ("daily", "weekly", "monthly"):
-        raise HTTPException(status_code=400, detail="freq must be daily, weekly, or monthly")
+    check_freq(freq)
     session = SessionLocal()
     try:
         latest = get_latest_run(session)
-        weights = load_weights()
-
-        snaps = (
-            session.query(RouteIndexSnapshot)
-            .filter(RouteIndexSnapshot.run_id == latest.id)
+        if freq == "daily":
+            weights = load_weights()
+            by_round, dates = snapshots_by_round(session, latest.id)
+            return [
+                {"date": dates[rnd], "airix": round(weighted_airix(by_round[rnd], weights), 2)}
+                for rnd in sorted(by_round) if dates.get(rnd)
+            ]
+        rows = (
+            session.query(PeriodIndex)
+            .filter(PeriodIndex.run_id == latest.id, PeriodIndex.freq == freq, PeriodIndex.series == "AIRIX")
+            .order_by(PeriodIndex.period_start)
             .all()
         )
-        by_round = {}
-        dates_by_round = {}
-        for s in snaps:
-            by_round.setdefault(s.collection_round, {})[s.route] = s.index_value
-            dates_by_round[s.collection_round] = s.collection_date
-
-        daily_values = {}
-        for rnd, route_indices in by_round.items():
-            date = dates_by_round.get(rnd)
-            if not date:
-                continue
-            daily_values[pd.Timestamp(date)] = round(weighted_airix(route_indices, weights), 1)
-
-        daily_series = pd.Series(daily_values).sort_index()
-        aggregated = aggregate_series(daily_series, freq)
-        return [
-            {"date": ts.strftime("%Y-%m-%d"), "airix": float(value)}
-            for ts, value in aggregated.items()
-        ]
+        return [{"date": p.period_end, "period_start": p.period_start, "airix": round(p.value, 2)} for p in rows]
     finally:
         session.close()
 
@@ -123,11 +134,7 @@ def get_routes():
     session = SessionLocal()
     try:
         latest = get_latest_run(session)
-        max_round = (
-            session.query(func.max(RouteIndexSnapshot.collection_round))
-            .filter(RouteIndexSnapshot.run_id == latest.id)
-            .scalar()
-        )
+        max_round = latest_round(session, latest.id)
         snaps = (
             session.query(RouteIndexSnapshot)
             .filter(RouteIndexSnapshot.run_id == latest.id, RouteIndexSnapshot.collection_round == max_round)
@@ -143,71 +150,49 @@ def get_route_detail(route: str = PathParam(pattern=ROUTE_PATTERN)):
     session = SessionLocal()
     try:
         latest = get_latest_run(session)
-        max_round = (
-            session.query(func.max(RouteIndexSnapshot.collection_round))
-            .filter(RouteIndexSnapshot.run_id == latest.id)
-            .scalar()
-        )
-        current_snap = (
-            session.query(RouteIndexSnapshot)
-            .filter(
+        max_round = latest_round(session, latest.id)
+        snaps = {
+            s.collection_round: s.index_value
+            for s in session.query(RouteIndexSnapshot).filter(
                 RouteIndexSnapshot.run_id == latest.id,
                 RouteIndexSnapshot.route == route,
-                RouteIndexSnapshot.collection_round == max_round,
+                RouteIndexSnapshot.collection_round.in_([max_round - 1, max_round]),
             )
-            .first()
-        )
-        if not current_snap:
+        }
+        if max_round not in snaps:
             raise HTTPException(status_code=404, detail=f"Route '{route}' not found")
+        own_index_change = snaps[max_round] - snaps[max_round - 1] if max_round - 1 in snaps else None
 
-        previous_snap = (
-            session.query(RouteIndexSnapshot)
-            .filter(
-                RouteIndexSnapshot.run_id == latest.id,
-                RouteIndexSnapshot.route == route,
-                RouteIndexSnapshot.collection_round == max_round - 1,
-            )
-            .first()
-        )
-        own_index_change = (
-            round(current_snap.index_value - previous_snap.index_value, 2) if previous_snap else None
-        )
-
-        # Fares from the latest collection round only, matching
-        # leadtime_by_route.csv. Excluded observations are left out, as in
-        # the index.
+        # Valid quotes of the latest collection day, as in leadtime_by_route.csv.
         fares = (
             session.query(FareObservation)
             .filter(
                 FareObservation.run_id == latest.id,
                 FareObservation.route == route,
                 FareObservation.collection_round == max_round,
-                FareObservation.quality_status != "Excluded",
+                FareObservation.quality_status == "Valid",
             )
             .all()
         )
         if not fares:
             raise HTTPException(status_code=404, detail=f"No fare data for '{route}'")
+        quotes = pd.DataFrame([{
+            "airline": f.airline, "flight": f.flight, "channel": f.channel,
+            "booking_horizon": f.booking_horizon, "total_fare": f.total_fare,
+            **{field: getattr(f, field) for field in BREAKDOWN_FIELDS},
+            "convenience_fee": f.convenience_fee,
+        } for f in fares])
+        lead = lead_time_measures(quotes)
 
-        horizons = ["T+45", "T+30", "T+15", "T+7", "T+1"]
-        fare_curve = {}
-        for h in horizons:
-            matching = [f.total_fare for f in fares if f.booking_horizon == h]
-            fare_curve[h] = round(sum(matching) / len(matching), 0) if matching else 0
+        t21 = quotes[quotes["booking_horizon"] == "T+21"]
+        fare_breakdown = {field: rounded(t21[field].mean(), 0) if len(t21) else None for field in BREAKDOWN_FIELDS}
 
-        lead_time_increase_pct = (
-            round(((fare_curve["T+1"] - fare_curve["T+45"]) / fare_curve["T+45"]) * 100, 1)
-            if fare_curve["T+45"] else 0
+        sold_out = (
+            session.query(SoldOutRate.sold_out_rate)
+            .filter(SoldOutRate.run_id == latest.id, SoldOutRate.route == route,
+                    SoldOutRate.collection_round == max_round)
+            .scalar()
         )
-
-        elasticity_pct_per_day = lead_time_elasticity(fare_curve)
-
-        breakdown_fields = ["base_fare", "fuel_surcharge", "udf", "convenience_fee", "gst"]
-        t1_fares = [f for f in fares if f.booking_horizon == "T+1"]
-        fare_breakdown = {
-            field: round(sum(getattr(f, field) for f in t1_fares) / len(t1_fares), 0) if t1_fares else 0
-            for field in breakdown_fields
-        }
 
         # Rank by size of contribution, rising or falling.
         all_contribs = sorted(
@@ -215,12 +200,10 @@ def get_route_detail(route: str = PathParam(pattern=ROUTE_PATTERN)):
             key=lambda c: abs(c.contribution_pp),
             reverse=True,
         )
-        rank = None
-        this_contribution = 0.0
+        rank, this_contribution = None, 0.0
         for i, c in enumerate(all_contribs):
             if c.route == route:
-                rank = i + 1
-                this_contribution = round(c.contribution_pp, 2)
+                rank, this_contribution = i + 1, round(c.contribution_pp, 2)
                 break
 
         try:
@@ -230,13 +213,16 @@ def get_route_detail(route: str = PathParam(pattern=ROUTE_PATTERN)):
 
         return {
             "route": route,
-            "current_index": round(current_snap.index_value, 1),
-            "own_index_change": own_index_change,
-            "current_average_fare": fare_curve["T+1"],
-            "fare_by_horizon": fare_curve,
-            "lead_time_increase_pct": lead_time_increase_pct,
-            "elasticity_pct_per_day": elasticity_pct_per_day,
+            "current_index": round(snaps[max_round], 1),
+            "own_index_change": rounded(own_index_change, 2),
+            "latest_geomean_fare_t21": rounded(lead["latest_geomean_fare_t21"], 0),
+            "fare_by_horizon": {h: rounded(lead[h], 0) for h in HORIZON_ORDER},
+            "premium_t1_pct": rounded(lead["premium_t1_pct"], 1),
+            "premium_t21_pct": rounded(lead["premium_t21_pct"], 1),
+            "lead_time_elasticity": rounded(lead["lead_time_elasticity"], 3),
+            "sold_out_rate_pct": rounded(sold_out * 100 if sold_out is not None else None, 1),
             "fare_breakdown": fare_breakdown,
+            "convenience_fee_avg": rounded(t21["convenience_fee"].mean(), 0) if len(t21) else None,
             "contribution_pp": this_contribution,
             "contribution_rank": rank,
             "total_routes": len(all_contribs),
@@ -262,6 +248,27 @@ def get_contributions():
         session.close()
 
 
+@app.get("/api/sold-out")
+def get_sold_out():
+    """Daily sold-out rate per route: sold-out quotes as a share of recorded quotes, in %."""
+    session = SessionLocal()
+    try:
+        latest = get_latest_run(session)
+        _, dates = snapshots_by_round(session, latest.id)
+        rows = (
+            session.query(SoldOutRate)
+            .filter(SoldOutRate.run_id == latest.id)
+            .order_by(SoldOutRate.collection_round, SoldOutRate.route)
+            .all()
+        )
+        return [
+            {"date": dates.get(r.collection_round), "route": r.route, "sold_out_rate_pct": round(r.sold_out_rate * 100, 2)}
+            for r in rows
+        ]
+    finally:
+        session.close()
+
+
 @app.get("/api/data-quality")
 def get_data_quality():
     session = SessionLocal()
@@ -269,26 +276,19 @@ def get_data_quality():
         latest = get_latest_run(session)
         fares = session.query(FareObservation).filter(FareObservation.run_id == latest.id).all()
 
-        by_status = {}
-        by_reason = {}
-        by_route = {}
-
+        by_status, by_reason, by_route = {}, {}, {}
         for f in fares:
             by_status[f.quality_status] = by_status.get(f.quality_status, 0) + 1
-
             if f.quality_status != "Valid" and f.exclusion_reason:
                 by_reason[f.exclusion_reason] = by_reason.get(f.exclusion_reason, 0) + 1
-
             if f.route not in by_route:
-                by_route[f.route] = {"Valid": 0, "Flagged": 0, "Excluded": 0}
+                by_route[f.route] = {"Valid": 0, "Imputed": 0, "Flagged": 0, "Excluded": 0}
             by_route[f.route][f.quality_status] = by_route[f.route].get(f.quality_status, 0) + 1
 
         valid_count = by_status.get("Valid", 0)
-        quality_pct = round((valid_count / len(fares)) * 100, 1) if fares else 0
-
         return {
             "total_observations": len(fares),
-            "quality_pct": quality_pct,
+            "quality_pct": round((valid_count / len(fares)) * 100, 1) if fares else 0,
             "by_status": by_status,
             "by_reason": by_reason,
             "by_route": by_route,
@@ -299,60 +299,41 @@ def get_data_quality():
 
 @app.get("/api/backtest")
 def get_backtest():
-    summary_path = DATA_DIR / "backtest_summary.json"
-    series_path = DATA_DIR / "backtest_series.csv"
+    """Recovery test results (backtest_index.py)."""
+    summary_path = DATA_DIR / "recovery_test_summary.json"
+    series_path = DATA_DIR / "recovery_test_series.csv"
     if not summary_path.exists() or not series_path.exists():
-        raise HTTPException(status_code=404, detail="No backtest results found. Run backtest_index.py first.")
+        raise HTTPException(status_code=404, detail="No recovery test results found. Run backtest_index.py first.")
     with open(summary_path) as f:
         summary = json.load(f)
-    series_df = pd.read_csv(series_path)
-    return {
-        "summary": summary,
-        "series": series_df.to_dict(orient="records"),
-    }
+    return {"summary": summary, "series": pd.read_csv(series_path).to_dict(orient="records")}
 
 
 @app.get("/api/heatmap")
 def get_heatmap(freq: str = "weekly"):
-    if freq not in ("daily", "weekly", "monthly"):
-        raise HTTPException(status_code=400, detail="freq must be daily, weekly, or monthly")
+    check_freq(freq)
     session = SessionLocal()
     try:
         latest = get_latest_run(session)
-        snaps = (
-            session.query(RouteIndexSnapshot)
-            .filter(RouteIndexSnapshot.run_id == latest.id)
-            .all()
-        )
-        df = pd.DataFrame([
-            {"route": s.route, "date": s.collection_date, "index_value": s.index_value}
-            for s in snaps if s.collection_date
-        ])
+        if freq == "daily":
+            snaps = session.query(RouteIndexSnapshot).filter(RouteIndexSnapshot.run_id == latest.id).all()
+            df = pd.DataFrame([{"route": s.route, "period": s.collection_date, "value": s.index_value}
+                               for s in snaps if s.collection_date])
+        else:
+            rows = (
+                session.query(PeriodIndex)
+                .filter(PeriodIndex.run_id == latest.id, PeriodIndex.freq == freq, PeriodIndex.series != "AIRIX")
+                .all()
+            )
+            df = pd.DataFrame([{"route": p.series, "period": p.period_end, "value": p.value} for p in rows])
         if df.empty:
             return {"routes": [], "periods": [], "matrix": []}
-        df["date"] = pd.to_datetime(df["date"])
-
-        route_series = {}
-        periods = set()
-        for route, group in df.groupby("route"):
-            series = group.set_index("date")["index_value"].sort_index()
-            aggregated = aggregate_series(series, freq)
-            route_series[route] = aggregated
-            periods.update(aggregated.index)
-
-        sorted_periods = sorted(periods)
-        routes = sorted(route_series.keys())
-        matrix = [
-            [
-                round(float(route_series[route][period]), 1) if period in route_series[route].index else None
-                for period in sorted_periods
-            ]
-            for route in routes
-        ]
+        wide = df.pivot_table(index="route", columns="period", values="value", aggfunc="first").sort_index()
+        wide = wide[sorted(wide.columns)]
         return {
-            "routes": routes,
-            "periods": [p.strftime("%Y-%m-%d") for p in sorted_periods],
-            "matrix": matrix,
+            "routes": wide.index.tolist(),
+            "periods": wide.columns.tolist(),
+            "matrix": [[rounded(v, 1) for v in row] for row in wide.to_numpy()],
         }
     finally:
         session.close()

@@ -1,6 +1,6 @@
 """
 scheduler.py
-Runs the six pipeline stages once a day at 02:00 local time with
+Runs the seven pipeline stages once a day at 02:00 local time with
 APScheduler, and once at start-up. Each stage runs as a subprocess, so
 this file adds scheduling only.
 """
@@ -19,6 +19,7 @@ PIPELINE_STAGES = [
     "calculate_index.py",
     "backtest_index.py",
     "load_to_database.py",
+    "export_snapshot.py",
 ]
 
 DAILY_RUN_HOUR = 2  # 02:00 local time

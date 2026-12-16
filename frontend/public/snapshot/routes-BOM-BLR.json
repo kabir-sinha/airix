@@ -1,0 +1,29 @@
+{
+ "route": "BOM-BLR",
+ "current_index": 102.1,
+ "own_index_change": 0.29,
+ "latest_geomean_fare_t21": 4949.0,
+ "fare_by_horizon": {
+  "T+45": 4514.0,
+  "T+30": 4500.0,
+  "T+21": 4949.0,
+  "T+15": 5230.0,
+  "T+7": 5980.0,
+  "T+1": 8313.0
+ },
+ "premium_t1_pct": 84.2,
+ "premium_t21_pct": 9.6,
+ "lead_time_elasticity": -0.169,
+ "sold_out_rate_pct": 0.0,
+ "fare_breakdown": {
+  "base_fare": 3909.0,
+  "fuel_surcharge": 434.0,
+  "gst": 217.0,
+  "airport_charges": 411.0
+ },
+ "convenience_fee_avg": 300.0,
+ "contribution_pp": 0.04,
+ "contribution_rank": 8,
+ "total_routes": 10,
+ "dgca_weight_pct": 12.8
+}

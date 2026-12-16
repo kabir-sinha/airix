@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 import load_to_database
-from database import Base, engine, SessionLocal, PipelineRun, FareObservation
+from database import Base, engine, SessionLocal, PipelineRun, FareObservation, PeriodIndex, SoldOutRate
 
 
 @pytest.fixture
@@ -22,34 +22,46 @@ def outputs(tmp_path, monkeypatch):
         tmp_path / "route_contributions.csv", index=False)
     pd.DataFrame({"collection_round": [1, 2], "date": ["2026-07-01", "2026-07-02"]}).to_csv(
         tmp_path / "round_dates.csv", index=False)
-    pd.DataFrame([{
-        "collection_round": 2, "route": "DEL-BOM", "airline": "IndiGo", "flight": "IN101",
-        "departure_date": "2026-08-16", "collection_time": "2026-08-15", "booking_horizon": "T+1",
-        "base_fare": 3800, "fuel_surcharge": 300, "udf": 150, "convenience_fee": 250, "gst": 500,
-        "total_fare": 5000, "availability": "Available", "source": "OTA",
-        "quality_status": "Valid", "exclusion_reason": "",
-    }]).to_csv(tmp_path / "fares_cleaned.csv", index=False)
+    pd.DataFrame([{"freq": "weekly", "period_start": "2026-07-06", "period_end": "2026-07-12",
+                   "series": "AIRIX", "value": 100.6}]).to_csv(tmp_path / "period_indices.csv", index=False)
+    pd.DataFrame([{"collection_round": 2, "route": "DEL-BOM", "sold_out_rate": 0.05}]).to_csv(
+        tmp_path / "soldout_rate_daily.csv", index=False)
+    base = {
+        "collection_round": 2, "route": "DEL-BOM", "airline": "IndiGo", "flight": "6E101", "channel": "OTA",
+        "departure_date": "2026-07-03", "collection_time": "2026-07-02", "booking_horizon": "T+1",
+        "fare_class": "Lowest available economy",
+    }
+    pd.DataFrame([
+        {**base, "base_fare": 3800, "fuel_surcharge": 422, "gst": 211, "airport_charges": 376,
+         "total_fare": 4809, "convenience_fee": 350, "availability": "Available",
+         "quality_status": "Valid", "exclusion_reason": ""},
+        {**base, "booking_horizon": "T+7", "total_fare": None, "convenience_fee": 350, "availability": "",
+         "quality_status": "Imputed", "exclusion_reason": "Missing fare: imputed in the index"},
+    ]).to_csv(tmp_path / "fares_cleaned.csv", index=False)
     monkeypatch.setattr(load_to_database, "HERE", tmp_path)
     yield
     Base.metadata.drop_all(engine)
 
 
-def test_blank_reason_is_stored_as_empty_string(outputs):
+def test_outputs_are_stored(outputs):
     load_to_database.main()
     session = SessionLocal()
     try:
-        fare = session.query(FareObservation).one()
-        assert fare.exclusion_reason == ""
+        valid, missing = session.query(FareObservation).order_by(FareObservation.id).all()
+        assert valid.exclusion_reason == "" and valid.channel == "OTA" and valid.airport_charges == 376
+        assert missing.total_fare is None and missing.quality_status == "Imputed"
         run = session.query(PipelineRun).one()
         assert run.current_airix == 101.5
-        assert run.data_quality_pct == 100.0
+        assert run.data_quality_pct == 50.0
+        assert session.query(PeriodIndex).one().value == 100.6
+        assert session.query(SoldOutRate).one().sold_out_rate == 0.05
     finally:
         session.close()
 
 
-def test_text_or_blank_and_number_or_zero():
+def test_text_or_blank_and_number_or_none():
     assert load_to_database.text_or_blank(math.nan) == ""
     assert load_to_database.text_or_blank(None) == ""
     assert load_to_database.text_or_blank("Sold out") == "Sold out"
-    assert load_to_database.number_or_zero(math.nan) == 0.0
-    assert load_to_database.number_or_zero(12) == 12.0
+    assert load_to_database.number_or_none(math.nan) is None
+    assert load_to_database.number_or_none(12) == 12.0

@@ -1,0 +1,29 @@
+{
+ "route": "DEL-BOM",
+ "current_index": 113.8,
+ "own_index_change": 0.65,
+ "latest_geomean_fare_t21": 4317.0,
+ "fare_by_horizon": {
+  "T+45": 3657.0,
+  "T+30": 3830.0,
+  "T+21": 4317.0,
+  "T+15": 4365.0,
+  "T+7": 5112.0,
+  "T+1": 7250.0
+ },
+ "premium_t1_pct": 98.2,
+ "premium_t21_pct": 18.0,
+ "lead_time_elasticity": -0.181,
+ "sold_out_rate_pct": 0.0,
+ "fare_breakdown": {
+  "base_fare": 3411.0,
+  "fuel_surcharge": 379.0,
+  "gst": 190.0,
+  "airport_charges": 376.0
+ },
+ "convenience_fee_avg": 283.0,
+ "contribution_pp": 0.14,
+ "contribution_rank": 2,
+ "total_routes": 10,
+ "dgca_weight_pct": 21.0
+}

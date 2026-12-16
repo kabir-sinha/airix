@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SNAPSHOT_NOTICE, onSnapshotChange } from "@/lib/api";
+
+const DATA_CHIP = "Demonstration dataset · base 1–7 Jul 2026 = 100";
 
 const NAV_GROUPS = [
   {
@@ -21,7 +24,7 @@ const NAV_GROUPS = [
     title: "Data",
     items: [
       { label: "Data Quality", href: "/data-quality", match: (p) => p === "/data-quality" },
-      { label: "Model Validation", href: "/validation", match: (p) => p === "/validation" },
+      { label: "Method Validation", href: "/validation", match: (p) => p === "/validation" },
     ],
   },
 ];
@@ -34,6 +37,9 @@ const NAV_GROUPS = [
 export default function AppShell({ header, children }) {
   const pathname = usePathname();
   const [isDark, setIsDark] = useState(false);
+  const [fromSnapshot, setFromSnapshot] = useState(false);
+
+  useEffect(() => onSnapshotChange(setFromSnapshot), []);
 
   useEffect(() => {
     // Reads the class the beforeInteractive theme script already applied.
@@ -121,6 +127,9 @@ export default function AppShell({ header, children }) {
           <div className="px-6 sm:px-10 py-6">
             <div className="flex items-start justify-between gap-6">
               <div className="flex-1 min-w-0">{header}</div>
+              <span className="shrink-0 text-xs text-[var(--panel-text-muted)] px-3 py-1.5 rounded-full border border-[var(--panel-border)]">
+                {DATA_CHIP}
+              </span>
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -132,6 +141,11 @@ export default function AppShell({ header, children }) {
               </button>
             </div>
           </div>
+          {fromSnapshot && (
+            <p role="status" className="px-6 sm:px-10 py-2 text-xs border-t border-[var(--panel-border)] text-[var(--panel-amber)]">
+              {SNAPSHOT_NOTICE}
+            </p>
+          )}
         </header>
 
         <main id="main" tabIndex={-1} className="flex-1 px-6 sm:px-10 py-10">

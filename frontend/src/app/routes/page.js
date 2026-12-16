@@ -29,9 +29,9 @@ export default function RouteIndex() {
             route: d.route,
             current_index: d.current_index,
             own_index_change: d.own_index_change,
-            current_average_fare: d.current_average_fare,
-            elasticity_pct_per_day: d.elasticity_pct_per_day,
-            lead_time_increase_pct: d.lead_time_increase_pct,
+            latest_geomean_fare_t21: d.latest_geomean_fare_t21,
+            lead_time_elasticity: d.lead_time_elasticity,
+            premium_t1_pct: d.premium_t1_pct,
             contribution_pp: d.contribution_pp,
             dgca_weight_pct: d.dgca_weight_pct,
           }))
@@ -166,11 +166,11 @@ export default function RouteIndex() {
             <thead>
               <tr className="border-t border-b border-[var(--border)]">
                 <SortableHeader label="ROUTE" sortKey="route" currentKey={sortKey} dir={sortDir} onClick={toggleSort} />
-                <SortableHeader label="AVG T+1 FARE" sortKey="current_average_fare" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
+                <SortableHeader label="T+21 FARE (GEO. MEAN)" sortKey="latest_geomean_fare_t21" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
                 <SortableHeader label="INDEX" sortKey="current_index" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
                 <SortableHeader label="DAY CHANGE" sortKey="own_index_change" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <SortableHeader label="LEAD-TIME +%" sortKey="lead_time_increase_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <SortableHeader label="ELASTICITY %/DAY" sortKey="elasticity_pct_per_day" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
+                <SortableHeader label="T+1 VS T+45" sortKey="premium_t1_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
+                <SortableHeader label="ELASTICITY" sortKey="lead_time_elasticity" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
                 <SortableHeader label="CONTRIB (INDEX POINTS)" sortKey="contribution_pp" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
                 <SortableHeader label="DGCA WEIGHT" sortKey="dgca_weight_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
                 <th scope="col" className="px-4 py-3 lbl text-center">TREND</th>
@@ -189,7 +189,7 @@ export default function RouteIndex() {
                     </Link>
                   </td>
                   <td className="px-4 py-3 text-right font-mono-num">
-                    ₹{row.current_average_fare?.toLocaleString("en-IN") ?? "—"}
+                    {row.latest_geomean_fare_t21 != null ? `₹${row.latest_geomean_fare_t21.toLocaleString("en-IN")}` : "—"}
                   </td>
                   <td className="px-4 py-3 text-right font-mono-num">{row.current_index}</td>
                   <td
@@ -199,10 +199,10 @@ export default function RouteIndex() {
                     {formatSigned(row.own_index_change)}
                   </td>
                   <td className="px-4 py-3 text-right font-mono-num">
-                    {formatSigned(row.lead_time_increase_pct, "%")}
+                    {formatSigned(row.premium_t1_pct, "%")}
                   </td>
                   <td className="px-4 py-3 text-right font-mono-num">
-                    {row.elasticity_pct_per_day != null ? `${row.elasticity_pct_per_day}%` : "—"}
+                    {row.lead_time_elasticity ?? "—"}
                   </td>
                   <td
                     className="px-4 py-3 text-right font-mono-num"

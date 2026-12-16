@@ -11,6 +11,7 @@ def test_pipeline_stages_are_in_dependency_order():
         "calculate_index.py",
         "backtest_index.py",
         "load_to_database.py",
+        "export_snapshot.py",
     ]
 
 def test_run_pipeline_calls_every_stage_in_order():

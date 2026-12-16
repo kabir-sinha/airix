@@ -1,0 +1,29 @@
+{
+ "route": "BLR-HYD",
+ "current_index": 91.6,
+ "own_index_change": -0.58,
+ "latest_geomean_fare_t21": 4560.0,
+ "fare_by_horizon": {
+  "T+45": 3894.0,
+  "T+30": 4189.0,
+  "T+21": 4560.0,
+  "T+15": 4570.0,
+  "T+7": 5209.0,
+  "T+1": 7323.0
+ },
+ "premium_t1_pct": 94.2,
+ "premium_t21_pct": 17.1,
+ "lead_time_elasticity": -0.163,
+ "sold_out_rate_pct": 2.9,
+ "fare_breakdown": {
+  "base_fare": 3446.0,
+  "fuel_surcharge": 383.0,
+  "gst": 192.0,
+  "airport_charges": 546.0
+ },
+ "convenience_fee_avg": 333.0,
+ "contribution_pp": -0.04,
+ "contribution_rank": 9,
+ "total_routes": 10,
+ "dgca_weight_pct": 6.4
+}

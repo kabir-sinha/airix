@@ -50,7 +50,7 @@ export default function RouteDetail() {
     );
   }
 
-  const chartData = ["T+45", "T+30", "T+15", "T+7", "T+1"].map((h) => ({
+  const chartData = ["T+45", "T+30", "T+21", "T+15", "T+7", "T+1"].map((h) => ({
     horizon: h,
     fare: detail.fare_by_horizon[h],
   }));
@@ -74,9 +74,12 @@ export default function RouteDetail() {
     <AppShell header={header}>
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <StatCard label="Current Route Index" value={detail.current_index} />
-        <StatCard label="Average T+1 fare" value={`₹${detail.current_average_fare.toLocaleString("en-IN")}`} />
-        <StatCard label="Lead-Time Increase" value={formatSigned(detail.lead_time_increase_pct, "%")} color="var(--amber)" />
-        <StatCard label="Elasticity" value={`${detail.elasticity_pct_per_day}%/day`} color="var(--teal)" />
+        <StatCard
+          label="T+21 fare (geometric mean)"
+          value={detail.latest_geomean_fare_t21 != null ? `₹${detail.latest_geomean_fare_t21.toLocaleString("en-IN")}` : "—"}
+        />
+        <StatCard label="T+1 premium over T+45" value={formatSigned(detail.premium_t1_pct, "%")} color="var(--amber)" />
+        <StatCard label="Lead-time elasticity" value={detail.lead_time_elasticity ?? "—"} color="var(--teal)" />
       </div>
 
       <Card>
@@ -96,12 +99,12 @@ export default function RouteDetail() {
       </Card>
 
       <Card>
-        <h2 className="font-heading text-lg mb-4">Fare Breakdown (T+1, average)</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 text-sm">
+        <h2 className="font-heading text-lg mb-4">Fare Breakdown (T+21, average)</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           {Object.entries(detail.fare_breakdown).map(([component, value]) => (
             <div key={component}>
               <p className="lbl mb-1">{component.replace("_", " ")}</p>
-              <p className="font-mono-num">₹{value.toLocaleString("en-IN")}</p>
+              <p className="font-mono-num">{value != null ? `₹${value.toLocaleString("en-IN")}` : "—"}</p>
             </div>
           ))}
         </div>
@@ -140,7 +143,7 @@ export default function RouteDetail() {
                 <span>
                   index points contributed to the AIRIX movement, scaled by this route&apos;s{" "}
                   <strong className="font-mono-num">{detail.dgca_weight_pct}%</strong> share of the basket&apos;s
-                  DGCA passenger traffic (January–May 2026, the latest period in the dataset).
+                  DGCA passenger traffic (November 2025–October 2026).
                 </span>
               </li>
               <li className="flex gap-3">
@@ -155,11 +158,11 @@ export default function RouteDetail() {
               </li>
               <li className="flex gap-3">
                 <span className="font-mono-num" style={{ color: "var(--amber)" }}>
-                  {formatSigned(detail.lead_time_increase_pct, "%")}
+                  {formatSigned(detail.premium_t1_pct, "%")}
                 </span>
                 <span>
-                  lead-time increase — fares on this route rose this much between the T+45 and T+1 booking
-                  windows, independent of the calendar-time AIRIX trend above.
+                  T+1 premium — on the latest day, the same flights cost this much more at T+1 than at T+45,
+                  independent of the calendar-time AIRIX trend above.
                 </span>
               </li>
             </ul>
@@ -178,7 +181,7 @@ export default function RouteDetail() {
                   {Math.abs(detail.contribution_pp)} index points
                 </strong>
                 , and booking near departure costs{" "}
-                <strong className="font-mono-num">{detail.lead_time_increase_pct}%</strong> more than
+                <strong className="font-mono-num">{detail.premium_t1_pct}%</strong> more than
                 booking 45 days out.
               </span>
             </div>

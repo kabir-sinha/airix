@@ -52,6 +52,30 @@ class RouteContribution(Base):
     contribution_pp = Column(Float)
 
 
+class PeriodIndex(Base):
+    """Weekly or monthly value of a route index or of AIRIX (series "AIRIX"), in a specific run."""
+    __tablename__ = "period_indices"
+
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer)
+    freq = Column(String)
+    period_start = Column(String)
+    period_end = Column(String)
+    series = Column(String, index=True)
+    value = Column(Float)
+
+
+class SoldOutRate(Base):
+    """Share of a route's recorded quotes that were sold out on one collection day, in a specific run."""
+    __tablename__ = "sold_out_rates"
+
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer)
+    collection_round = Column(Integer)
+    route = Column(String, index=True)
+    sold_out_rate = Column(Float)
+
+
 class FareObservation(Base):
     """Individual cleaned fare records, in a specific run."""
     __tablename__ = "fare_observations"
@@ -62,17 +86,18 @@ class FareObservation(Base):
     route = Column(String, index=True)
     airline = Column(String)
     flight = Column(String)
+    channel = Column(String)
     departure_date = Column(String)
     collection_time = Column(String)
     booking_horizon = Column(String)
+    fare_class = Column(String)
     base_fare = Column(Float)
     fuel_surcharge = Column(Float)
-    udf = Column(Float)
-    convenience_fee = Column(Float)
     gst = Column(Float)
-    total_fare = Column(Float)
+    airport_charges = Column(Float)
+    total_fare = Column(Float)          # NULL where no fare was recorded
+    convenience_fee = Column(Float)     # not part of total_fare
     availability = Column(String)
-    source = Column(String)
     quality_status = Column(String)
     exclusion_reason = Column(String)
 

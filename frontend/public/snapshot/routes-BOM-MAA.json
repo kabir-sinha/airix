@@ -1,0 +1,29 @@
+{
+ "route": "BOM-MAA",
+ "current_index": 105.2,
+ "own_index_change": 0.6,
+ "latest_geomean_fare_t21": 4753.0,
+ "fare_by_horizon": {
+  "T+45": 3888.0,
+  "T+30": 4249.0,
+  "T+21": 4753.0,
+  "T+15": 4918.0,
+  "T+7": 5469.0,
+  "T+1": 8155.0
+ },
+ "premium_t1_pct": 109.8,
+ "premium_t21_pct": 22.2,
+ "lead_time_elasticity": -0.189,
+ "sold_out_rate_pct": 0.0,
+ "fare_breakdown": {
+  "base_fare": 3732.0,
+  "fuel_surcharge": 415.0,
+  "gst": 208.0,
+  "airport_charges": 411.0
+ },
+ "convenience_fee_avg": 333.0,
+ "contribution_pp": 0.04,
+ "contribution_rank": 6,
+ "total_routes": 10,
+ "dgca_weight_pct": 6.8
+}

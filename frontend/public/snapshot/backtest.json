@@ -1,0 +1,324 @@
+{
+ "summary": {
+  "name": "recovery test",
+  "data_source": "simulated_true_index",
+  "frequency": "daily",
+  "periods_compared": 62,
+  "mae": 0.2171,
+  "rmse": 0.2635,
+  "mape_pct": 0.2121,
+  "bias": 0.0222
+ },
+ "series": [
+  {
+   "collection_round": 1,
+   "computed_airix": 99.7227,
+   "reference_airix": 99.6669
+  },
+  {
+   "collection_round": 2,
+   "computed_airix": 99.1835,
+   "reference_airix": 99.8829
+  },
+  {
+   "collection_round": 3,
+   "computed_airix": 100.0104,
+   "reference_airix": 99.94
+  },
+  {
+   "collection_round": 4,
+   "computed_airix": 100.1214,
+   "reference_airix": 99.9801
+  },
+  {
+   "collection_round": 5,
+   "computed_airix": 100.1011,
+   "reference_airix": 100.0107
+  },
+  {
+   "collection_round": 6,
+   "computed_airix": 100.5045,
+   "reference_airix": 100.1343
+  },
+  {
+   "collection_round": 7,
+   "computed_airix": 100.3159,
+   "reference_airix": 100.3955
+  },
+  {
+   "collection_round": 8,
+   "computed_airix": 100.483,
+   "reference_airix": 100.4223
+  },
+  {
+   "collection_round": 9,
+   "computed_airix": 100.5624,
+   "reference_airix": 100.4632
+  },
+  {
+   "collection_round": 10,
+   "computed_airix": 101.1092,
+   "reference_airix": 100.5818
+  },
+  {
+   "collection_round": 11,
+   "computed_airix": 100.3671,
+   "reference_airix": 100.4819
+  },
+  {
+   "collection_round": 12,
+   "computed_airix": 100.9447,
+   "reference_airix": 100.4422
+  },
+  {
+   "collection_round": 13,
+   "computed_airix": 100.5019,
+   "reference_airix": 100.3879
+  },
+  {
+   "collection_round": 14,
+   "computed_airix": 100.2347,
+   "reference_airix": 100.4783
+  },
+  {
+   "collection_round": 15,
+   "computed_airix": 100.8366,
+   "reference_airix": 100.662
+  },
+  {
+   "collection_round": 16,
+   "computed_airix": 101.2408,
+   "reference_airix": 100.8446
+  },
+  {
+   "collection_round": 17,
+   "computed_airix": 100.6585,
+   "reference_airix": 101.0448
+  },
+  {
+   "collection_round": 18,
+   "computed_airix": 101.3364,
+   "reference_airix": 101.0367
+  },
+  {
+   "collection_round": 19,
+   "computed_airix": 101.1517,
+   "reference_airix": 101.1117
+  },
+  {
+   "collection_round": 20,
+   "computed_airix": 101.2735,
+   "reference_airix": 101.1745
+  },
+  {
+   "collection_round": 21,
+   "computed_airix": 101.11,
+   "reference_airix": 101.1814
+  },
+  {
+   "collection_round": 22,
+   "computed_airix": 101.4413,
+   "reference_airix": 101.2897
+  },
+  {
+   "collection_round": 23,
+   "computed_airix": 101.1095,
+   "reference_airix": 101.434
+  },
+  {
+   "collection_round": 24,
+   "computed_airix": 101.6988,
+   "reference_airix": 101.5082
+  },
+  {
+   "collection_round": 25,
+   "computed_airix": 101.4013,
+   "reference_airix": 101.4884
+  },
+  {
+   "collection_round": 26,
+   "computed_airix": 101.0553,
+   "reference_airix": 101.3311
+  },
+  {
+   "collection_round": 27,
+   "computed_airix": 101.4764,
+   "reference_airix": 101.3306
+  },
+  {
+   "collection_round": 28,
+   "computed_airix": 101.7135,
+   "reference_airix": 101.5036
+  },
+  {
+   "collection_round": 29,
+   "computed_airix": 101.5622,
+   "reference_airix": 101.488
+  },
+  {
+   "collection_round": 30,
+   "computed_airix": 101.3741,
+   "reference_airix": 101.5869
+  },
+  {
+   "collection_round": 31,
+   "computed_airix": 102.065,
+   "reference_airix": 101.8113
+  },
+  {
+   "collection_round": 32,
+   "computed_airix": 101.6847,
+   "reference_airix": 102.0264
+  },
+  {
+   "collection_round": 33,
+   "computed_airix": 101.6443,
+   "reference_airix": 102.0605
+  },
+  {
+   "collection_round": 34,
+   "computed_airix": 102.1188,
+   "reference_airix": 102.1566
+  },
+  {
+   "collection_round": 35,
+   "computed_airix": 102.1974,
+   "reference_airix": 102.3576
+  },
+  {
+   "collection_round": 36,
+   "computed_airix": 102.4048,
+   "reference_airix": 102.4581
+  },
+  {
+   "collection_round": 37,
+   "computed_airix": 103.1533,
+   "reference_airix": 102.8982
+  },
+  {
+   "collection_round": 38,
+   "computed_airix": 103.4305,
+   "reference_airix": 103.2182
+  },
+  {
+   "collection_round": 39,
+   "computed_airix": 103.4845,
+   "reference_airix": 103.2428
+  },
+  {
+   "collection_round": 40,
+   "computed_airix": 103.1879,
+   "reference_airix": 103.394
+  },
+  {
+   "collection_round": 41,
+   "computed_airix": 103.8809,
+   "reference_airix": 103.5395
+  },
+  {
+   "collection_round": 42,
+   "computed_airix": 103.6083,
+   "reference_airix": 103.8205
+  },
+  {
+   "collection_round": 43,
+   "computed_airix": 103.5011,
+   "reference_airix": 103.7838
+  },
+  {
+   "collection_round": 44,
+   "computed_airix": 104.2149,
+   "reference_airix": 103.8776
+  },
+  {
+   "collection_round": 45,
+   "computed_airix": 104.122,
+   "reference_airix": 103.984
+  },
+  {
+   "collection_round": 46,
+   "computed_airix": 104.0702,
+   "reference_airix": 104.0735
+  },
+  {
+   "collection_round": 47,
+   "computed_airix": 103.6338,
+   "reference_airix": 104.0622
+  },
+  {
+   "collection_round": 48,
+   "computed_airix": 103.6123,
+   "reference_airix": 104.1834
+  },
+  {
+   "collection_round": 49,
+   "computed_airix": 104.166,
+   "reference_airix": 104.1158
+  },
+  {
+   "collection_round": 50,
+   "computed_airix": 103.845,
+   "reference_airix": 104.1923
+  },
+  {
+   "collection_round": 51,
+   "computed_airix": 104.159,
+   "reference_airix": 104.2987
+  },
+  {
+   "collection_round": 52,
+   "computed_airix": 104.6121,
+   "reference_airix": 104.6032
+  },
+  {
+   "collection_round": 53,
+   "computed_airix": 105.3506,
+   "reference_airix": 104.9753
+  },
+  {
+   "collection_round": 54,
+   "computed_airix": 105.3153,
+   "reference_airix": 105.0906
+  },
+  {
+   "collection_round": 55,
+   "computed_airix": 105.4143,
+   "reference_airix": 105.1195
+  },
+  {
+   "collection_round": 56,
+   "computed_airix": 104.9471,
+   "reference_airix": 105.0005
+  },
+  {
+   "collection_round": 57,
+   "computed_airix": 105.3967,
+   "reference_airix": 105.2148
+  },
+  {
+   "collection_round": 58,
+   "computed_airix": 105.3893,
+   "reference_airix": 105.232
+  },
+  {
+   "collection_round": 59,
+   "computed_airix": 105.4834,
+   "reference_airix": 105.3081
+  },
+  {
+   "collection_round": 60,
+   "computed_airix": 105.0586,
+   "reference_airix": 105.3531
+  },
+  {
+   "collection_round": 61,
+   "computed_airix": 105.7559,
+   "reference_airix": 105.4072
+  },
+  {
+   "collection_round": 62,
+   "computed_airix": 105.6392,
+   "reference_airix": 105.6307
+  }
+ ]
+}

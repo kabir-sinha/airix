@@ -11,13 +11,13 @@ import { Card, SortableHeader } from "@/components/ui";
 import { fetchAllRouteDetails } from "@/lib/api";
 import { formatSigned, compareRows } from "@/lib/format";
 
-const HORIZONS = ["T+45", "T+30", "T+15", "T+7", "T+1"];
+const HORIZONS = ["T+45", "T+30", "T+21", "T+15", "T+7", "T+1"];
 
 export default function LeadTimeIndex() {
   const router = useRouter();
   const [routeDetails, setRouteDetails] = useState(null);
   const [error, setError] = useState(null);
-  const [sortKey, setSortKey] = useState("lead_time_increase_pct");
+  const [sortKey, setSortKey] = useState("premium_t1_pct");
   const [sortDir, setSortDir] = useState("desc");
 
   useEffect(() => {
@@ -41,10 +41,10 @@ export default function LeadTimeIndex() {
       return { horizon: h, fare: Math.round(mean) };
     });
     const meanElasticity =
-      routeDetails.reduce((sum, d) => sum + (d.elasticity_pct_per_day ?? 0), 0) / routeDetails.length;
+      routeDetails.reduce((sum, d) => sum + (d.lead_time_elasticity ?? 0), 0) / routeDetails.length;
     const meanIncrease =
-      routeDetails.reduce((sum, d) => sum + (d.lead_time_increase_pct ?? 0), 0) / routeDetails.length;
-    return { curve, meanElasticity: Number(meanElasticity.toFixed(2)), meanIncrease: Number(meanIncrease.toFixed(1)) };
+      routeDetails.reduce((sum, d) => sum + (d.premium_t1_pct ?? 0), 0) / routeDetails.length;
+    return { curve, meanElasticity: Number(meanElasticity.toFixed(3)), meanIncrease: Number(meanIncrease.toFixed(1)) };
   }, [routeDetails]);
 
   const tableData = useMemo(() => {
@@ -77,12 +77,12 @@ export default function LeadTimeIndex() {
     );
   }
 
-  const maxIncrease = Math.max(...routeDetails.map((d) => d.lead_time_increase_pct ?? 0), 0.01);
+  const maxIncrease = Math.max(...routeDetails.map((d) => d.premium_t1_pct ?? 0), 0.01);
 
   const header = (
     <SimpleHeader
       title="Lead-Time Index"
-      subtitle="Fare response to the advance-purchase window, from identical itineraries sampled at five lead times"
+      subtitle="How fares rise as departure nears, T+45 to T+1, from the same flights tracked every day"
     />
   );
 
@@ -115,7 +115,7 @@ export default function LeadTimeIndex() {
             </div>
             <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-3">
               <span className="lbl">T+1 mean fare</span>
-              <span className="font-mono-num text-lg font-medium">₹{national.curve[4].fare.toLocaleString("en-IN")}</span>
+              <span className="font-mono-num text-lg font-medium">₹{national.curve[national.curve.length - 1].fare.toLocaleString("en-IN")}</span>
             </div>
             <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-3">
               <span className="lbl">Avg full-window increase</span>
@@ -123,12 +123,13 @@ export default function LeadTimeIndex() {
             </div>
             <div className="flex items-baseline justify-between">
               <span className="lbl">Avg elasticity</span>
-              <span className="font-mono-num text-lg font-medium" style={{ color: "var(--teal)" }}>{national.meanElasticity}%/day</span>
+              <span className="font-mono-num text-lg font-medium" style={{ color: "var(--teal)" }}>{national.meanElasticity}</span>
             </div>
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-4 leading-relaxed">
-            Elasticity and increase figures are the average of each route&apos;s own T+45 → T+1 comparison —
-            not the average curve above, which can differ slightly due to route mix.
+            Elasticity is each route&apos;s slope of log fare on log days to departure; the increase is each
+            route&apos;s T+1 premium over T+45 on the same flights. Both are averaged across routes, not read
+            from the average curve above.
           </p>
         </Card>
       </div>
@@ -146,7 +147,7 @@ export default function LeadTimeIndex() {
                 {HORIZONS.map((h) => (
                   <th key={h} scope="col" className="px-4 py-3 lbl text-right">{h}</th>
                 ))}
-                <SortableHeader label="T+45 → T+1" sortKey="lead_time_increase_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
+                <SortableHeader label="T+45 → T+1" sortKey="premium_t1_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
                 <th scope="col" className="px-4 py-3 lbl text-center w-40">INCREASE</th>
               </tr>
             </thead>
@@ -168,14 +169,14 @@ export default function LeadTimeIndex() {
                     </td>
                   ))}
                   <td className="px-4 py-3 text-right font-mono-num font-medium" style={{ color: "var(--amber)" }}>
-                    {formatSigned(d.lead_time_increase_pct, "%")}
+                    {formatSigned(d.premium_t1_pct, "%")}
                   </td>
                   <td className="px-4 py-3">
                     <div className="h-2 rounded-sm bg-[var(--border)] overflow-hidden" aria-hidden="true">
                       <div
                         className="h-2 rounded-sm"
                         style={{
-                          width: `${((d.lead_time_increase_pct ?? 0) / maxIncrease) * 100}%`,
+                          width: `${((d.premium_t1_pct ?? 0) / maxIncrease) * 100}%`,
                           background: "var(--amber)",
                         }}
                       />

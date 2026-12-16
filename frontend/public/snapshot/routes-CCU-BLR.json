@@ -1,0 +1,29 @@
+{
+ "route": "CCU-BLR",
+ "current_index": 90.6,
+ "own_index_change": -1.47,
+ "latest_geomean_fare_t21": 2781.0,
+ "fare_by_horizon": {
+  "T+45": 2450.0,
+  "T+30": 2695.0,
+  "T+21": 2781.0,
+  "T+15": 2852.0,
+  "T+7": 3452.0,
+  "T+1": 4884.0
+ },
+ "premium_t1_pct": 101.6,
+ "premium_t21_pct": 13.6,
+ "lead_time_elasticity": -0.181,
+ "sold_out_rate_pct": 2.9,
+ "fare_breakdown": {
+  "base_fare": 2079.0,
+  "fuel_surcharge": 231.0,
+  "gst": 116.0,
+  "airport_charges": 361.0
+ },
+ "convenience_fee_avg": 300.0,
+ "contribution_pp": -0.09,
+ "contribution_rank": 4,
+ "total_routes": 10,
+ "dgca_weight_pct": 6.2
+}

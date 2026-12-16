@@ -1,0 +1,76 @@
+{
+ "total_observations": 22320,
+ "quality_pct": 94.5,
+ "by_status": {
+  "Valid": 21090,
+  "Imputed": 1144,
+  "Flagged": 86
+ },
+ "by_reason": {
+  "Sold out at collection time: imputed in the index": 695,
+  "Outlier: robust z of log fare beyond 3.5 for this item; imputed in the index": 86,
+  "Missing fare: imputed in the index": 449
+ },
+ "by_route": {
+  "DEL-BOM": {
+   "Valid": 2139,
+   "Imputed": 90,
+   "Flagged": 3,
+   "Excluded": 0
+  },
+  "DEL-BLR": {
+   "Valid": 2089,
+   "Imputed": 130,
+   "Flagged": 13,
+   "Excluded": 0
+  },
+  "BOM-BLR": {
+   "Valid": 2120,
+   "Imputed": 102,
+   "Flagged": 10,
+   "Excluded": 0
+  },
+  "DEL-CCU": {
+   "Valid": 2093,
+   "Imputed": 134,
+   "Flagged": 5,
+   "Excluded": 0
+  },
+  "DEL-HYD": {
+   "Valid": 2121,
+   "Imputed": 105,
+   "Flagged": 6,
+   "Excluded": 0
+  },
+  "BOM-HYD": {
+   "Valid": 2112,
+   "Imputed": 114,
+   "Flagged": 6,
+   "Excluded": 0
+  },
+  "BLR-HYD": {
+   "Valid": 2098,
+   "Imputed": 122,
+   "Flagged": 12,
+   "Excluded": 0
+  },
+  "DEL-MAA": {
+   "Valid": 2099,
+   "Imputed": 119,
+   "Flagged": 14,
+   "Excluded": 0
+  },
+  "BOM-MAA": {
+   "Valid": 2119,
+   "Imputed": 104,
+   "Flagged": 9,
+   "Excluded": 0
+  },
+  "CCU-BLR": {
+   "Valid": 2100,
+   "Imputed": 124,
+   "Flagged": 8,
+   "Excluded": 0
+  }
+ }
+}

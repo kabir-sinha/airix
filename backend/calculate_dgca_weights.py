@@ -2,18 +2,21 @@
 calculate_dgca_weights.py
 Reads DGCA city-pair passenger traffic (dgca_data/city_traffic.csv) and
 computes a weight for each AIRIX route: its passengers in both directions
-divided by the total for all routes in the basket. The weights use
-January–May 2026, the latest period in the dataset.
+over November 2025 - October 2026, divided by the total for all routes in
+the basket. The weights are rounded to 6 decimal places by the largest
+remainder, so they sum to exactly 1.
 """
 
 from pathlib import Path
 
 import pandas as pd
+from index_math import normalise_weights
 
 HERE = Path(__file__).resolve().parent
+WINDOW = ("2025-11", "2026-10")  # 12 months, inclusive
 
 # Airport codes mapped to the city names used in the DGCA data, including
-# older names that appear in earlier years.
+# older names and the two Mumbai airports reported separately from 2026.
 CITY_NAMES = {
     "DEL": ["DELHI"],
     "BOM": ["MUMBAI", "BOMBAY", "MUMBAI (MUMBAI)", "MUMBAI (NAVI MUMBAI)"],
@@ -28,48 +31,48 @@ ROUTES = [
     ("BOM", "HYD"), ("BLR", "HYD"), ("DEL", "MAA"), ("BOM", "MAA"), ("CCU", "BLR"),
 ]
 
-df = pd.read_csv(HERE / "dgca_data" / "city_traffic.csv")
-print(f"Loaded {len(df)} DGCA city-pair records.")
 
-# Use the latest year in the dataset (January-May 2026).
-latest_year = df["Year"].max()
-recent = df[df["Year"] == latest_year].copy()
-months = sorted(recent["Month"].unique())
-print(f"Using {len(recent)} records from {latest_year}, months {months[0]}-{months[-1]}.")
+def window_traffic(df, start=WINDOW[0], end=WINDOW[1]):
+    """Rows in the window, with total passengers in both directions."""
+    month = df["Year"].astype(int).astype(str) + "-" + df["Month"].astype(int).map("{:02d}".format)
+    recent = df[(month >= start) & (month <= end)].copy()
+    months = sorted(set(month[recent.index]))
+    expected = pd.period_range(start, end, freq="M").strftime("%Y-%m").tolist()
+    if months != expected:
+        raise SystemExit(f"traffic data does not cover every month of {start} to {end}")
+    recent["total_pax"] = recent["PaxToCity2"].fillna(0) + recent["PaxFromCity2"].fillna(0)
+    return recent
 
-recent["total_pax"] = recent["PaxToCity2"].fillna(0) + recent["PaxFromCity2"].fillna(0)
 
-
-def get_route_traffic(code_a, code_b):
-    names_a = CITY_NAMES[code_a]
-    names_b = CITY_NAMES[code_b]
-    # DGCA records a pair in one direction (City1, City2): check both orderings.
+def route_traffic(recent, code_a, code_b):
+    names_a, names_b = CITY_NAMES[code_a], CITY_NAMES[code_b]
+    # A pair is recorded in one direction (City1, City2): check both orderings.
     mask = (
-        (recent["City1"].isin(names_a) & recent["City2"].isin(names_b)) |
-        (recent["City1"].isin(names_b) & recent["City2"].isin(names_a))
+        (recent["City1"].isin(names_a) & recent["City2"].isin(names_b))
+        | (recent["City1"].isin(names_b) & recent["City2"].isin(names_a))
     )
-    matched = recent[mask]
-    return matched["total_pax"].sum()
+    return float(recent.loc[mask, "total_pax"].sum())
 
 
-route_traffic = {}
-for a, b in ROUTES:
-    traffic = get_route_traffic(a, b)
-    route_traffic[f"{a}-{b}"] = traffic
-    print(f"  {a}-{b}: {traffic:,.0f} passengers ({latest_year})")
+def main():
+    df = pd.read_csv(HERE / "dgca_data" / "city_traffic.csv")
+    recent = window_traffic(df)
+    print(f"Using {len(recent)} city-pair records, {WINDOW[0]} to {WINDOW[1]}.")
 
-total_traffic = sum(route_traffic.values())
+    traffic = {f"{a}-{b}": route_traffic(recent, a, b) for a, b in ROUTES}
+    if min(traffic.values()) <= 0:
+        raise SystemExit("a basket route has no traffic in the window; check the city names")
+    weights = normalise_weights(traffic)
 
-if total_traffic == 0:
-    print("\nWARNING: No matching traffic found for any route — check city names in the data.")
-else:
-    weights = {route: round(pax / total_traffic, 4) for route, pax in route_traffic.items()}
-    print("\nDGCA traffic weights (sum to 1.0):")
-    for route, w in sorted(weights.items(), key=lambda x: -x[1]):
-        print(f"  {route}: {w}")
+    out = pd.DataFrame([
+        {"route": route, "passengers": int(traffic[route]), "weight": weights[route]}
+        for route in traffic
+    ])
+    out.to_csv(HERE / "route_weights.csv", index=False)
+    for row in out.sort_values("weight", ascending=False).itertuples():
+        print(f"  {row.route}: {row.passengers:>10,} passengers, weight {row.weight:.6f}")
+    print("Saved to: route_weights.csv")
 
-    weights_df = pd.DataFrame(
-        [{"route": r, "passengers": route_traffic[r], "weight": w} for r, w in weights.items()]
-    )
-    weights_df.to_csv(HERE / "route_weights.csv", index=False)
-    print(f"\nSaved to: route_weights.csv")
+
+if __name__ == "__main__":
+    main()

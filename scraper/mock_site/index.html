@@ -81,10 +81,13 @@
 </main>
 
 <script>
+  // asof: the collection date being simulated (the demonstration data run from
+  // 1 July to 31 August 2026). It is passed on to the results page unchanged.
+  const asof = new URLSearchParams(window.location.search).get("asof") || "2026-07-01";
   const dateInput = document.getElementById("date");
-  const today = new Date();
-  today.setDate(today.getDate() + 30);
-  dateInput.value = today.toISOString().split("T")[0];
+  const start = new Date(`${asof}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() + 30);
+  dateInput.value = start.toISOString().split("T")[0];
 
   document.getElementById("search-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -93,7 +96,7 @@
     const date = document.getElementById("date").value;
     // URLSearchParams encodes every value; the path is fixed to results.html.
     const url = new URL("results.html", window.location.href);
-    url.search = new URLSearchParams({ from, to, date }).toString();
+    url.search = new URLSearchParams({ from, to, date, asof }).toString();
     window.location.assign(url.href);
   });
 </script>

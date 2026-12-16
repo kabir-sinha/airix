@@ -95,68 +95,50 @@
   </div>
 </main>
 
+<script src="fares.js"></script>
 <script>
+  // Quotes come from fares.js, written by backend/generate_data.py: the same fare
+  // model, flights and seat availability as the demonstration data. asof is the
+  // collection date being simulated; the horizon is the departure date minus asof.
   const params = new URLSearchParams(window.location.search);
   const from = params.get("from") || "DEL";
   const to = params.get("to") || "BOM";
-  const dateStr = params.get("date") || new Date().toISOString().split("T")[0];
+  const FARES = window.AIRIX_SITE_FARES || {};
+  const asof = params.get("asof") || Object.keys(FARES).sort()[0] || "";
+  const dateStr = params.get("date") || asof;
 
   const AIRPORT_NAMES = { DEL: "Delhi", BOM: "Mumbai", BLR: "Bengaluru", CCU: "Kolkata", HYD: "Hyderabad", MAA: "Chennai" };
   document.getElementById("from-label").textContent = `${AIRPORT_NAMES[from] || from} (${from})`;
   document.getElementById("to-label").textContent = `${AIRPORT_NAMES[to] || to} (${to})`;
   document.getElementById("date-label").textContent = new Date(dateStr).toDateString();
 
-  // Base fare depends on the route pair — deterministic so results.html behaves
-  // consistently for the same route across repeated scraper runs.
-  function hashRoute(a, b) {
-    const s = [a, b].sort().join("-");
+  const daysOut = Math.round((Date.parse(dateStr) - Date.parse(asof)) / 86400000);
+  const quotes = ((FARES[asof] || {})[`${from}-${to}`] || {})[String(daysOut)] || [];
+
+  const AIRLINE_STYLE = {
+    "IndiGo": { code: "6E", color: "#0e3a8a" },
+    "Air India": { code: "AI", color: "#c8102e" },
+    "Akasa Air": { code: "QP", color: "#e85d04" },
+  };
+
+  // Cosmetic details (times, duration) are fixed per flight code, so pages are reproducible.
+  function hash(text) {
     let h = 0;
-    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 10000;
+    for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) % 100000;
     return h;
   }
-  const baseFare = 2800 + (hashRoute(from, to) % 2700);
 
-  // Booking-horizon effect: fares rise as the departure date approaches, so
-  // scraper runs at different horizons produce a T+45 to T+1 curve.
-  const today = new Date();
-  const departure = new Date(dateStr);
-  const daysOut = Math.max(1, Math.round((departure - today) / 86400000));
-  const horizonMultiplier = 1 + Math.max(0, (45 - daysOut)) / 45 * 1.1;
-
-  const AIRLINES = [
-    { name: "IndiGo", code: "6E", color: "#0e3a8a" },
-    { name: "Air India", code: "AI", color: "#c8102e" },
-    { name: "Akasa Air", code: "QP", color: "#e85d04" },
-  ];
-
-  function randomTime() {
-    const h = Math.floor(Math.random() * 18) + 5;
-    const m = ["00", "15", "30", "45"][Math.floor(Math.random() * 4)];
-    return `${String(h).padStart(2, "0")}:${m}`;
-  }
-
-  function generateFlights() {
-    const flights = [];
-    const count = 6 + Math.floor(Math.random() * 3); // 6-8 results
-    for (let i = 0; i < count; i++) {
-      const airline = AIRLINES[i % AIRLINES.length];
-      const priceNoise = 0.85 + Math.random() * 0.35;
-      const fare = Math.round((baseFare * horizonMultiplier * priceNoise) / 10) * 10;
-      const stops = Math.random() > 0.7 ? 1 : 0;
-      const durationMin = 90 + (stops ? 60 : 0) + Math.floor(Math.random() * 40);
-      flights.push({
-        airline: airline.name,
-        code: airline.code,
-        color: airline.color,
-        dep: randomTime(),
-        durationMin,
-        stops,
-        refundable: Math.random() > 0.6,
-        fare,
-        seatsLeft: Math.floor(Math.random() * 9) + 1,
-      });
-    }
-    return flights.sort((a, b) => a.fare - b.fare);
+  function buildFlights() {
+    return quotes.map(([airline, flight, fare, soldOut]) => {
+      const h = hash(flight);
+      const style = AIRLINE_STYLE[airline] || { code: flight.slice(0, 2), color: "#334155" };
+      return {
+        airline, flight, fare, soldOut: soldOut === 1,
+        code: style.code, color: style.color,
+        dep: `${String(5 + (h % 18)).padStart(2, "0")}:${["00", "15", "30", "45"][h % 4]}`,
+        durationMin: 90 + (h % 40),
+      };
+    });
   }
 
   function formatDuration(min) {
@@ -181,17 +163,16 @@
           <div class="airline-logo" style="background:${f.color}">${f.code}</div>
           <div>
             <div class="flight-times" data-testid="flight-times">${f.dep} → ${addMinutes(f.dep, f.durationMin)}</div>
-            <div class="flight-meta" data-testid="airline-name">${f.airline} · ${f.code}${100 + Math.floor(Math.random()*800)}</div>
+            <div class="flight-meta" data-testid="airline-name">${f.airline} · ${f.flight}</div>
             <div class="badges">
-              <span class="badge ${f.stops === 0 ? "nonstop" : "stop"}">${f.stops === 0 ? "Non-stop" : "1 Stop"}</span>
-              ${f.refundable ? '<span class="badge refundable">Refundable</span>' : ""}
+              <span class="badge nonstop">Non-stop</span>
             </div>
           </div>
         </div>
         <div class="price-box">
           <div class="price" data-testid="fare-price">₹${f.fare.toLocaleString("en-IN")}</div>
           <div class="price-sub">${formatDuration(f.durationMin)} · per adult</div>
-          ${f.seatsLeft <= 3 ? `<div class="seats-left">Only ${f.seatsLeft} seats left</div>` : ""}
+          ${f.soldOut ? '<div class="seats-left" data-testid="sold-out">Sold out</div>' : ""}
           <button class="book-btn">Select</button>
         </div>
       </div>
@@ -199,7 +180,6 @@
   }
 
   let currentFlights = [];
-
   document.getElementById("sort").addEventListener("change", (e) => {
     const key = e.target.value;
     const sorted = [...currentFlights];
@@ -209,14 +189,15 @@
     renderFlights(sorted);
   });
 
+  // A short load delay, as on a live site: the collector must wait for the results.
   setTimeout(() => {
-    currentFlights = generateFlights();
+    currentFlights = buildFlights().sort((a, b) => a.fare - b.fare);
     renderFlights(currentFlights);
     document.getElementById("count-label").textContent = `${currentFlights.length} flights`;
     document.getElementById("count-text").textContent = `${currentFlights.length} flights found`;
     document.getElementById("loading").style.display = "none";
     document.getElementById("results").classList.remove("hidden");
-  }, 1200 + Math.random() * 600);
+  }, 300);
 </script>
 
 </body>

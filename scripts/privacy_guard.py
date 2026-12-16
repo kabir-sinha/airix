@@ -68,7 +68,10 @@ PHONE_VALUE_RE = re.compile(r"^\+?[\d\s().-]+$")
 MAX_BYTES = 1_000_000
 # Third-party source data that is larger than 1 MB by nature (ODbL, see NOTICE).
 # backend/fares_cleaned.csv: generated demonstration data, the audited quote database.
-LARGE_FILE_ALLOW = frozenset({"backend/dgca_data/city_traffic.csv", "backend/fares_cleaned.csv"})
+# backend/fares_scraped.csv: quotes collected from the bundled booking site.
+LARGE_FILE_ALLOW = frozenset({
+    "backend/dgca_data/city_traffic.csv", "backend/fares_cleaned.csv", "backend/fares_scraped.csv",
+})
 # Lockfiles hold package names and hashes: local patterns would only raise false alarms.
 PATTERN_EXEMPT = frozenset({"frontend/package-lock.json"})
 

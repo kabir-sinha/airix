@@ -35,3 +35,10 @@ backend/fares_synthetic.csv
 .idea/
 Screenshot 20*
 Screen Recording 20*
+
+# Scraper browser (installed with python -m playwright install chromium)
+scraper/.browsers/
+
+# Official series placed by hand (see backend/data_official/README.md)
+backend/data_official/*
+!backend/data_official/README.md

@@ -1,7 +1,10 @@
 """
 clean_data.py
-Reads the demonstration quotes, applies the quality checks and writes
-fares_cleaned.csv with a status and a reason for every quote.
+Reads the demonstration quotes, adds the collector's quotes from the bundled
+booking site (fares_scraped.csv, channel "collector") when present, applies
+the quality checks and writes fares_cleaned.csv with a status and a reason
+for every quote. Collector quotes are their own matched items (the channel
+is part of the item) and go through the same checks.
 
 Statuses
 - Valid: used in the index as quoted.
@@ -14,8 +17,8 @@ Outliers, judged on past and same-day data only, so a later quote never
 changes an earlier status (robust z: deviation from the median over the
 median absolute deviation, MAD, scaled by 1.4826; |z| > 5 is flagged):
 - Base days (1-7 July 2026): each item's log fare against the median and MAD
-  of its own base-day log fares. These statuses are provisional until the
-  base week is complete, then fixed.
+  of its own base-day log fares, with the MAD floored at 0.01. These
+  statuses are provisional until the base week is complete, then fixed.
 - From the 8th day: a same-day price-change check. For each item, c = log
   fare today - log fare of its last accepted quote. On each route and day,
   c is compared with the median and MAD of c over the route's items quoted
@@ -37,8 +40,10 @@ ITEM_KEY = ["route", "airline", "flight", "booking_horizon", "channel"]
 DUPLICATE_KEY = ["collection_time", *ITEM_KEY]
 MAD_SCALE = 1.4826
 OUTLIER_THRESHOLD = 5.0
-CHANGE_MAD_FLOOR = 0.01
+MAD_FLOOR = 0.01
 BASE_DAYS = 7  # the base period, 1-7 July 2026: the first 7 collection days
+
+COLLECTOR_CHANNEL = "collector"
 
 REASON_DUPLICATE = "Duplicate quote: first quote kept"
 REASON_MISSING = "Missing fare: imputed in the index"
@@ -67,9 +72,9 @@ def outlier_mask(fares, route_ids, base_days=BASE_DAYS):
     """
     True where a quote is an outlier (items x days; NaN = no quote to test).
     Base days: robust z of each item's log fare against its own base-day
-    log fares. Later days: robust z of each item's log change since its last
+    log fares, with the MAD floored at MAD_FLOOR. Later days: robust z of each item's log change since its last
     accepted quote against the same-day changes of the route's items, with
-    the MAD floored at CHANGE_MAD_FLOOR.
+    the MAD floored at MAD_FLOOR.
     """
     with np.errstate(invalid="ignore", divide="ignore"):
         logs = np.log(np.asarray(fares, dtype=float))
@@ -78,7 +83,13 @@ def outlier_mask(fares, route_ids, base_days=BASE_DAYS):
     flagged = np.zeros((n_items, n_days), dtype=bool)
 
     base = logs[:, :base_days]
-    flagged[:, :base_days] = np.abs(np.nan_to_num(robust_z(base), nan=0.0)) > OUTLIER_THRESHOLD
+    with np.errstate(invalid="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # an item with no base-day quote
+        base_median = np.nanmedian(base, axis=1, keepdims=True)
+        base_mad = np.maximum(MAD_SCALE * np.nanmedian(np.abs(base - base_median), axis=1, keepdims=True),
+                              MAD_FLOOR)
+        base_z = np.abs(base - base_median) / base_mad
+    flagged[:, :base_days] = np.nan_to_num(base_z, nan=0.0) > OUTLIER_THRESHOLD
 
     last_accepted = np.full(n_items, np.nan)
     for t in range(min(base_days, n_days)):
@@ -92,7 +103,7 @@ def outlier_mask(fares, route_ids, base_days=BASE_DAYS):
                 continue
             c = change[rows]
             median = np.median(c)
-            mad = max(MAD_SCALE * np.median(np.abs(c - median)), CHANGE_MAD_FLOOR)
+            mad = max(MAD_SCALE * np.median(np.abs(c - median)), MAD_FLOOR)
             flagged[rows, t] = np.abs(c - median) / mad > OUTLIER_THRESHOLD
         accepted = ~np.isnan(logs[:, t]) & ~flagged[:, t]
         last_accepted[accepted] = logs[accepted, t]
@@ -144,6 +155,38 @@ def flag_outliers(df):
     return df
 
 
+def merge_collector(panel, collected, round_dates):
+    """
+    The panel with the collector's quotes appended: same columns, channel
+    "collector", collection_round from the collection date, record_id
+    continuing the panel's numbering.
+    """
+    expected = [c for c in panel.columns if c not in ("record_id", "collection_round")]
+    missing = sorted(set(expected) - set(collected.columns))
+    extra = sorted(set(collected.columns) - set(expected))
+    if missing or extra:
+        raise ValueError(f"collector file columns differ: missing {missing}, unexpected {extra}")
+    if not (collected["channel"] == COLLECTOR_CHANNEL).all():
+        raise ValueError(f"collector quotes must have channel {COLLECTOR_CHANNEL!r}")
+    rounds = dict(zip(round_dates["date"], round_dates["collection_round"]))
+    unknown = sorted(set(collected["collection_time"]) - set(rounds))
+    if unknown:
+        raise ValueError(f"collector quotes on days outside the collection period: {unknown[:3]}")
+    collected = collected.assign(collection_round=collected["collection_time"].map(rounds))
+    start = int(panel["record_id"].max()) + 1 if len(panel) else 1
+    collected = collected.assign(record_id=range(start, start + len(collected)))[list(panel.columns)]
+    return pd.concat([panel, collected], ignore_index=True)
+
+
+def load_quotes(folder=HERE):
+    """fares_synthetic.csv, plus fares_scraped.csv (collector) when the file is present."""
+    panel = pd.read_csv(folder / "fares_synthetic.csv")
+    scraped = folder / "fares_scraped.csv"
+    if not scraped.exists():
+        return panel
+    return merge_collector(panel, pd.read_csv(scraped), pd.read_csv(folder / "round_dates.csv"))
+
+
 def clean(df):
     df = df.copy()
     df["quality_status"] = "Valid"
@@ -155,8 +198,9 @@ def clean(df):
 
 
 if __name__ == "__main__":
-    raw = pd.read_csv(HERE / "fares_synthetic.csv")
-    print(f"Loaded {len(raw)} quotes.")
+    raw = load_quotes()
+    collector = int((raw["channel"] == COLLECTOR_CHANNEL).sum())
+    print(f"Loaded {len(raw)} quotes ({collector} from the collector).")
     cleaned = clean(raw)
     cleaned.to_csv(HERE / "fares_cleaned.csv", index=False)
     print("\nData quality summary:")

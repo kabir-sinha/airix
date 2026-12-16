@@ -108,6 +108,18 @@ def test_base_week_threshold_is_5():
         assert not flagged[0, :6].any()
 
 
+def test_base_week_mad_floor_of_0_01():
+    # Six base-day fares repeat exactly, so the base-week MAD is 0 and the floor of 0.01 applies.
+    for x, expected in ((0.045, False), (0.055, True)):
+        row = 5000 * np.exp(np.array([0, 0, 0, 0, 0, 0, x]))
+        assert outlier_mask(row[None, :], [0])[0, 6] == expected
+
+
+def test_repeated_identical_base_week_fares_are_never_flagged():
+    row = np.array([[4321.0] * 5 + [4330.0, 4321.0]])     # one small difference: 0.2 % < 5 x 0.01
+    assert not outlier_mask(row, [0]).any()
+
+
 def test_change_threshold_is_5_against_the_route():
     # 7 items on one route; day 8 changes since day 7 are the offsets and the candidate x.
     for x, expected in ((0.145, False), (0.152, True)):

@@ -44,7 +44,14 @@ export default function LeadTimeIndex() {
       routeDetails.reduce((sum, d) => sum + (d.lead_time_elasticity ?? 0), 0) / routeDetails.length;
     const meanIncrease =
       routeDetails.reduce((sum, d) => sum + (d.premium_t1_pct ?? 0), 0) / routeDetails.length;
-    return { curve, meanElasticity: Number(meanElasticity.toFixed(3)), meanIncrease: Number(meanIncrease.toFixed(1)) };
+    const meanT21 =
+      routeDetails.reduce((sum, d) => sum + (d.premium_t21_pct ?? 0), 0) / routeDetails.length;
+    return {
+      curve,
+      meanElasticity: Number(meanElasticity.toFixed(3)),
+      meanIncrease: Number(meanIncrease.toFixed(1)),
+      meanT21: Number(meanT21.toFixed(1)),
+    };
   }, [routeDetails]);
 
   const tableData = useMemo(() => {
@@ -118,18 +125,22 @@ export default function LeadTimeIndex() {
               <span className="font-mono-num text-lg font-medium">₹{national.curve[national.curve.length - 1].fare.toLocaleString("en-IN")}</span>
             </div>
             <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-3">
-              <span className="lbl">Avg full-window increase</span>
+              <span className="lbl">Avg T+21 premium over T+45</span>
+              <span className="font-mono-num text-lg font-medium" style={{ color: "var(--amber)" }}>{formatSigned(national.meanT21, "%")}</span>
+            </div>
+            <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-3">
+              <span className="lbl">Avg T+1 premium over T+45</span>
               <span className="font-mono-num text-lg font-medium" style={{ color: "var(--amber)" }}>{formatSigned(national.meanIncrease, "%")}</span>
             </div>
             <div className="flex items-baseline justify-between">
               <span className="lbl">Avg elasticity</span>
-              <span className="font-mono-num text-lg font-medium" style={{ color: "var(--teal)" }}>{national.meanElasticity}</span>
+              <span className="font-mono-num text-lg font-medium" style={{ color: "var(--teal)" }}>{formatSigned(national.meanElasticity)}</span>
             </div>
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-4 leading-relaxed">
-            Elasticity is each route&apos;s slope of log fare on log days to departure; the increase is each
-            route&apos;s T+1 premium over T+45 on the same flights. Both are averaged across routes, not read
-            from the average curve above.
+            Elasticity is each route&apos;s slope of log fare on log days to departure; the premiums are each
+            route&apos;s T+21 and T+1 fares over T+45 on the same flights. All are averaged across routes, not
+            read from the average curve above.
           </p>
         </Card>
       </div>
@@ -140,15 +151,17 @@ export default function LeadTimeIndex() {
           <p className="lbl mt-1">All tracked routes · select a route to open its detail</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[820px]">
+          <table className="w-full text-sm min-w-[1040px]">
             <thead>
               <tr className="border-t border-b border-[var(--border)]">
                 <SortableHeader label="ROUTE" sortKey="route" currentKey={sortKey} dir={sortDir} onClick={toggleSort} />
                 {HORIZONS.map((h) => (
                   <th key={h} scope="col" className="px-4 py-3 lbl text-right">{h}</th>
                 ))}
-                <SortableHeader label="T+45 → T+1" sortKey="premium_t1_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <th scope="col" className="px-4 py-3 lbl text-center w-40">INCREASE</th>
+                <SortableHeader label="T+21 VS T+45" sortKey="premium_t21_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
+                <SortableHeader label="T+1 VS T+45" sortKey="premium_t1_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
+                <SortableHeader label="ELASTICITY" sortKey="lead_time_elasticity" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
+                <th scope="col" className="px-4 py-3 lbl text-center w-40">T+1 PREMIUM</th>
               </tr>
             </thead>
             <tbody>
@@ -168,8 +181,14 @@ export default function LeadTimeIndex() {
                       ₹{d.fare_by_horizon?.[h]?.toLocaleString("en-IN") ?? "—"}
                     </td>
                   ))}
+                  <td className="px-4 py-3 text-right font-mono-num">
+                    {formatSigned(d.premium_t21_pct, "%")}
+                  </td>
                   <td className="px-4 py-3 text-right font-mono-num font-medium" style={{ color: "var(--amber)" }}>
                     {formatSigned(d.premium_t1_pct, "%")}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono-num">
+                    {formatSigned(d.lead_time_elasticity)}
                   </td>
                   <td className="px-4 py-3">
                     <div className="h-2 rounded-sm bg-[var(--border)] overflow-hidden" aria-hidden="true">

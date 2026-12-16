@@ -9,7 +9,7 @@ import {
 } from "recharts";
 import AppShell from "@/components/AppShell";
 import { Card, SortableHeader } from "@/components/ui";
-import { fetchJson } from "@/lib/api";
+import { downloadHref, fetchJson, onSnapshotChange } from "@/lib/api";
 import { formatSigned, compareRows } from "@/lib/format";
 
 export default function Home() {
@@ -25,17 +25,23 @@ export default function Home() {
   const [sortKey, setSortKey] = useState("contribution_pp");
   const [sortDir, setSortDir] = useState("desc");
   const [freq, setFreq] = useState("weekly");
+  const [monthly, setMonthly] = useState([]);
+  const [fromSnapshot, setFromSnapshot] = useState(false);
+
+  useEffect(() => onSnapshotChange(setFromSnapshot), []);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [summaryData, contribData, routesData, heatmapData] = await Promise.all([
+        const [summaryData, contribData, routesData, heatmapData, monthlyData] = await Promise.all([
           fetchJson("/api/summary"),
           fetchJson("/api/contributions"),
           fetchJson("/api/routes"),
           fetchJson("/api/heatmap?freq=weekly"),
+          fetchJson("/api/index/history?freq=monthly"),
         ]);
         setSummary(summaryData);
+        setMonthly(monthlyData);
         setContributions(contribData);
         setRoutes(routesData);
         setHeatmap(heatmapData);
@@ -101,9 +107,17 @@ export default function Home() {
     );
   }
 
-  const changeUp = summary.change_vs_previous > 0;
-  const changeFlat = summary.change_vs_previous === 0;
-  const signalColor = changeFlat ? "var(--panel-text-muted)" : changeUp ? "var(--panel-amber)" : "var(--panel-teal)";
+  const move = (change) => {
+    const up = change > 0;
+    const flat = change === 0 || change === null || change === undefined;
+    return {
+      arrow: flat ? "—" : up ? "▲" : "▼",
+      color: flat ? "var(--panel-text-muted)" : up ? "var(--panel-amber)" : "var(--panel-teal)",
+      size: change === null || change === undefined ? "—" : Math.abs(change),
+    };
+  };
+  const headline = move(summary.airix_21_change_vs_previous);
+  const composite = move(summary.change_vs_previous);
 
   const header = (
     <div>
@@ -116,13 +130,27 @@ export default function Home() {
       </p>
       <div className="mt-6 flex items-end gap-10 flex-wrap">
         <div>
-          <p className="lbl mb-1" style={{ color: "var(--panel-text-muted)" }}>Current AIRIX</p>
+          <p className="lbl mb-1" style={{ color: "var(--panel-text-muted)" }}>AIRIX-21</p>
           <div className="flex items-baseline gap-3">
-            <span className="font-mono-num text-6xl font-semibold leading-none" style={{ color: signalColor }}>
+            <span className="font-mono-num text-6xl font-semibold leading-none" style={{ color: headline.color }}>
+              {summary.airix_21 ?? "—"}
+            </span>
+            <span className="font-mono-num text-sm" style={{ color: headline.color }}>
+              {headline.arrow} {headline.size} index points
+            </span>
+          </div>
+          <p className="text-xs mt-2" style={{ color: "var(--panel-text-muted)" }}>
+            AIRIX-21, aligned with the CPI 2024 21-day advance-purchase window
+          </p>
+        </div>
+        <div className="pb-1">
+          <p className="lbl mb-1" style={{ color: "var(--panel-text-muted)" }}>AIRIX composite · all horizons</p>
+          <div className="flex items-baseline gap-2">
+            <span className="font-mono-num text-2xl font-semibold" style={{ color: "var(--panel-text)" }}>
               {summary.current_airix}
             </span>
-            <span className="font-mono-num text-sm" style={{ color: signalColor }}>
-              {changeUp ? "▲" : changeFlat ? "—" : "▼"} {Math.abs(summary.change_vs_previous)} index points
+            <span className="font-mono-num text-xs" style={{ color: composite.color }}>
+              {composite.arrow} {composite.size}
             </span>
           </div>
         </div>
@@ -140,7 +168,19 @@ export default function Home() {
       {/* Trend panel */}
       <Card>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="font-heading text-lg">AIRIX Trend</h2>
+          <div>
+            <h2 className="font-heading text-lg">AIRIX-21 and Composite Trend</h2>
+            <div className="flex items-center gap-4 mt-1">
+              <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <span className="w-4 h-0.5 inline-block" style={{ background: "var(--amber)" }} />
+                AIRIX-21 (T+21)
+              </span>
+              <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <span className="w-4 h-0 inline-block border-t border-dashed" style={{ borderColor: "var(--teal)" }} />
+                AIRIX composite (all horizons)
+              </span>
+            </div>
+          </div>
           <div className="flex gap-1">
             {["daily", "weekly", "monthly"].map((f) => (
               <button
@@ -163,19 +203,37 @@ export default function Home() {
           <LineChart data={history}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis dataKey="date" stroke="var(--text-muted)" fontSize={12} />
-            <YAxis domain={["dataMin - 3", "dataMax + 3"]} stroke="var(--text-muted)" fontSize={12} />
+            <YAxis
+              domain={[(min) => Math.floor(min - 1), (max) => Math.ceil(max + 1)]}
+              allowDecimals={false}
+              stroke="var(--text-muted)"
+              fontSize={12}
+            />
             <Tooltip
               contentStyle={{
                 background: "var(--surface)",
                 border: "1px solid var(--border)",
                 fontSize: 13,
               }}
-              formatter={(value) => [value, "AIRIX"]}
+              formatter={(value, name) => [value, name === "airix_21" ? "AIRIX-21" : "AIRIX composite"]}
             />
-            <Line type="monotone" dataKey="airix" stroke="var(--amber)" strokeWidth={2} dot={{ r: 3 }} />
+            <Line type="monotone" dataKey="airix_21" stroke="var(--amber)" strokeWidth={2} dot={{ r: 3 }} />
+            <Line
+              type="monotone"
+              dataKey="airix"
+              stroke="var(--teal)"
+              strokeWidth={1.5}
+              strokeDasharray="5 4"
+              dot={false}
+            />
           </LineChart>
         </ResponsiveContainer>
       </Card>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <MonthlyValues rows={monthly} />
+        <Downloads fromSnapshot={fromSnapshot} />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
@@ -187,7 +245,7 @@ export default function Home() {
       {/* Contributions panel */}
       <Card>
         <div className="flex items-center justify-between mb-1">
-          <h2 className="font-heading text-lg">Route Contributions to Latest Movement</h2>
+          <h2 className="font-heading text-lg">Route Contributions to Latest AIRIX Composite Movement</h2>
         </div>
         <div className="flex items-center gap-4 mb-4">
           <p className="text-xs text-[var(--text-muted)]">Select a bar, or a route in the table below, to open it</p>
@@ -275,6 +333,82 @@ export default function Home() {
         </table>
       </Card>
     </AppShell>
+  );
+}
+
+function MonthlyValues({ rows }) {
+  const cell = (v) => (v === null || v === undefined ? "—" : v.toFixed(2));
+  return (
+    <Card>
+      <h2 className="font-heading text-lg">Monthly Values</h2>
+      <p className="text-xs text-[var(--text-muted)] mt-1 mb-4">
+        Complete months. Direct: each item&apos;s month against the base period. Short index: month-on-month
+        matched-item relatives, chained (CPI 2024 Expert Group 4.6.1.1). Final once the month is complete.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-[var(--border)]">
+              <th scope="col" className="px-3 py-2 lbl text-left whitespace-nowrap">MONTH</th>
+              <th scope="col" className="px-3 py-2 lbl text-right whitespace-nowrap">AIRIX-21</th>
+              <th scope="col" className="px-3 py-2 lbl text-right whitespace-nowrap">AIRIX-21 SHORT</th>
+              <th scope="col" className="px-3 py-2 lbl text-right whitespace-nowrap">AIRIX</th>
+              <th scope="col" className="px-3 py-2 lbl text-right whitespace-nowrap">AIRIX SHORT</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.period_start} className="border-b border-[var(--border)]">
+                <td className="px-3 py-2 font-mono-num whitespace-nowrap">{r.period_start.slice(0, 7)}</td>
+                <td className="px-3 py-2 font-mono-num text-right">{cell(r.airix_21)}</td>
+                <td className="px-3 py-2 font-mono-num text-right">{cell(r.airix_21_short_index)}</td>
+                <td className="px-3 py-2 font-mono-num text-right">{cell(r.airix)}</td>
+                <td className="px-3 py-2 font-mono-num text-right">{cell(r.airix_short_index)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+function Downloads({ fromSnapshot }) {
+  const datasets = [
+    ["series", "All-India series"],
+    ["routes", "Route indices"],
+  ];
+  return (
+    <Card>
+      <h2 className="font-heading text-lg">Downloads</h2>
+      <p className="text-xs text-[var(--text-muted)] mt-1 mb-4">
+        AIRIX-21 and AIRIX, direct and short index, with a data-version stamp (data as-of date, the
+        SHA-256 of the cleaned quote file and the method version).
+      </p>
+      <table className="w-full text-sm">
+        <tbody>
+          {datasets.map(([dataset, label]) =>
+            ["daily", "weekly", "monthly"].map((freq) => (
+              <tr key={`${dataset}-${freq}`} className="border-b border-[var(--border)]">
+                <td className="px-3 py-2">{label}</td>
+                <td className="px-3 py-2 text-[var(--text-muted)]">{freq}</td>
+                {["csv", "json"].map((format) => (
+                  <td key={format} className="px-3 py-2 text-right">
+                    <a
+                      href={downloadHref(dataset, freq, format, fromSnapshot)}
+                      download
+                      className="font-mono-num text-xs text-[var(--amber)] hover:underline"
+                    >
+                      {format.toUpperCase()}
+                    </a>
+                  </td>
+                ))}
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
+    </Card>
   );
 }
 

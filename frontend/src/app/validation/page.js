@@ -95,12 +95,29 @@ export default function Validation() {
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={series}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis dataKey={periodKey} stroke="var(--text-muted)" fontSize={12} />
-            <YAxis stroke="var(--text-muted)" fontSize={12} />
+            <XAxis
+              dataKey={periodKey}
+              stroke="var(--text-muted)"
+              fontSize={12}
+              label={{
+                value: unit === "day" ? "Collection day (day 1 = 1 July 2026)" : "Month",
+                position: "insideBottom",
+                offset: -4,
+                fill: "var(--text-muted)",
+                fontSize: 12,
+              }}
+            />
+            <YAxis
+              domain={[(min) => Math.floor(min - 1), (max) => Math.ceil(max + 1)]}
+              allowDecimals={false}
+              stroke="var(--text-muted)"
+              fontSize={12}
+            />
             <Tooltip
               contentStyle={{ background: "var(--surface)", border: "1px solid var(--border)", fontSize: 13 }}
+              labelFormatter={(label) => (unit === "day" ? `Day ${label}` : label)}
             />
-            <Legend />
+            <Legend verticalAlign="top" height={32} />
             <Line type="monotone" dataKey="computed_airix" name="Computed AIRIX" stroke="var(--amber)" strokeWidth={2} dot={false} />
             <Line type="monotone" dataKey="reference_airix" name="Reference" stroke="var(--teal)" strokeWidth={2} strokeDasharray="4 4" dot={false} />
           </LineChart>

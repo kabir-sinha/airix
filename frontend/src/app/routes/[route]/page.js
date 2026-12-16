@@ -79,7 +79,7 @@ export default function RouteDetail() {
           value={detail.latest_geomean_fare_t21 != null ? `₹${detail.latest_geomean_fare_t21.toLocaleString("en-IN")}` : "—"}
         />
         <StatCard label="T+1 premium over T+45" value={formatSigned(detail.premium_t1_pct, "%")} color="var(--amber)" />
-        <StatCard label="Lead-time elasticity" value={detail.lead_time_elasticity ?? "—"} color="var(--teal)" />
+        <StatCard label="Lead-time elasticity" value={formatSigned(detail.lead_time_elasticity)} color="var(--teal)" />
       </div>
 
       <Card>
@@ -141,9 +141,9 @@ export default function RouteDetail() {
                   {formatSigned(detail.contribution_pp)}
                 </span>
                 <span>
-                  index points contributed to the AIRIX movement, scaled by this route&apos;s{" "}
-                  <strong className="font-mono-num">{detail.dgca_weight_pct}%</strong> share of the basket&apos;s
-                  DGCA passenger traffic (November 2025–October 2026).
+                  index points contributed to the AIRIX composite movement, scaled by this route&apos;s{" "}
+                  <strong className="font-mono-num">{detail.basket_weight_pct}%</strong> basket weight
+                  {detail.weight_source ? ` (${detail.weight_source})` : ""}.
                 </span>
               </li>
               <li className="flex gap-3">

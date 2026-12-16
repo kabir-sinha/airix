@@ -1,15 +1,30 @@
 """
 calculate_index.py
-Computes the route indices, AIRIX, route contributions, weekly and monthly
-values, the daily sold-out rate and the lead-time measures from the cleaned
-quotes, using the tested functions in index_math.py.
+Computes the route indices, AIRIX, AIRIX-21, route contributions, weekly and
+monthly values, the monthly short index, the daily sold-out rate and the
+lead-time measures from the cleaned quotes, using the tested functions in
+index_math.py.
 
 Base period: 1-7 July 2026 = 100. Each item's base price is the geometric
 mean of its Valid quotes on those days (at least 3). The route index is the
 matched-item Jevons index of the item relatives; quotes that are not Valid
 (sold out, missing, flagged) are imputed from the route's matched items for
-up to 7 days in a row. AIRIX is the Young aggregate of the route indices with
-the DGCA traffic weights. Nothing is rounded before aggregation.
+up to 7 days in a row. AIRIX is the Young aggregate (Modified Laspeyres,
+CPI 2024 Expert Group report section 4.6.2) of the route indices with the
+basket weights (config/basket.csv). Nothing is rounded before aggregation.
+
+Two indices are published with the same method and weights:
+- AIRIX-21, the headline: T+21 quotes only, the 21-day advance-purchase
+  window of the CPI 2024 Expert Group report (section 3.9) for domestic air
+  travel;
+- AIRIX, the composite of all six booking horizons.
+
+index_series.csv holds both, long format: index, method, freq,
+period_start, period_end, series (a route or All-India), value. Methods:
+"direct" (daily values, and weekly and monthly geometric means of each
+item's daily relatives against the base period) and "short index" (monthly,
+chained month on month, section 4.6.1.1). Weekly and monthly values cover
+complete periods only.
 """
 
 from datetime import date
@@ -17,15 +32,22 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from clean_data import ITEM_KEY
+from basket import check_routes_in_data, read_basket
+from clean_data import BASE_DAYS, ITEM_KEY
 from index_math import (
     complete_periods, horizon_premium_pct, item_base_prices, item_relatives,
-    lead_time_elasticity, period_route_index, route_contributions, route_index, weighted_airix,
+    lead_time_elasticity, period_route_index, route_contributions, route_index, short_index_chain,
+    weighted_airix,
 )
 
 HERE = Path(__file__).resolve().parent
-BASE_DAYS = 7
 HORIZON_ORDER = ["T+45", "T+30", "T+21", "T+15", "T+7", "T+1"]
+METHOD_VERSION = "1.1"
+HEADLINE_HORIZON = "T+21"
+COMPOSITE, HEADLINE = "AIRIX", "AIRIX-21"
+ALL_INDIA = "All-India"
+DIRECT, SHORT_INDEX = "direct", "short index"
+SERIES_COLUMNS = ["index", "method", "freq", "period_start", "period_end", "series", "value"]
 
 
 def index_from_panel(fares, usable, route_ids, n_routes, base_days=BASE_DAYS):
@@ -61,6 +83,32 @@ def build_panel(cleaned):
     return items, days, fares, usable
 
 
+def index_series_rows(name, relatives, route_idx, route_ids, routes, weights, days):
+    """
+    Rows of index_series.csv for one index: daily values, weekly and monthly
+    values (direct) and the monthly short index, for each route and for
+    All-India (Young aggregation of the route values).
+    """
+    rows = []
+
+    def add(method, freq, start, end, values):
+        by_route = {r: float(v) for r, v in zip(routes, values) if not np.isnan(v)}
+        for route, value in by_route.items():
+            rows.append((name, method, freq, start, end, route, value))
+        rows.append((name, method, freq, start, end, ALL_INDIA, weighted_airix(by_route, weights)))
+
+    for t, day in enumerate(days):
+        add(DIRECT, "daily", day, day, route_idx[:, t])
+    for freq in ("weekly", "monthly"):
+        for start, end, positions in complete_periods(days, freq):
+            add(DIRECT, freq, start, end, period_route_index(relatives, route_ids, len(routes), positions))
+    months = complete_periods(days, "monthly")
+    chain = short_index_chain(relatives, route_ids, len(routes), [positions for _, _, positions in months])
+    for (start, end, _), values in zip(months, chain):
+        add(SHORT_INDEX, "monthly", start, end, values)
+    return rows
+
+
 def lead_time_measures(latest):
     """Lead-time curve, elasticity, premiums and the T+21 fare for one route on one day (Valid quotes)."""
     days = latest["booking_horizon"].str.replace("T+", "", regex=False).astype(int)
@@ -84,14 +132,25 @@ def lead_time_measures(latest):
 
 def main():
     cleaned = pd.read_csv(HERE / "fares_cleaned.csv")
-    weights = pd.read_csv(HERE / "route_weights.csv").set_index("route")["weight"].to_dict()
+    basket = read_basket()
+    weights = basket.set_index("route")["weight"].to_dict()
     dates = pd.read_csv(HERE / "round_dates.csv").set_index("collection_round")["date"].to_dict()
 
     items, rounds, fares, usable = build_panel(cleaned)
     routes = sorted(items["route"].unique())
+    check_routes_in_data(basket, routes)
+    unweighted = sorted(set(routes) - set(weights))
+    if unweighted:
+        print(f"Routes in the data but not in the basket (route index only, not in AIRIX): {', '.join(unweighted)}")
     route_ids = items["route"].map({r: k for k, r in enumerate(routes)}).to_numpy()
     base, relatives, imputed, route_idx = index_from_panel(fares, usable, route_ids, len(routes))
     airix = airix_series(route_idx, routes, weights)
+
+    # AIRIX-21: the same method on the T+21 items only.
+    headline = (items["booking_horizon"] == HEADLINE_HORIZON).to_numpy()
+    _, relatives_21, _, route_idx_21 = index_from_panel(
+        fares[headline], usable[headline], route_ids[headline], len(routes))
+    airix_21 = airix_series(route_idx_21, routes, weights)
 
     in_index = int((~np.isnan(base)).sum())
     print(f"Items: {len(items)}, in the index: {in_index} (an item needs at least 3 base days).")
@@ -100,28 +159,30 @@ def main():
 
     route_df = pd.DataFrame(route_idx.T, index=pd.Index(rounds, name="collection_round"), columns=routes)
     airix_s = pd.Series(airix, index=route_df.index, name="airix")
+    airix_21_s = pd.Series(airix_21, index=route_df.index, name="airix_21")
 
     current, previous = route_df.index[-1], route_df.index[-2]
     change = airix_s[current] - airix_s[previous]
     contributions = route_contributions((route_df.loc[current] - route_df.loc[previous]).to_dict(), weights)
     contrib = pd.Series(contributions, name="contribution_pp").sort_values(ascending=False)
     contrib.index.name = "route"
-    print(f"\nAIRIX {dates[current]}: {airix_s[current]:.4f}; change {change:+.4f} points; "
+    change_21 = airix_21_s[current] - airix_21_s[previous]
+    print(f"\nAIRIX-21 {dates[current]}: {airix_21_s[current]:.4f}; change {change_21:+.4f} points")
+    print(f"AIRIX {dates[current]}: {airix_s[current]:.4f}; change {change:+.4f} points; "
           f"sum of contributions {contrib.sum():+.4f}")
 
-    # Weekly and monthly: complete periods only.
+    # Both indices, every frequency and method, routes and All-India.
     days = [date.fromisoformat(dates[r]) for r in rounds]
-    period_rows = []
-    for freq in ("weekly", "monthly"):
-        for start, end, positions in complete_periods(days, freq):
-            values = period_route_index(relatives, route_ids, len(routes), positions)
-            by_route = dict(zip(routes, values))
-            for route, value in by_route.items():
-                period_rows.append({"freq": freq, "period_start": start, "period_end": end,
-                                    "series": route, "value": value})
-            period_rows.append({"freq": freq, "period_start": start, "period_end": end,
-                                "series": "AIRIX", "value": weighted_airix(by_route, weights)})
-    periods = pd.DataFrame(period_rows)
+    series = pd.DataFrame(
+        index_series_rows(HEADLINE, relatives_21, route_idx_21, route_ids[headline], routes, weights, days)
+        + index_series_rows(COMPOSITE, relatives, route_idx, route_ids, routes, weights, days),
+        columns=SERIES_COLUMNS,
+    )
+    # Weekly and monthly composite values, as before: complete periods only.
+    periods = series[(series["index"] == COMPOSITE) & (series["method"] == DIRECT)
+                     & series["freq"].isin(["weekly", "monthly"])]
+    periods = periods.assign(series=periods["series"].replace(ALL_INDIA, COMPOSITE))[
+        ["freq", "period_start", "period_end", "series", "value"]]
 
     # Daily sold-out rate per route: sold-out quotes / recorded quotes.
     recorded = cleaned[(cleaned["quality_status"] != "Excluded") & cleaned["total_fare"].notna()]
@@ -139,12 +200,15 @@ def main():
     airix_s.to_csv(HERE / "airix_trend.csv")
     contrib.to_csv(HERE / "route_contributions.csv")
     periods.to_csv(HERE / "period_indices.csv", index=False)
+    series.to_csv(HERE / "index_series.csv", index=False)
     sold_out.to_csv(HERE / "soldout_rate_daily.csv", index=False)
     lead.astype(float).round(4).to_csv(HERE / "leadtime_by_route.csv")  # published as is, not aggregated
 
     counts = cleaned["quality_status"].value_counts()
     with open(HERE / "airix_summary.txt", "w") as f:
         f.write(f"Latest day: {dates[current]}\n")
+        f.write(f"AIRIX-21: {airix_21_s[current]:.1f}\n")
+        f.write(f"AIRIX-21 change vs previous day: {change_21:.1f}\n")
         f.write(f"AIRIX: {airix_s[current]:.1f}\n")
         f.write(f"Change vs previous day: {change:.1f}\n")
         f.write(f"Routes tracked: {len(routes)}\n")
@@ -153,12 +217,13 @@ def main():
         for status in ("Valid", "Imputed", "Flagged", "Excluded"):
             f.write(f"{status}: {int(counts.get(status, 0))}\n")
 
-    print("\nWeekly and monthly AIRIX (complete periods):")
-    print(periods[periods["series"] == "AIRIX"].round(2).to_string(index=False))
+    print("\nWeekly and monthly values, All-India (complete periods):")
+    summary = series[(series["series"] == ALL_INDIA) & (series["freq"] != "daily")]
+    print(summary.drop(columns="series").round(2).to_string(index=False))
     print("\nLead-time measures, latest day:")
     print(lead[["lead_time_elasticity", "premium_t21_pct", "premium_t1_pct", "sold_out_rate_pct"]].round(3))
     print("\nSaved: route_indices_by_round.csv, airix_trend.csv, route_contributions.csv, period_indices.csv,"
-          " soldout_rate_daily.csv, leadtime_by_route.csv, airix_summary.txt")
+          " index_series.csv, soldout_rate_daily.csv, leadtime_by_route.csv, airix_summary.txt")
 
 
 if __name__ == "__main__":

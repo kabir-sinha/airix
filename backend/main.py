@@ -2,20 +2,30 @@
 main.py
 FastAPI service for AIRIX. Serves the latest pipeline run from the SQLite
 database, read-only, through GET endpoints.
+
+Headline: AIRIX-21 (T+21 quotes only); AIRIX is the all-horizon composite.
+Downloads for NSO and RBI: /api/download/series and /api/download/routes,
+daily, weekly or monthly, as CSV or JSON, each with a data-version stamp.
 """
 
+import csv
+import io
 import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Path as PathParam
+from fastapi import FastAPI, HTTPException, Path as PathParam, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func
 
-from calculate_index import HORIZON_ORDER, lead_time_measures
+import basket
+from calculate_index import (
+    ALL_INDIA, COMPOSITE, DIRECT, HEADLINE, HEADLINE_HORIZON, HORIZON_ORDER, SHORT_INDEX, lead_time_measures,
+)
 from database import (
     SessionLocal, PipelineRun, RouteIndexSnapshot, RouteContribution, FareObservation, PeriodIndex, SoldOutRate,
+    IndexSeries, DataVersion,
 )
 from index_math import weighted_airix
 
@@ -23,6 +33,32 @@ DATA_DIR = Path(__file__).resolve().parent
 ROUTE_PATTERN = r"^[A-Z]{3}-[A-Z]{3}$"
 FREQUENCIES = ("daily", "weekly", "monthly")
 BREAKDOWN_FIELDS = ["base_fare", "fuel_surcharge", "gst", "airport_charges"]
+DOWNLOAD_DATASETS = ("series", "routes")
+DOWNLOAD_FORMATS = ("csv", "json")
+DOWNLOAD_COLUMNS = ["index", "method", "freq", "period_start", "period_end", "series", "value"]
+DOWNLOAD_DECIMALS = 6
+
+CLASSIFICATION = {
+    "scheme": "COICOP 2018",
+    "item_code": "07.3.3.1.2.01",
+    "item": "Airfare",
+    "class_code": "07.3.3.1",
+    "class": "Passenger transport by air, domestic",
+    "reference": "CPI 2024 Expert Group report, Annexure 5.2",
+}
+METHOD = {
+    "headline_index": HEADLINE,
+    "headline_scope": f"{HEADLINE_HORIZON} quotes only: the 21-day advance-purchase window for domestic air "
+                      "travel, CPI 2024 Expert Group report section 3.9",
+    "composite_index": COMPOSITE,
+    "composite_scope": "all six booking horizons, T+45 to T+1",
+    "elementary_index": "Jevons of matched-item price relatives, with imputation as in "
+                        "Expert Group section 4.6.4.3",
+    "aggregation": "Young (Modified Laspeyres), Expert Group 4.6.2",
+    "monthly_short_index": "Jevons of month-on-month matched-item relatives, chained to the previous "
+                           "month's index, Expert Group 4.6.1.1; complete months only",
+    "base_period": "1-7 July 2026 = 100",
+}
 
 app = FastAPI(title="AIRIX API")
 
@@ -35,7 +71,7 @@ app.add_middleware(
 
 
 def load_weights():
-    return pd.read_csv(DATA_DIR / "route_weights.csv").set_index("route")["weight"].to_dict()
+    return basket.load_weights()
 
 
 def get_latest_run(session):
@@ -59,6 +95,31 @@ def snapshots_by_round(session, run_id):
         by_round.setdefault(s.collection_round, {})[s.route] = s.index_value
         dates[s.collection_round] = s.collection_date
     return by_round, dates
+
+
+def series_values(session, run_id, index_name, method, freq, series=ALL_INDIA):
+    """IndexSeries rows of one index, method and frequency, for one series, by period start."""
+    rows = (
+        session.query(IndexSeries)
+        .filter(IndexSeries.run_id == run_id, IndexSeries.index_name == index_name,
+                IndexSeries.method == method, IndexSeries.freq == freq, IndexSeries.series == series)
+        .order_by(IndexSeries.period_start)
+        .all()
+    )
+    return rows
+
+
+def data_version(session, run_id):
+    """
+    The run's data-version stamp: data as-of date (last collection day),
+    SHA-256 of fares_cleaned.csv and method version. Rebuilding the same data
+    gives the same stamp.
+    """
+    stamp = session.query(DataVersion).filter(DataVersion.run_id == run_id).first()
+    if not stamp:
+        raise HTTPException(status_code=404, detail="No data version for the latest run. Run load_to_database.py.")
+    return {"data_as_of": stamp.data_as_of, "fares_cleaned_sha256": stamp.fares_cleaned_sha256,
+            "method_version": stamp.method_version}
 
 
 def check_freq(freq):
@@ -92,7 +153,13 @@ def get_summary():
             .all()
         )
         sold_out = sum(1 for (a,) in latest_quotes if a == "Sold Out")
+        headline = series_values(session, latest.id, HEADLINE, DIRECT, "daily")
+        airix_21 = headline[-1].value if headline else None
+        airix_21_change = headline[-1].value - headline[-2].value if len(headline) > 1 else None
         return {
+            "headline_index": HEADLINE,
+            "airix_21": rounded(airix_21, 1),
+            "airix_21_change_vs_previous": rounded(airix_21_change, 1),
             "current_airix": round(latest.current_airix, 1),
             "change_vs_previous": rounded(change, 1),
             "latest_date": dates.get(max_round),
@@ -107,24 +174,29 @@ def get_summary():
 
 @app.get("/api/index/history")
 def get_index_history(freq: str = "daily"):
+    """
+    All-India AIRIX and AIRIX-21 by period. Monthly rows also carry the
+    short index (chained month on month) of both.
+    """
     check_freq(freq)
     session = SessionLocal()
     try:
         latest = get_latest_run(session)
+        columns = {"airix": (COMPOSITE, DIRECT), "airix_21": (HEADLINE, DIRECT)}
+        if freq == "monthly":
+            columns.update({"airix_short_index": (COMPOSITE, SHORT_INDEX),
+                            "airix_21_short_index": (HEADLINE, SHORT_INDEX)})
+        by_period = {}
+        for field, (index_name, method) in columns.items():
+            for row in series_values(session, latest.id, index_name, method, freq):
+                entry = by_period.setdefault(row.period_start, {"period_start": row.period_start,
+                                                                "date": row.period_end})
+                entry[field] = round(row.value, 2)
+        history = [by_period[start] for start in sorted(by_period)]
         if freq == "daily":
-            weights = load_weights()
-            by_round, dates = snapshots_by_round(session, latest.id)
-            return [
-                {"date": dates[rnd], "airix": round(weighted_airix(by_round[rnd], weights), 2)}
-                for rnd in sorted(by_round) if dates.get(rnd)
-            ]
-        rows = (
-            session.query(PeriodIndex)
-            .filter(PeriodIndex.run_id == latest.id, PeriodIndex.freq == freq, PeriodIndex.series == "AIRIX")
-            .order_by(PeriodIndex.period_start)
-            .all()
-        )
-        return [{"date": p.period_end, "period_start": p.period_start, "airix": round(p.value, 2)} for p in rows]
+            for entry in history:
+                del entry["period_start"]
+        return history
     finally:
         session.close()
 
@@ -208,8 +280,9 @@ def get_route_detail(route: str = PathParam(pattern=ROUTE_PATTERN)):
 
         try:
             weight_pct = round(float(load_weights().get(route, 0)) * 100, 1)
-        except FileNotFoundError:
-            weight_pct = None
+            source = basket.weight_source()
+        except basket.BasketError:
+            weight_pct, source = None, None
 
         return {
             "route": route,
@@ -226,7 +299,8 @@ def get_route_detail(route: str = PathParam(pattern=ROUTE_PATTERN)):
             "contribution_pp": this_contribution,
             "contribution_rank": rank,
             "total_routes": len(all_contribs),
-            "dgca_weight_pct": weight_pct,
+            "basket_weight_pct": weight_pct,
+            "weight_source": source,
         }
     finally:
         session.close()
@@ -337,3 +411,79 @@ def get_heatmap(freq: str = "weekly"):
         }
     finally:
         session.close()
+
+
+@app.get("/api/metadata")
+def get_metadata():
+    """Classification, method and the data-version stamp of the latest run."""
+    session = SessionLocal()
+    try:
+        latest = get_latest_run(session)
+        try:
+            source = basket.weight_source()
+        except basket.BasketError:
+            source = None
+        return {
+            "name": "AIRIX, Airfare Intelligence and Price Index",
+            "classification": CLASSIFICATION,
+            "method": {**METHOD, "weights": source},
+            "data_version": data_version(session, latest.id),
+        }
+    finally:
+        session.close()
+
+
+def download_rows(session, run_id, dataset, freq):
+    """Rows of a download: All-India values (series) or route values (routes), both indices and methods."""
+    query = session.query(IndexSeries).filter(IndexSeries.run_id == run_id, IndexSeries.freq == freq)
+    if dataset == "series":
+        query = query.filter(IndexSeries.series == ALL_INDIA)
+    else:
+        query = query.filter(IndexSeries.series != ALL_INDIA)
+    rows = sorted(query.all(), key=lambda r: (r.index_name != HEADLINE, r.method, r.period_start, r.series))
+    return [
+        {"index": r.index_name, "method": r.method, "freq": r.freq, "period_start": r.period_start,
+         "period_end": r.period_end, "series": r.series, "value": round(r.value, DOWNLOAD_DECIMALS)}
+        for r in rows
+    ]
+
+
+def download_body(dataset, freq, fmt):
+    """The download as (text, media type). Shared by the API and the snapshot export."""
+    if dataset not in DOWNLOAD_DATASETS:
+        raise HTTPException(status_code=404, detail="dataset must be series or routes")
+    check_freq(freq)
+    if fmt not in DOWNLOAD_FORMATS:
+        raise HTTPException(status_code=400, detail="format must be csv or json")
+    session = SessionLocal()
+    try:
+        latest = get_latest_run(session)
+        version = data_version(session, latest.id)
+        rows = download_rows(session, latest.id, dataset, freq)
+    finally:
+        session.close()
+    if fmt == "json":
+        body = {"dataset": dataset, "freq": freq, "data_version": version, "classification": CLASSIFICATION,
+                "base_period": METHOD["base_period"], "columns": DOWNLOAD_COLUMNS, "rows": rows}
+        return json.dumps(body, indent=1) + "\n", "application/json"
+    out = io.StringIO()
+    out.write(f"# AIRIX {dataset}, {freq}; base period {METHOD['base_period']}\n")
+    out.write(f"# data_version: data_as_of={version['data_as_of']}; "
+              f"fares_cleaned_sha256={version['fares_cleaned_sha256']}; method_version={version['method_version']}\n")
+    writer = csv.DictWriter(out, fieldnames=DOWNLOAD_COLUMNS, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return out.getvalue(), "text/csv; charset=utf-8"
+
+
+@app.get("/api/download/{dataset}")
+def get_download(dataset: str, freq: str = "daily", format: str = "csv"):
+    """
+    All-India values (dataset series) or route indices (dataset routes) of
+    AIRIX-21 and AIRIX, by frequency, as CSV or JSON, with the data-version
+    stamp: data as-of date, SHA-256 of fares_cleaned.csv and method version.
+    """
+    body, media_type = download_body(dataset, freq, format)
+    filename = f"airix-{dataset}-{freq}.{format}"
+    return Response(content=body, media_type=media_type,
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})

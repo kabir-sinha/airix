@@ -33,7 +33,7 @@ export default function RouteIndex() {
             lead_time_elasticity: d.lead_time_elasticity,
             premium_t1_pct: d.premium_t1_pct,
             contribution_pp: d.contribution_pp,
-            dgca_weight_pct: d.dgca_weight_pct,
+            basket_weight_pct: d.basket_weight_pct,
           }))
         );
         const sparkMap = {};
@@ -172,7 +172,7 @@ export default function RouteIndex() {
                 <SortableHeader label="T+1 VS T+45" sortKey="premium_t1_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
                 <SortableHeader label="ELASTICITY" sortKey="lead_time_elasticity" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
                 <SortableHeader label="CONTRIB (INDEX POINTS)" sortKey="contribution_pp" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <SortableHeader label="DGCA WEIGHT" sortKey="dgca_weight_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
+                <SortableHeader label="BASKET WEIGHT" sortKey="basket_weight_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
                 <th scope="col" className="px-4 py-3 lbl text-center">TREND</th>
               </tr>
             </thead>
@@ -183,7 +183,7 @@ export default function RouteIndex() {
                   onClick={() => router.push(`/routes/${row.route}`)}
                   className="border-b border-[var(--border)] last:border-b-0 hover:bg-[var(--bg)] cursor-pointer transition-colors"
                 >
-                  <td className="px-4 py-3 font-medium font-mono-num">
+                  <td className="px-4 py-3 font-medium font-mono-num whitespace-nowrap">
                     <Link href={`/routes/${row.route}`} className="hover:underline">
                       {row.route}
                     </Link>
@@ -202,7 +202,7 @@ export default function RouteIndex() {
                     {formatSigned(row.premium_t1_pct, "%")}
                   </td>
                   <td className="px-4 py-3 text-right font-mono-num">
-                    {row.lead_time_elasticity ?? "—"}
+                    {formatSigned(row.lead_time_elasticity)}
                   </td>
                   <td
                     className="px-4 py-3 text-right font-mono-num"
@@ -211,7 +211,7 @@ export default function RouteIndex() {
                     {formatSigned(row.contribution_pp)}
                   </td>
                   <td className="px-4 py-3 text-right font-mono-num">
-                    {row.dgca_weight_pct != null ? `${row.dgca_weight_pct}%` : "—"}
+                    {row.basket_weight_pct != null ? `${row.basket_weight_pct}%` : "—"}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-center">

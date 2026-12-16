@@ -1,16 +1,54 @@
+import csv
+import io
+import json
 import math
 
 import pytest
 from fastapi.testclient import TestClient
 from database import (
     Base, engine, SessionLocal, PipelineRun, RouteIndexSnapshot, RouteContribution, FareObservation,
-    PeriodIndex, SoldOutRate,
+    PeriodIndex, SoldOutRate, IndexSeries, DataVersion,
 )
+from index_math import weighted_airix
 from fare_breakdown import split_total_fare
 import main
 
 client = TestClient(main.app)
 HORIZONS = [45, 30, 21, 15, 7, 1]
+WEIGHTS = {"DEL-BOM": 0.210238, "DEL-BLR": 0.150984}   # from config/basket.csv
+SHA = "ab" * 32
+
+# Route values of the seeded run: index -> freq -> [(start, end, method, {route: value})].
+SEEDED = {
+    "AIRIX": {
+        "daily": [("2026-07-01", "2026-07-01", "direct", {"DEL-BOM": 100.0, "DEL-BLR": 100.0}),
+                  ("2026-07-02", "2026-07-02", "direct", {"DEL-BOM": 102.0, "DEL-BLR": 98.0})],
+        "monthly": [("2026-07-01", "2026-07-31", "direct", {"DEL-BOM": 101.234567, "DEL-BLR": 99.5}),
+                    ("2026-07-01", "2026-07-31", "short index", {"DEL-BOM": 101.234567, "DEL-BLR": 99.5})],
+    },
+    "AIRIX-21": {
+        "daily": [("2026-07-01", "2026-07-01", "direct", {"DEL-BOM": 100.0, "DEL-BLR": 100.0}),
+                  ("2026-07-02", "2026-07-02", "direct", {"DEL-BOM": 103.0, "DEL-BLR": 99.0})],
+        "monthly": [("2026-07-01", "2026-07-31", "direct", {"DEL-BOM": 101.9, "DEL-BLR": 99.1}),
+                    ("2026-07-01", "2026-07-31", "short index", {"DEL-BOM": 101.8, "DEL-BLR": 99.2})],
+    },
+}
+
+
+def all_india(values):
+    """Young aggregate of the seeded routes, weights rescaled to the two routes (as the API does)."""
+    return weighted_airix(values, WEIGHTS) / sum(WEIGHTS.values())
+
+
+def seeded_series(run_id):
+    rows = []
+    for index_name, by_freq in SEEDED.items():
+        for freq, periods in by_freq.items():
+            for start, end, method, values in periods:
+                for route, value in {**values, "All-India": all_india(values)}.items():
+                    rows.append(IndexSeries(run_id=run_id, index_name=index_name, method=method, freq=freq,
+                                            period_start=start, period_end=end, series=route, value=value))
+    return rows
 
 
 def fare(level, h):
@@ -46,6 +84,8 @@ def seed_database():
         PeriodIndex(run_id=run.id, freq="weekly", period_start="2026-07-06", period_end="2026-07-12", series="AIRIX", value=100.61),
         PeriodIndex(run_id=run.id, freq="weekly", period_start="2026-07-06", period_end="2026-07-12", series="DEL-BOM", value=101.234),
         SoldOutRate(run_id=run.id, collection_round=2, route="DEL-BOM", sold_out_rate=0.25),
+        DataVersion(run_id=run.id, data_as_of="2026-07-02", fares_cleaned_sha256=SHA, method_version="1.1"),
+        *seeded_series(run.id),
     ])
     # Round 1 is older and must not reach the route detail.
     session.add(observation(run.id, 1, "DEL-BOM", "6E101", 1, 20000))
@@ -120,11 +160,103 @@ def test_contributions_endpoint_sorted_desc():
     assert [c["route"] for c in client.get("/api/contributions").json()] == ["DEL-BOM", "DEL-BLR"]
 
 
-def test_index_history_daily_and_weekly():
+def test_summary_headline_is_airix_21():
+    body = client.get("/api/summary").json()
+    assert body["headline_index"] == "AIRIX-21"
+    latest = all_india(SEEDED["AIRIX-21"]["daily"][1][3])
+    assert body["airix_21"] == round(latest, 1)
+    assert body["airix_21_change_vs_previous"] == round(latest - 100.0, 1)
+
+
+def test_index_history_daily_carries_both_indices():
     daily = client.get("/api/index/history?freq=daily").json()
     assert [d["date"] for d in daily] == ["2026-07-01", "2026-07-02"]
-    weekly = client.get("/api/index/history?freq=weekly").json()
-    assert weekly == [{"date": "2026-07-12", "period_start": "2026-07-06", "airix": 100.61}]
+    assert set(daily[1]) == {"date", "airix", "airix_21"}
+    # The same value as the summary's day-on-day comparison from the route snapshots.
+    assert daily[1]["airix"] == round(all_india({"DEL-BOM": 102.0, "DEL-BLR": 98.0}), 2)
+
+
+def test_index_history_monthly_carries_the_short_index():
+    (july,) = client.get("/api/index/history?freq=monthly").json()
+    assert july["date"] == "2026-07-31" and july["period_start"] == "2026-07-01"
+    assert july["airix_21"] == round(all_india({"DEL-BOM": 101.9, "DEL-BLR": 99.1}), 2)
+    assert july["airix_21_short_index"] == round(all_india({"DEL-BOM": 101.8, "DEL-BLR": 99.2}), 2)
+    assert july["airix_short_index"] == july["airix"]
+
+
+def test_metadata_names_the_classification_and_aggregation():
+    body = client.get("/api/metadata").json()
+    assert body["classification"]["item_code"] == "07.3.3.1.2.01"
+    assert body["classification"]["item"] == "Airfare"
+    assert body["classification"]["class_code"] == "07.3.3.1"
+    assert body["classification"]["class"] == "Passenger transport by air, domestic"
+    assert body["method"]["aggregation"] == "Young (Modified Laspeyres), Expert Group 4.6.2"
+    assert body["method"]["headline_index"] == "AIRIX-21"
+
+
+# ---- downloads ----
+
+def read_csv_download(path):
+    response = client.get(path)
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    lines = response.text.splitlines()
+    comments = [line for line in lines if line.startswith("#")]
+    rows = list(csv.DictReader(line for line in lines if not line.startswith("#")))
+    return comments, rows
+
+
+def test_download_series_matches_the_history_api():
+    _, rows = read_csv_download("/api/download/series?freq=daily&format=csv")
+    history = client.get("/api/index/history?freq=daily").json()
+    field = {"AIRIX": "airix", "AIRIX-21": "airix_21"}
+    for row in rows:
+        assert row["series"] == "All-India"
+        (entry,) = [h for h in history if h["date"] == row["period_end"]]
+        assert round(float(row["value"]), 2) == entry[field[row["index"]]]
+    assert len(rows) == 2 * len(history)
+
+
+def test_download_monthly_matches_the_short_index_in_the_api():
+    _, rows = read_csv_download("/api/download/series?freq=monthly&format=csv")
+    (july,) = client.get("/api/index/history?freq=monthly").json()
+    short = {r["index"]: float(r["value"]) for r in rows if r["method"] == "short index"}
+    assert round(short["AIRIX-21"], 2) == july["airix_21_short_index"]
+    assert round(short["AIRIX"], 2) == july["airix_short_index"]
+
+
+def test_download_routes_match_the_route_api():
+    _, rows = read_csv_download("/api/download/routes?freq=daily&format=csv")
+    latest = {r["route"]: r["current_index"] for r in client.get("/api/routes").json()}
+    composite = {r["series"]: float(r["value"]) for r in rows
+                 if r["index"] == "AIRIX" and r["period_end"] == "2026-07-02"}
+    assert {route: round(v, 1) for route, v in composite.items()} == latest
+    assert "All-India" not in {r["series"] for r in rows}
+
+
+def test_download_json_matches_csv_and_carries_the_version_stamp():
+    _, csv_rows = read_csv_download("/api/download/series?freq=daily&format=csv")
+    response = client.get("/api/download/series?freq=daily&format=json")
+    assert response.headers["content-type"].startswith("application/json")
+    body = response.json()
+    assert [{k: str(v) for k, v in row.items()} for row in body["rows"]] == csv_rows
+    assert body["data_version"] == {"data_as_of": "2026-07-02", "fares_cleaned_sha256": SHA, "method_version": "1.1"}
+
+
+def test_download_csv_stamp_has_no_host_user_or_path():
+    comments, _ = read_csv_download("/api/download/routes?freq=monthly&format=csv")
+    stamp = comments[1]
+    assert stamp == f"# data_version: data_as_of=2026-07-02; fares_cleaned_sha256={SHA}; method_version=1.1"
+    text = "\n".join(comments)
+    assert "/" not in text.replace("1-7 July 2026 = 100", "") and "\\" not in text
+
+
+def test_download_names_the_file_and_rejects_bad_requests():
+    response = client.get("/api/download/routes?freq=weekly&format=json")
+    assert response.headers["content-disposition"] == 'attachment; filename="airix-routes-weekly.json"'
+    assert client.get("/api/download/prices").status_code == 404
+    assert client.get("/api/download/series?freq=hourly").status_code == 400
+    assert client.get("/api/download/series?format=xlsx").status_code == 400
 
 
 def test_index_history_rejects_bad_freq():
@@ -163,7 +295,9 @@ def test_data_files_do_not_depend_on_working_directory(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     body = client.get("/api/backtest").json()
     assert body["summary"]["name"] == "recovery test"
-    assert client.get("/api/routes/DEL-BOM").json()["dgca_weight_pct"] == 21.0
+    body = client.get("/api/routes/DEL-BOM").json()
+    assert body["basket_weight_pct"] == 21.0
+    assert body["weight_source"] == "DGCA city-pair traffic, November 2025 to October 2026"
 
 
 def test_cors_allows_get_from_dashboard_only():

@@ -5,11 +5,20 @@ computes a weight for each AIRIX route: its passengers in both directions
 over November 2025 - October 2026, divided by the total for all routes in
 the basket. The weights are rounded to 6 decimal places by the largest
 remainder, so they sum to exactly 1.
+
+Outputs: route_weights.csv (passengers and weights, for audit) and the
+basket file config/basket.csv, which the index reads. The basket file is
+written only while it is the DGCA basket: a basket installed from another
+source (pipeline.py --basket FILE) is kept. --replace-basket writes the
+DGCA basket in any case.
 """
+
+import sys
 
 from pathlib import Path
 
 import pandas as pd
+from basket import BASKET_PATH, DGCA_SOURCE, write_basket, written_by_dgca_stage
 from index_math import normalise_weights
 
 HERE = Path(__file__).resolve().parent
@@ -72,6 +81,13 @@ def main():
     for row in out.sort_values("weight", ascending=False).itertuples():
         print(f"  {row.route}: {row.passengers:>10,} passengers, weight {row.weight:.6f}")
     print("Saved to: route_weights.csv")
+
+    if "--replace-basket" in sys.argv[1:] or written_by_dgca_stage():
+        write_basket(out[["route", "weight"]].assign(source=DGCA_SOURCE))
+        print(f"Saved the DGCA basket to: config/{BASKET_PATH.name}")
+    else:
+        print(f"Kept config/{BASKET_PATH.name}: it holds a basket from another source "
+              "(pipeline.py --basket dgca restores the DGCA basket)")
 
 
 if __name__ == "__main__":

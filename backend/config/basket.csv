@@ -1,0 +1,11 @@
+route,weight,source
+DEL-BOM,0.210238,"DGCA city-pair traffic, November 2025 to October 2026"
+DEL-BLR,0.150984,"DGCA city-pair traffic, November 2025 to October 2026"
+BOM-BLR,0.128347,"DGCA city-pair traffic, November 2025 to October 2026"
+DEL-CCU,0.089426,"DGCA city-pair traffic, November 2025 to October 2026"
+DEL-HYD,0.094914,"DGCA city-pair traffic, November 2025 to October 2026"
+BOM-HYD,0.066008,"DGCA city-pair traffic, November 2025 to October 2026"
+BLR-HYD,0.063702,"DGCA city-pair traffic, November 2025 to October 2026"
+DEL-MAA,0.066076,"DGCA city-pair traffic, November 2025 to October 2026"
+BOM-MAA,0.06804,"DGCA city-pair traffic, November 2025 to October 2026"
+CCU-BLR,0.062265,"DGCA city-pair traffic, November 2025 to October 2026"

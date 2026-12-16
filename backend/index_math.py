@@ -14,8 +14,13 @@ geometric mean of the day-on-day change of the matched items observed on the
 route on both days. An item is imputed for at most MAX_IMPUTED_DAYS days in a
 row; after that it drops out until it is observed again.
 
-Upper level: Young aggregation (section 4.6.2), AIRIX = sum of weight x route
-index, with weights summing to 1. Nothing is rounded before aggregation.
+Upper level: Young (Modified Laspeyres) aggregation (section 4.6.2), AIRIX =
+sum of weight x route index, with weights summing to 1. Nothing is rounded
+before aggregation.
+
+Monthly short index (section 4.6.1.1): each month's route index is the
+previous month's times the Jevons index of the month-on-month relatives of
+the items priced in both months (short_index_chain).
 """
 
 import math
@@ -190,15 +195,51 @@ def period_route_index(relatives, route_ids, n_routes, day_positions):
     Route index for one period: each item's geometric mean relative over the
     period's days, then 100 x the geometric mean across items.
     """
-    logs = _log(relatives[:, day_positions])
-    with np.errstate(invalid="ignore"), warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)  # an item with no relative in the period
-        item_logs = np.nanmean(logs, axis=1)
+    item_logs = _period_item_logs(relatives, day_positions)
     present = ~np.isnan(item_logs)
     totals = np.bincount(route_ids, weights=np.where(present, item_logs, 0.0), minlength=n_routes)
     counts = np.bincount(route_ids, weights=present.astype(float), minlength=n_routes)
     with np.errstate(invalid="ignore", divide="ignore"):
         return 100 * np.exp(totals / counts)
+
+
+def _period_item_logs(relatives, day_positions):
+    """Each item's mean log relative over the period's days (NaN for an item with none)."""
+    logs = _log(relatives[:, day_positions])
+    with np.errstate(invalid="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # an item with no relative in the period
+        return np.nanmean(logs, axis=1)
+
+
+def short_index_chain(relatives, route_ids, n_routes, periods):
+    """
+    Short-term (chained) route indices, CPI 2024 Expert Group report section
+    4.6.1.1: for each period after the first, the index is the previous
+    period's index times the Jevons index of the period-on-period relatives
+    of the items priced in both periods. An item's period price is the
+    geometric mean of its daily relatives over the period (the item's base
+    price cancels in the ratio). The first period is linked to the base
+    period in the same way, every item in the index having relative 1 there.
+
+    periods: list of day-position lists, consecutive and in order.
+    Returns a list of routes-arrays, one per period.
+    """
+    route_ids = np.asarray(route_ids)
+    chain, previous_logs, level = [], None, np.full(n_routes, 100.0)
+    for positions in periods:
+        item_logs = _period_item_logs(relatives, positions)
+        if previous_logs is None:
+            change = item_logs                      # link to the base period, where log relative = 0
+        else:
+            change = item_logs - previous_logs      # NaN unless priced in both periods
+        matched = ~np.isnan(change)
+        totals = np.bincount(route_ids, weights=np.where(matched, change, 0.0), minlength=n_routes)
+        counts = np.bincount(route_ids, weights=matched.astype(float), minlength=n_routes)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            level = level * np.exp(totals / counts)  # NaN for a route with no matched item, and after
+        chain.append(level.copy())
+        previous_logs = item_logs
+    return chain
 
 
 def lead_time_elasticity(days_to_departure, fares):

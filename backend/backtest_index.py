@@ -25,6 +25,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+from basket import load_weights
 from backtest_metrics import mean_absolute_error, mean_absolute_pct_error, mean_error, root_mean_squared_error
 from index_math import rebase, weighted_airix
 
@@ -32,10 +33,6 @@ HERE = Path(__file__).resolve().parent
 BASE_ROUNDS = list(range(1, 8))  # 1-7 July 2026, as in calculate_index.py
 ALL_INDIA = "All-India"
 DEFAULT_SOURCE = "simulated_true_index"
-
-
-def load_weights():
-    return pd.read_csv(HERE / "route_weights.csv").set_index("route")["weight"].to_dict()
 
 
 def daily_true_airix(reference_path, weights):

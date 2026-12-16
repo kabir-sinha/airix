@@ -12,7 +12,7 @@ import pytest
 from index_math import (
     complete_periods, horizon_premium_pct, item_base_prices, item_relatives, jevons_index,
     lead_time_elasticity, normalise_weights, period_route_index, price_relative, rebase,
-    route_contributions, route_index, weighted_airix,
+    route_contributions, route_index, short_index_chain, weighted_airix,
 )
 
 
@@ -179,6 +179,45 @@ def test_period_index_is_geometric_mean_of_item_relatives():
     # item 0: gmean(1, 1.21) = 1.1; item 1: 1.0; route: 100 x gmean(1.1, 1.0)
     value = period_route_index(relatives, np.array([0, 0]), 1, [0, 1])[0]
     assert value == pytest.approx(100 * math.sqrt(1.1))
+
+
+# ---- monthly short index (Expert Group 4.6.1.1) ----
+
+def test_short_index_chains_on_a_worked_example():
+    # One route, three items, two "months" of two days each.
+    #   item A: month 1 relatives 1.00, 1.21 -> 1.1;  month 2 1.21, 1.4641 -> 1.331 (link 1.21)
+    #   item B: month 1 1.00, 1.00 -> 1.0;            month 2 not priced (dropped)
+    #   item C: month 1 not priced;                   month 2 0.90, 0.90 (new item)
+    # Month 1 = 100 x gmean(1.1, 1.0) = 104.881 (linked to the base, relative 1).
+    # Month 2 = month 1 x link of the items priced in both months (A only): 104.881 x 1.21.
+    nan = np.nan
+    relatives = np.array([
+        [1.00, 1.21, 1.21, 1.4641],
+        [1.00, 1.00, nan, nan],
+        [nan, nan, 0.90, 0.90],
+    ])
+    month_1, month_2 = short_index_chain(relatives, np.array([0, 0, 0]), 1, [[0, 1], [2, 3]])
+    assert month_1[0] == pytest.approx(100 * math.sqrt(1.1))
+    assert month_2[0] == pytest.approx(100 * math.sqrt(1.1) * 1.21)
+    # The direct month-2 value compares different items (A and C) with the base instead.
+    direct = period_route_index(relatives, np.array([0, 0, 0]), 1, [2, 3])[0]
+    assert direct == pytest.approx(100 * math.sqrt(1.331 * 0.9))
+
+
+def test_short_index_equals_direct_for_a_fixed_set_of_items():
+    rng = np.random.default_rng(7)
+    relatives = np.exp(rng.normal(0, 0.05, size=(6, 9)))
+    route_ids = np.array([0, 0, 0, 1, 1, 1])
+    months = [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
+    chain = short_index_chain(relatives, route_ids, 2, months)
+    for positions, chained in zip(months, chain):
+        assert chained == pytest.approx(period_route_index(relatives, route_ids, 2, positions))
+
+
+def test_short_index_carries_each_link_into_the_next_month():
+    relatives = np.array([[1.1, 1.1, 1.21, 1.21, 1.21, 1.21]])   # links 1.1, 1.1, 1.0
+    chain = short_index_chain(relatives, np.array([0]), 1, [[0, 1], [2, 3], [4, 5]])
+    assert [c[0] for c in chain] == pytest.approx([110.0, 121.0, 121.0])
 
 
 # ---- lead time ----

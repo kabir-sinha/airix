@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 /*
- * AIRIX design tokens. Text colours meet WCAG 2.2 AA (4.5:1) on --bg and
- * --surface; --input-border and --focus meet 3:1. Rise and fall mark
- * direction only, always with a sign and an arrow.
+ * AIRIX design tokens. Text colours meet WCAG 2.2 AA (4.5:1) on --bg,
+ * --surface and --band; --input-border, --focus and --accent meet 3:1.
+ * Rise and fall mark direction only, always with a sign and an arrow.
  */
 :root {
-  --bg: #f7f6f2;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --hairline: #e3e0d8;
-  --input-border: #8a8679;
+  --band: #f4f6f9;
+  --hairline: #d0d7e1;
+  --input-border: #7b8494;
+  --accent: #0b2a4a;
   --text: #15181f;
   --muted: #5a606c;
   --rise: #a35200;
   --fall: #1f63a8;
   --focus: #2563c9;
-  --skeleton: #ecebe5;
+  --skeleton: #eceff3;
   --bar-1: #2b303b;
   --bar-2: #4f5563;
   --bar-3: #6b7180;
@@ -30,9 +32,11 @@
 }
 
 .dark {
-  --bg: #0b1220;
-  --surface: #121824;
-  --hairline: #222a39;
+  --bg: #0f1722;
+  --surface: #0f1722;
+  --band: #16202e;
+  --hairline: #2a3445;
+  --accent: #8db8ff;
   --input-border: #5a657e;
   --text: #e8ecf3;
   --muted: #9ba5b7;
@@ -49,8 +53,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 @layer base {
@@ -62,7 +66,7 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: var(--font-geist-sans), system-ui, sans-serif;
+    font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.5;
   }
@@ -86,6 +90,7 @@
 
   /* Type scale: 12 / 14 / 16 / 20 / 24 / 32 / 56 */
   .t-12 { font-size: 12px; line-height: 16px; }
+  .t-13 { font-size: 13px; line-height: 18px; }
   .t-14 { font-size: 14px; line-height: 20px; }
   .t-16 { font-size: 16px; line-height: 24px; }
   .t-20 { font-size: 20px; line-height: 28px; }
@@ -98,7 +103,7 @@
   }
 
   .code {
-    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-family: var(--font-mono);
     font-size: 0.9em;
     overflow-wrap: anywhere;
   }
@@ -115,19 +120,48 @@
     color: var(--fall);
   }
 
+  /* A flat section: a rule above, no box. */
   .card {
     background: var(--surface);
-    border: 1px solid var(--hairline);
-    border-radius: 8px;
-    padding: 24px;
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    border-radius: 0;
+    padding: 24px 0 8px;
     height: 100%;
     min-width: 0; /* a grid or flex item may shrink below its widest table */
   }
 
   @media (max-width: 639px) {
     .card.metric {
-      padding: 16px; /* two KPI cards per row on narrow screens */
+      padding: 16px 0 8px; /* two figures per row on narrow screens */
     }
+  }
+
+  /* A tinted panel, used for the headline table. */
+  .band {
+    background: var(--band);
+    padding: 16px;
+  }
+
+  /* Text tabs: muted, the active one bold with an accent underline. */
+  .tab {
+    padding: 4px 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .tab:hover {
+    color: var(--text);
+  }
+
+  .tab[aria-pressed="true"] {
+    color: var(--text);
+    font-weight: 600;
+    border-bottom-color: var(--accent);
   }
 
   .hairline {
@@ -141,7 +175,7 @@
     min-height: 32px;
     padding: 4px 12px;
     border: 1px solid var(--input-border);
-    border-radius: 6px;
+    border-radius: 2px;
     background: var(--surface);
     color: var(--text);
     font-size: 14px;
@@ -166,7 +200,7 @@
     width: 40px;
     height: 40px;
     border: 1px solid var(--input-border);
-    border-radius: 8px;
+    border-radius: 2px;
     background: var(--surface);
     color: var(--text);
     cursor: pointer;
@@ -240,7 +274,7 @@
 
   .info-btn:hover,
   .info-btn[data-open="true"] {
-    color: var(--accent, var(--text));
+    color: var(--accent);
   }
 
   .info-btn:focus-visible {

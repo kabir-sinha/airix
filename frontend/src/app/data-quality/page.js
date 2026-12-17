@@ -51,7 +51,7 @@ export default function DataQuality() {
                 <span aria-hidden="true" className="mt-1 inline-block w-3 h-3 rounded-sm shrink-0 border hairline" style={{ background: g.colour }} />
                 <div>
                   <p className="t-14 font-semibold flex items-center gap-2">{g.label}{g.term && <InfoTip term={g.term} />}</p>
-                  <p className="t-20 num">{count(n)} <span className="t-14 muted">{fixed((n / total) * 100, 1)} %</span></p>
+                  <p className="t-20 num">{count(n)} <span className="t-14 muted">{fixed((n / total) * 100, 1)}%</span></p>
                   <p className="t-12 muted">{g.note}</p>
                 </div>
               </li>

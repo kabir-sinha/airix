@@ -64,11 +64,11 @@ export default function RoutesPage() {
                   <td className="r num">{indexValue(r.current_index)}</td>
                   <td className="r"><Change value={r.own_index_change} digits={2} /></td>
                   <td className="r"><Change value={r.contribution_pp} digits={2} /></td>
-                  <td className="r num">{fixed(r.basket_weight_pct, 1)} %</td>
+                  <td className="r num">{fixed(r.basket_weight_pct, 1)}%</td>
                   {more && <td className="r num">{rupees(r.latest_geomean_fare_t21)}</td>}
                   {more && <td className="r num">{signedPct(r.premium_t1_pct)}</td>}
                   {more && <td className="r num">{fixed(r.lead_time_elasticity, 3)}</td>}
-                  {more && <td className="r num">{fixed(r.sold_out_rate_pct, 1)} %</td>}
+                  {more && <td className="r num">{fixed(r.sold_out_rate_pct, 1)}%</td>}
                 </tr>
               ))}
             </tbody>

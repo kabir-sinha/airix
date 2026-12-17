@@ -1,6 +1,4 @@
 import Script from "next/script";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { PAGES } from "@/lib/site";
 
@@ -26,16 +24,14 @@ const CSP = [
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-IN" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <head>
         {PAGES && <meta httpEquiv="Content-Security-Policy" content={CSP} />}
         <meta name="referrer" content="no-referrer" />
         <Script id="theme-init" strategy="beforeInteractive">
           {`
             try {
-              const saved = localStorage.getItem('airix-theme');
-              const theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-              if (theme === 'dark') document.documentElement.classList.add('dark');
+              if (localStorage.getItem('airix-theme') === 'dark') document.documentElement.classList.add('dark');
             } catch (e) {}
           `}
         </Script>

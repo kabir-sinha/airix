@@ -5,14 +5,14 @@ import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, 
 import AppShell from "@/components/AppShell";
 import { axisStyle, Card, Change, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle } from "@/components/ui";
 import { fetchJson, fetchSummary } from "@/lib/api";
-import { count, fixed, indexValue, longDate, regularTicks, rupees, signedPct } from "@/lib/format";
+import { count, fixed, indexValue, longDate, regularTicks, routeCities, routeTitle, rupees, signedPct } from "@/lib/format";
 import { useAnimateOnce, useLoad } from "@/lib/useLoad";
 
 const HORIZONS = ["T+45", "T+30", "T+21", "T+15", "T+7", "T+1"];
 const PARTS = [
   ["base_fare", "Base fare"],
   ["fuel_surcharge", "Fuel surcharge"],
-  ["gst", "GST (5 %)"],
+  ["gst", "GST (5%)"],
   ["airport_charges", "Airport charges"],
 ];
 
@@ -20,10 +20,12 @@ export default function RouteDetail({ route }) {
   const { data, error, phase } = useLoad(() => Promise.all([fetchSummary(), fetchJson(`/api/routes/${route}`)]), [route]);
   const animate = useAnimateOnce();
 
-  if (error) return <AppShell title={route}><LoadError what={`route ${route}`} /></AppShell>;
+  const title = routeTitle(route);
+  const subtitle = routeCities(route);
+  if (error) return <AppShell title={title} subtitle={subtitle}><LoadError what={`route ${title}`} /></AppShell>;
   if (phase !== "ready") {
     return (
-      <AppShell title={route} subtitle="Route detail" stamp=" ">
+      <AppShell title={title} subtitle={subtitle} stamp=" ">
         <PageSkeleton phase={phase}>
           <div className="space-y-6">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="card"><Skeleton height={64} /></div>)}</div>
@@ -42,7 +44,7 @@ export default function RouteDetail({ route }) {
   const up = d.contribution_pp > 0;
 
   return (
-    <AppShell title={d.route} subtitle="Index, fares by booking window and what moved it." stamp={`Latest day, ${latest}`}>
+    <AppShell title={title} subtitle={subtitle} stamp={`Latest day, ${latest}`}>
       <p className="t-14"><Link href="/routes" className="underline">← All routes</Link></p>
       <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4 items-stretch">
         <Metric label="Route index" term="index-points" value={indexValue(d.current_index)} delta={d.own_index_change} />
@@ -55,16 +57,16 @@ export default function RouteDetail({ route }) {
         <ul className="space-y-3 t-16">
           <li>The route index moved <Change value={d.own_index_change} digits={2} unit=" points" /> to {indexValue(d.current_index)}.</li>
           <li>
-            With a weight of {fixed(d.basket_weight_pct, 1)} %{d.weight_source ? ` (${d.weight_source})` : ""}, it
+            With a weight of {fixed(d.basket_weight_pct, 1)}%{d.weight_source ? ` (${d.weight_source})` : ""}, it
             {" "}{d.contribution_pp === 0 ? "left the composite unchanged" : up ? "pushed the composite up by " : "pulled the composite down by "}
             {d.contribution_pp !== 0 && <Change value={Math.abs(d.contribution_pp) * (up ? 1 : -1)} digits={2} unit=" points" />}
             {d.contribution_rank ? `, the ${ordinal(d.contribution_rank)} largest move of ${d.total_routes} routes.` : "."}
           </li>
-          <li>Booked one day ahead, the same flights cost {fixed(d.premium_t1_pct, 1)} % more than 45 days ahead; booked 21 days ahead, {fixed(d.premium_t21_pct, 1)} % more.</li>
+          <li>Booked one day ahead, the same flights cost {fixed(d.premium_t1_pct, 1)}% more than 45 days ahead; booked 21 days ahead, {fixed(d.premium_t21_pct, 1)}% more.</li>
           <li>
             {d.sold_out_rate_pct === 0
               ? "No quotes on this route were sold out on the day."
-              : <>{fixed(d.sold_out_rate_pct, 1)} % of this route&apos;s quotes were sold out on the day.</>}
+              : <>{fixed(d.sold_out_rate_pct, 1)}% of this route&apos;s quotes were sold out on the day.</>}
           </li>
         </ul>
       </Card>
@@ -80,8 +82,8 @@ export default function RouteDetail({ route }) {
                 <YAxis {...axisStyle} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} width={64}
                   tickFormatter={(v) => `₹${count(v)}`}
                   label={{ value: "Fare (₹)", angle: -90, position: "insideLeft", offset: -4, fill: "var(--muted)", fontSize: 12, style: { textAnchor: "middle" } }} />
-                <Tooltip {...tooltipStyle} cursor={{ fill: "var(--bg)" }} formatter={(v) => [rupees(v), "Fare"]} />
-                <Bar dataKey="fare" fill="var(--bar-2)" radius={[4, 4, 0, 0]} isAnimationActive={animate} animationDuration={250}>
+                <Tooltip {...tooltipStyle} cursor={{ fill: "var(--band)" }} formatter={(v) => [rupees(v), "Fare"]} />
+                <Bar dataKey="fare" fill="var(--accent)" radius={[2, 2, 0, 0]} isAnimationActive={animate} animationDuration={250}>
                   <LabelList dataKey="fare" position="top" formatter={(v) => rupees(v)} style={{ fill: "var(--text)", fontSize: 12 }} />
                 </Bar>
               </BarChart>

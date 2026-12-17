@@ -286,9 +286,17 @@ export function SortableHeader({ label, sortKey, currentKey, dir, onClick, align
   );
 }
 
+/** Line-chart dot renderer: a 3.5 px marker on the last point only. */
+export function lastPointDot(count, colour = "var(--accent)") {
+  return function LastPointDot({ cx, cy, index }) {
+    if (index !== count - 1 || cx == null || cy == null) return <g key={`dot-${index}`} />;
+    return <circle key={`dot-${index}`} cx={cx} cy={cy} r={3.5} fill={colour} stroke="none" />;
+  };
+}
+
 /** Shared chart styling. */
 export const axisStyle = { stroke: "var(--muted)", fontSize: 12, tickLine: false };
 export const tooltipStyle = {
-  contentStyle: { background: "var(--surface)", border: "1px solid var(--input-border)", borderRadius: 8, fontSize: 14, color: "var(--text)" },
+  contentStyle: { background: "var(--surface)", border: "1px solid var(--input-border)", borderRadius: 2, fontSize: 14, color: "var(--text)" },
   labelStyle: { color: "var(--muted)" },
 };

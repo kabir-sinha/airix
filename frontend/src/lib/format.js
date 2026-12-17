@@ -28,11 +28,11 @@ export const score = (value) => fixed(value, 2);
 /** Rupees, whole: ₹4,317. */
 export const rupees = (value) => (isMissing(value) ? "—" : `₹${count(value)}`);
 
-/** Percentage with its sign: +6.7 %, −0.4 %. */
+/** Percentage with its sign: +6.7%, −0.4%. */
 export function signedPct(value, digits = 1) {
   if (isMissing(value)) return "—";
   const text = fixed(value, digits);
-  return Number(Number(value).toFixed(digits)) > 0 ? `+${text} %` : `${text} %`;
+  return Number(Number(value).toFixed(digits)) > 0 ? `+${text}%` : `${text}%`;
 }
 
 /**
@@ -80,6 +80,17 @@ export function regularTicks(min, max, targetCount = 5) {
   for (let v = start; v <= max + step * 1e-9; v += step) ticks.push(Number(v.toFixed(10)));
   if (ticks[ticks.length - 1] < max) ticks.push(Number((start + ticks.length * step).toFixed(10)));
   return ticks;
+}
+
+const CITIES = { DEL: "Delhi", BOM: "Mumbai", BLR: "Bengaluru", HYD: "Hyderabad", MAA: "Chennai", CCU: "Kolkata" };
+
+/** "DEL-BOM" -> "DEL–BOM" (en dash), for titles; URLs keep the hyphen. */
+export const routeTitle = (route) => String(route).replace("-", "\u2013");
+
+/** "DEL-BOM" -> "Delhi – Mumbai". */
+export function routeCities(route) {
+  const [from, to] = String(route).split("-");
+  return `${CITIES[from] || from} \u2013 ${CITIES[to] || to}`;
 }
 
 /** Sort comparator for table rows: text alphabetically, numbers numerically. */

@@ -6,7 +6,7 @@ const POINTS = [
   ["No accounts", "There is nothing to sign up for or sign in to."],
   ["No cookies", "The site sets no cookies."],
   ["No analytics or trackers", "No visit is measured, logged for profiling or shared."],
-  ["No third-party fonts or scripts", "Fonts and scripts are served with the site; the pages make no requests to other services."],
+  ["No downloaded fonts or third-party scripts", "The site uses your device's own fonts and downloads none; its scripts are served with the site, and the pages make no requests to other services."],
   ["No forms", "The site collects nothing you type."],
   ["No personal data", "The fare data contain flights and prices only, never passengers."],
   ["One setting on your device", "Your theme choice is kept in your browser's local storage under one key, airix-theme. Clearing site data removes it."],

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import AppShell from "@/components/AppShell";
-import { axisStyle, Card, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle } from "@/components/ui";
+import { axisStyle, Card, lastPointDot, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle } from "@/components/ui";
 import { fetchJson, fetchSummary } from "@/lib/api";
 import { fixed, indexValue, longDate, monthName, regularTicks, score, shortDate } from "@/lib/format";
 import { useAnimateOnce, useLoad } from "@/lib/useLoad";
@@ -65,8 +65,8 @@ export default function Method() {
                 label={{ value: "Index (base week = 100)", angle: -90, position: "insideLeft", offset: 8, fill: "var(--muted)", fontSize: 12, style: { textAnchor: "middle" } }} />
               <Tooltip {...tooltipStyle} labelFormatter={longDate} formatter={(v, name) => [indexValue(v), name]} />
               <Legend verticalAlign="top" height={28} iconType="plainline" wrapperStyle={{ fontSize: 14, color: "var(--text)" }} />
-              <Line name="AIRIX" dataKey="computed_airix" stroke="var(--text)" strokeWidth={2} dot={false} isAnimationActive={animate} animationDuration={250} />
-              <Line name="True index" dataKey="reference_airix" stroke="var(--muted)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} isAnimationActive={animate} animationDuration={250} />
+              <Line name="AIRIX" type="linear" dataKey="computed_airix" stroke="var(--accent)" strokeWidth={2} dot={lastPointDot(series.length)} activeDot={{ r: 3.5 }} isAnimationActive={animate} animationDuration={250} />
+              <Line name="True index" type="linear" dataKey="reference_airix" stroke="var(--muted)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} isAnimationActive={animate} animationDuration={250} />
             </LineChart>
           </ResponsiveContainer>
         </div>

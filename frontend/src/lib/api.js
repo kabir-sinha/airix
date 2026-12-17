@@ -76,3 +76,11 @@ export function fetchSummary() {
   if (!summaryPromise) summaryPromise = fetchJson("/api/summary").catch((e) => { summaryPromise = null; throw e; });
   return summaryPromise;
 }
+
+let metadataPromise = null;
+
+/** /api/metadata (method version and data stamp), fetched once per page load and shared. */
+export function fetchMetadata() {
+  if (!metadataPromise) metadataPromise = fetchJson("/api/metadata").catch((e) => { metadataPromise = null; throw e; });
+  return metadataPromise;
+}

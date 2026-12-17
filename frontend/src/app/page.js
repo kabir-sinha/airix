@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import AppShell from "@/components/AppShell";
 import {
-  axisStyle, Card, Change, InfoTip, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle,
+  axisStyle, Card, Change, InfoTip, lastPointDot, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle,
 } from "@/components/ui";
 import { fetchJson, fetchSummary } from "@/lib/api";
 import { count, fixed, indexValue, longDate, monthName, regularTicks, shortDate } from "@/lib/format";
@@ -33,7 +33,7 @@ export default function Overview() {
           delta={summary.change_vs_previous} />
         <Metric label="Routes" value={count(summary.routes_tracked)} note="City pairs in the basket" />
         <Metric label="Quotes" value={count(summary.observations)} note="Fares collected, all days" />
-        <Metric label="Used as collected" value={`${fixed(summary.data_quality_pct, 1)} %`} note="Share of quotes used unchanged" />
+        <Metric label="Used as collected" value={`${fixed(summary.data_quality_pct, 1)}%`} note="Share of quotes used unchanged" />
       </div>
       <Trend />
       <Contributions rows={contributions} latest={latest} />
@@ -48,7 +48,7 @@ function Hero({ summary, latest }) {
   const rounded = Number(gap.toFixed(1));
   const sentence = rounded === 0
     ? "Fares are at the base-week level"
-    : `Fares are ${fixed(Math.abs(gap), 1)} % ${rounded > 0 ? "above" : "below"} the base week`;
+    : `Fares are ${fixed(Math.abs(gap), 1)}% ${rounded > 0 ? "above" : "below"} the base week`;
   return (
     <section className="card" aria-label="AIRIX-21">
       <p className="t-14 muted flex items-center gap-2">
@@ -82,9 +82,9 @@ function Trend() {
   const xFormat = freq === "monthly" ? monthName : shortDate;
 
   const toggle = (
-    <div role="group" aria-label="Frequency" className="flex gap-2">
+    <div role="group" aria-label="Frequency" className="flex gap-4">
       {FREQS.map((f) => (
-        <button key={f.key} type="button" className="btn" aria-pressed={freq === f.key} onClick={() => setFreq(f.key)}>
+        <button key={f.key} type="button" className="tab" aria-pressed={freq === f.key} onClick={() => setFreq(f.key)}>
           {f.label}
         </button>
       ))}
@@ -109,9 +109,9 @@ function Trend() {
                   <Tooltip {...tooltipStyle} labelFormatter={(l) => (freq === "monthly" ? monthName(l) : longDate(l))}
                     formatter={(v, name) => [indexValue(v), name]} />
                   <Legend verticalAlign="top" height={28} iconType="plainline" wrapperStyle={{ fontSize: 14, color: "var(--text)" }} />
-                  <Line name="AIRIX-21" type="monotone" dataKey="airix_21" stroke="var(--text)" strokeWidth={2}
-                    dot={freq === "daily" ? false : { r: 3 }} isAnimationActive={animate} animationDuration={250} />
-                  <Line name="AIRIX composite" type="monotone" dataKey="airix" stroke="var(--muted)" strokeWidth={1.5}
+                  <Line name="AIRIX-21" type="linear" dataKey="airix_21" stroke="var(--accent)" strokeWidth={2}
+                    dot={lastPointDot(data.length)} activeDot={{ r: 3.5 }} isAnimationActive={animate} animationDuration={250} />
+                  <Line name="AIRIX composite" type="linear" dataKey="airix" stroke="var(--muted)" strokeWidth={1.5}
                     strokeDasharray="5 4" dot={false} isAnimationActive={animate} animationDuration={250} />
                 </LineChart>
               </ResponsiveContainer>
@@ -133,8 +133,8 @@ function Contributions({ rows, latest }) {
           const width = `${(Math.abs(v) / max) * 50}%`;
           const tone = v > 0 ? "rise" : v < 0 ? "fall" : "flat";
           return (
-            <li key={r.route} className="grid grid-cols-[72px_1fr_96px] items-center gap-3 t-14">
-              <Link href={`/routes/${r.route}`} className="num underline-offset-2 hover:underline">{r.route}</Link>
+            <li key={r.route} className="grid grid-cols-[88px_1fr_96px] items-center gap-3 t-14">
+              <Link href={`/routes/${r.route}`} className="num whitespace-nowrap underline-offset-2 hover:underline">{r.route}</Link>
               <div className="relative h-4" aria-hidden="true">
                 <div className="absolute inset-y-0 left-1/2 w-px" style={{ background: "var(--input-border)" }} />
                 {tone !== "flat" && (

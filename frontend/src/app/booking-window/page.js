@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import AppShell from "@/components/AppShell";
-import { axisStyle, Card, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, SortableHeader, tooltipStyle } from "@/components/ui";
+import { axisStyle, Card, lastPointDot, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, SortableHeader, tooltipStyle } from "@/components/ui";
 import { fetchAllRouteDetails, fetchSummary } from "@/lib/api";
 import { compareRows, count, fixed, longDate, regularTicks, rupees, signedPct } from "@/lib/format";
 import { useAnimateOnce, useLoad } from "@/lib/useLoad";
@@ -65,7 +65,7 @@ export default function BookingWindow() {
               <YAxis {...axisStyle} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} width={72} tickFormatter={(v) => `₹${count(v)}`}
                 label={{ value: "Fare (₹)", angle: -90, position: "insideLeft", offset: -8, fill: "var(--muted)", fontSize: 12, style: { textAnchor: "middle" } }} />
               <Tooltip {...tooltipStyle} formatter={(v) => [rupees(v), "Average fare"]} />
-              <Line type="monotone" dataKey="fare" stroke="var(--text)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={animate} animationDuration={250} />
+              <Line type="linear" dataKey="fare" stroke="var(--accent)" strokeWidth={2} dot={lastPointDot(curve.length)} activeDot={{ r: 3.5 }} isAnimationActive={animate} animationDuration={250} />
             </LineChart>
           </ResponsiveContainer>
         </div>

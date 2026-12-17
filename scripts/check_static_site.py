@@ -13,6 +13,8 @@ and prints each problem as "file: rule". Fails on:
 Allowed URLs:
 - our own links: github.com/kabir-sinha/airix, kabir-sinha.github.io and
   docs.github.com;
+- the source link for the official CPI series, exactly
+  https://esankhyiki.mospi.gov.in (a link only; nothing is fetched from it);
 - the SVG namespace inside an .svg file;
 - inside _next/static/ only, the exact strings below, which are text in the
   bundled libraries (XML namespaces, error-help links, and the URL polyfill's
@@ -27,6 +29,7 @@ from pathlib import Path
 
 URL = re.compile(rb"https?://[^\s\"'<>()\\`]+")
 OWN_LINK = re.compile(rb"^https://(github\.com/kabir-sinha/airix|kabir-sinha\.github\.io|docs\.github\.com)([/#?]|$)")
+SOURCE_LINKS = {b"https://esankhyiki.mospi.gov.in"}
 SVG_NAMESPACE = b"http://www.w3.org/2000/svg"
 LIBRARY_URLS = {s.encode() for s in (
     # XML namespaces (React DOM)
@@ -68,7 +71,7 @@ CSP_FIRST = b'<head><meta http-equiv="Content-Security-Policy" '
 
 
 def url_allowed(url, rel, in_static):
-    if OWN_LINK.match(url):
+    if OWN_LINK.match(url) or url in SOURCE_LINKS:
         return True
     if rel.suffix == ".svg" and url == SVG_NAMESPACE:
         return True

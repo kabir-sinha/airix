@@ -1,7 +1,626 @@
 {
  "item_code": "07.3.3.1.2.01",
- "item": "CPI 2024 all-India Airfare item index",
+ "item": "Official CPI Airfare index, All India (Base 2024 = 100)",
  "place_file_in": "backend/data_official/",
- "accepted": "one .csv or .xlsx file, up to 5 MB, with columns month (or date) and value (or index)",
- "available": false
+ "accepted": "one .csv or .xlsx file, up to 5 MB, with columns year, month, sector, index and inflation",
+ "available": true,
+ "file": "cpi2024_airfare_all_india.csv",
+ "first_month": "2025-01",
+ "last_month": "2026-11",
+ "records": [
+  {
+   "year": 2025,
+   "month": "January",
+   "sector": "Rural",
+   "index": 120.78,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "January",
+   "sector": "Urban",
+   "index": 111.31,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "January",
+   "sector": "Combined",
+   "index": 115.05,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "February",
+   "sector": "Rural",
+   "index": 136.79,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "February",
+   "sector": "Urban",
+   "index": 128.31,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "February",
+   "sector": "Combined",
+   "index": 131.66,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "March",
+   "sector": "Rural",
+   "index": 112.28,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "March",
+   "sector": "Urban",
+   "index": 105.51,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "March",
+   "sector": "Combined",
+   "index": 108.19,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "April",
+   "sector": "Rural",
+   "index": 117.27,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "April",
+   "sector": "Urban",
+   "index": 106.81,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "April",
+   "sector": "Combined",
+   "index": 110.94,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "May",
+   "sector": "Rural",
+   "index": 114.62,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "May",
+   "sector": "Urban",
+   "index": 108.5,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "May",
+   "sector": "Combined",
+   "index": 110.92,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "June",
+   "sector": "Rural",
+   "index": 125.13,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "June",
+   "sector": "Urban",
+   "index": 107.52,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "June",
+   "sector": "Combined",
+   "index": 114.48,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "July",
+   "sector": "Rural",
+   "index": 103.27,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "July",
+   "sector": "Urban",
+   "index": 101.25,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "July",
+   "sector": "Combined",
+   "index": 102.05,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "August",
+   "sector": "Rural",
+   "index": 115.09,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "August",
+   "sector": "Urban",
+   "index": 110.16,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "August",
+   "sector": "Combined",
+   "index": 112.11,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "September",
+   "sector": "Rural",
+   "index": 109.43,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "September",
+   "sector": "Urban",
+   "index": 102.46,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "September",
+   "sector": "Combined",
+   "index": 105.22,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "October",
+   "sector": "Rural",
+   "index": 104.47,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "October",
+   "sector": "Urban",
+   "index": 110.62,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "October",
+   "sector": "Combined",
+   "index": 108.19,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "November",
+   "sector": "Rural",
+   "index": 136.83,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "November",
+   "sector": "Urban",
+   "index": 111.39,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "November",
+   "sector": "Combined",
+   "index": 121.45,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "December",
+   "sector": "Rural",
+   "index": 134.18,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "December",
+   "sector": "Urban",
+   "index": 117.73,
+   "inflation": null
+  },
+  {
+   "year": 2025,
+   "month": "December",
+   "sector": "Combined",
+   "index": 124.23,
+   "inflation": null
+  },
+  {
+   "year": 2026,
+   "month": "January",
+   "sector": "Rural",
+   "index": 134.8,
+   "inflation": 11.61
+  },
+  {
+   "year": 2026,
+   "month": "January",
+   "sector": "Urban",
+   "index": 114.8,
+   "inflation": 3.13
+  },
+  {
+   "year": 2026,
+   "month": "January",
+   "sector": "Combined",
+   "index": 122.71,
+   "inflation": 6.65
+  },
+  {
+   "year": 2026,
+   "month": "February",
+   "sector": "Rural",
+   "index": 130.76,
+   "inflation": -4.41
+  },
+  {
+   "year": 2026,
+   "month": "February",
+   "sector": "Urban",
+   "index": 116.99,
+   "inflation": -8.82
+  },
+  {
+   "year": 2026,
+   "month": "February",
+   "sector": "Combined",
+   "index": 122.43,
+   "inflation": -7.01
+  },
+  {
+   "year": 2026,
+   "month": "March",
+   "sector": "Rural",
+   "index": 135.84,
+   "inflation": 20.98
+  },
+  {
+   "year": 2026,
+   "month": "March",
+   "sector": "Urban",
+   "index": 115.52,
+   "inflation": 9.48
+  },
+  {
+   "year": 2026,
+   "month": "March",
+   "sector": "Combined",
+   "index": 123.55,
+   "inflation": 14.2
+  },
+  {
+   "year": 2026,
+   "month": "April",
+   "sector": "Rural",
+   "index": 132.86,
+   "inflation": 13.29
+  },
+  {
+   "year": 2026,
+   "month": "April",
+   "sector": "Urban",
+   "index": 117.01,
+   "inflation": 9.55
+  },
+  {
+   "year": 2026,
+   "month": "April",
+   "sector": "Combined",
+   "index": 123.27,
+   "inflation": 11.11
+  },
+  {
+   "year": 2026,
+   "month": "May",
+   "sector": "Rural",
+   "index": 135.29,
+   "inflation": 18.04
+  },
+  {
+   "year": 2026,
+   "month": "May",
+   "sector": "Urban",
+   "index": 122.61,
+   "inflation": 13.01
+  },
+  {
+   "year": 2026,
+   "month": "May",
+   "sector": "Combined",
+   "index": 127.62,
+   "inflation": 15.06
+  },
+  {
+   "year": 2026,
+   "month": "June",
+   "sector": "Rural",
+   "index": 134.56,
+   "inflation": 7.54
+  },
+  {
+   "year": 2026,
+   "month": "June",
+   "sector": "Urban",
+   "index": 120.55,
+   "inflation": 12.12
+  },
+  {
+   "year": 2026,
+   "month": "June",
+   "sector": "Combined",
+   "index": 126.09,
+   "inflation": 10.14
+  },
+  {
+   "year": 2026,
+   "month": "July",
+   "sector": "Rural",
+   "index": 134.43,
+   "inflation": 30.18
+  },
+  {
+   "year": 2026,
+   "month": "July",
+   "sector": "Urban",
+   "index": 119.6,
+   "inflation": 18.12
+  },
+  {
+   "year": 2026,
+   "month": "July",
+   "sector": "Combined",
+   "index": 125.46,
+   "inflation": 22.94
+  },
+  {
+   "year": 2026,
+   "month": "August",
+   "sector": "Rural",
+   "index": 148.16,
+   "inflation": 28.74
+  },
+  {
+   "year": 2026,
+   "month": "August",
+   "sector": "Urban",
+   "index": 127.2,
+   "inflation": 15.47
+  },
+  {
+   "year": 2026,
+   "month": "August",
+   "sector": "Combined",
+   "index": 135.49,
+   "inflation": 20.85
+  },
+  {
+   "year": 2026,
+   "month": "September",
+   "sector": "Rural",
+   "index": 145.08,
+   "inflation": 32.57
+  },
+  {
+   "year": 2026,
+   "month": "September",
+   "sector": "Urban",
+   "index": 131.2,
+   "inflation": 28.05
+  },
+  {
+   "year": 2026,
+   "month": "September",
+   "sector": "Combined",
+   "index": 136.69,
+   "inflation": 29.9
+  },
+  {
+   "year": 2026,
+   "month": "October",
+   "sector": "Rural",
+   "index": 170.07,
+   "inflation": 62.8
+  },
+  {
+   "year": 2026,
+   "month": "October",
+   "sector": "Urban",
+   "index": 145.07,
+   "inflation": 31.14
+  },
+  {
+   "year": 2026,
+   "month": "October",
+   "sector": "Combined",
+   "index": 154.95,
+   "inflation": 43.23
+  },
+  {
+   "year": 2026,
+   "month": "November",
+   "sector": "Rural",
+   "index": 166.78,
+   "inflation": 21.89
+  },
+  {
+   "year": 2026,
+   "month": "November",
+   "sector": "Urban",
+   "index": 135.71,
+   "inflation": 21.84
+  },
+  {
+   "year": 2026,
+   "month": "November",
+   "sector": "Combined",
+   "index": 148.0,
+   "inflation": 21.86
+  }
+ ],
+ "series": [
+  {
+   "month": "2025-01",
+   "index": 115.05
+  },
+  {
+   "month": "2025-02",
+   "index": 131.66
+  },
+  {
+   "month": "2025-03",
+   "index": 108.19
+  },
+  {
+   "month": "2025-04",
+   "index": 110.94
+  },
+  {
+   "month": "2025-05",
+   "index": 110.92
+  },
+  {
+   "month": "2025-06",
+   "index": 114.48
+  },
+  {
+   "month": "2025-07",
+   "index": 102.05
+  },
+  {
+   "month": "2025-08",
+   "index": 112.11
+  },
+  {
+   "month": "2025-09",
+   "index": 105.22
+  },
+  {
+   "month": "2025-10",
+   "index": 108.19
+  },
+  {
+   "month": "2025-11",
+   "index": 121.45
+  },
+  {
+   "month": "2025-12",
+   "index": 124.23
+  },
+  {
+   "month": "2026-01",
+   "index": 122.71
+  },
+  {
+   "month": "2026-02",
+   "index": 122.43
+  },
+  {
+   "month": "2026-03",
+   "index": 123.55
+  },
+  {
+   "month": "2026-04",
+   "index": 123.27
+  },
+  {
+   "month": "2026-05",
+   "index": 127.62
+  },
+  {
+   "month": "2026-06",
+   "index": 126.09
+  },
+  {
+   "month": "2026-07",
+   "index": 125.46
+  },
+  {
+   "month": "2026-08",
+   "index": 135.49
+  },
+  {
+   "month": "2026-09",
+   "index": 136.69
+  },
+  {
+   "month": "2026-10",
+   "index": 154.95
+  },
+  {
+   "month": "2026-11",
+   "index": 148.0
+  }
+ ],
+ "rows": [
+  {
+   "month": "2026-07",
+   "rural": 134.43,
+   "urban": 119.6,
+   "combined": 125.46,
+   "combined_change_pct": -0.5
+  },
+  {
+   "month": "2026-08",
+   "rural": 148.16,
+   "urban": 127.2,
+   "combined": 135.49,
+   "combined_change_pct": 8.0
+  },
+  {
+   "month": "2026-09",
+   "rural": 145.08,
+   "urban": 131.2,
+   "combined": 136.69,
+   "combined_change_pct": 0.9
+  },
+  {
+   "month": "2026-10",
+   "rural": 170.07,
+   "urban": 145.07,
+   "combined": 154.95,
+   "combined_change_pct": 13.4
+  },
+  {
+   "month": "2026-11",
+   "rural": 166.78,
+   "urban": 135.71,
+   "combined": 148.0,
+   "combined_change_pct": -4.5
+  }
+ ]
 }

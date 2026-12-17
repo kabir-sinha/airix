@@ -153,7 +153,7 @@ Figures other than flag counts are in index points; day-to-day noise is the root
 
 Dutot is the ratio of summed prices to summed base prices; Carli the arithmetic mean of relatives.
 
-**CPI comparison.** The Method page shows the CPI 2024 all-India Airfare item index (07.3.3.1.2.01) beside the AIRIX monthly values when a copy is placed in `backend/data_official/` (one `.csv` or `.xlsx`, up to 5 MB; `.xlsm` refused; see the README in that folder). Nothing is downloaded, and no error metric is computed between the two.
+**Official CPI series.** The Method page shows the official CPI (Base 2024 = 100) All India Airfare index (07.3.3.1.2.01) for the latest five months: Rural, Urban and Combined, with the Combined change on the previous month computed by AIRIX. The file in `backend/data_official/` is saved unchanged by `backend/fetch_cpi_official.py` (source in `SOURCE.md` there); the dashboard downloads nothing. AIRIX's figures are demonstration data, so the two are not compared as levels.
 
 ## 10. Production data path
 

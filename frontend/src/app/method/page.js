@@ -5,7 +5,7 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import AppShell from "@/components/AppShell";
 import { axisStyle, Card, lastPointDot, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle } from "@/components/ui";
 import { fetchJson, fetchSummary } from "@/lib/api";
-import { fixed, indexValue, longDate, monthName, regularTicks, score, shortDate } from "@/lib/format";
+import { fixed, indexValue, longDate, monthName, regularTicks, score, shortDate, signedPct } from "@/lib/format";
 import { COLLECTION, MODEL } from "@/lib/sources";
 import { useAnimateOnce, useLoad } from "@/lib/useLoad";
 
@@ -75,7 +75,7 @@ export default function Method() {
 
       {sensitivity && <Sensitivity data={sensitivity} />}
       {sensitivity?.method_comparison && <Comparison data={sensitivity.method_comparison} />}
-      {cpi?.available && <CpiComparison data={cpi} />}
+      {cpi?.available && cpi.rows?.length > 0 && <CpiComparison data={cpi} />}
 
       <p className="t-14 muted">
         Full method with formulas: <code className="code">docs/methodology.md</code> in the repository. Terms: <Link href="/glossary" className="underline">Glossary</Link>.
@@ -142,27 +142,38 @@ function Comparison({ data }) {
   );
 }
 
+const ESANKHYIKI = "https://esankhyiki.mospi.gov.in";
+
 function CpiComparison({ data }) {
+  const rows = data.rows;
   return (
-    <Card title="Table 3. CPI comparison" stamp={`${monthName(data.first_month)} to ${monthName(data.last_month)}`}
-      subtitle={`${data.item} (${data.item_code}) beside the AIRIX monthly values, as published. No error metric is computed.`}
-      source={`${data.source}; ${COLLECTION}`}>
+    <Card title="Table 3. Official CPI Airfare index, All India (Base 2024 = 100)"
+      stamp={`${monthName(rows[0].month)} to ${monthName(rows[rows.length - 1].month)}`}
+      subtitle={`Consumer Price Index, item Airfare (COICOP 2018 ${data.item_code}), as published, with the Combined change on the previous month computed by AIRIX.`}
+      source={<>Ministry of Statistics and Programme Implementation (MoSPI), Government of India, via <a href={ESANKHYIKI} rel="noopener noreferrer" className="underline">eSankhyiki</a>, accessed 17 December 2026; latest month provisional. Month-on-month change computed by AIRIX from the published index.</>}>
       <div className="overflow-x-auto">
         <table className="data-table">
-          <caption className="sr-only">CPI airfare index beside AIRIX monthly values</caption>
-          <thead><tr><th scope="col">Month</th><th scope="col" className="r">CPI airfare</th><th scope="col" className="r">AIRIX-21</th><th scope="col" className="r">AIRIX composite</th></tr></thead>
+          <caption className="sr-only">Official CPI Airfare index, All India, by sector</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th><th scope="col" className="r">Rural</th><th scope="col" className="r">Urban</th>
+              <th scope="col" className="r">Combined</th><th scope="col" className="r" style={{ whiteSpace: "normal", minWidth: "7.5rem" }}>Combined, change on previous month (computed by AIRIX)</th>
+            </tr>
+          </thead>
           <tbody>
-            {data.rows.map((r) => (
+            {rows.map((r) => (
               <tr key={r.month}>
                 <th scope="row" style={{ color: "var(--text)", fontWeight: 400 }}>{monthName(r.month)}</th>
-                <td className="r num">{fixed(r.cpi_index, 1)}</td>
-                <td className="r num">{indexValue(r.airix_21)}</td>
-                <td className="r num">{indexValue(r.airix)}</td>
+                <td className="r num">{fixed(r.rural, 2)}</td>
+                <td className="r num">{fixed(r.urban, 2)}</td>
+                <td className="r num">{fixed(r.combined, 2)}</td>
+                <td className="r num">{signedPct(r.combined_change_pct, 1)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p className="t-14 muted mt-3">The CPI measures airfares once a month; AIRIX is designed to measure the same item daily, by route and booking window. AIRIX&apos;s figures here are demonstration data, so the two are not compared as levels.</p>
     </Card>
   );
 }

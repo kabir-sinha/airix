@@ -141,4 +141,6 @@ Report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
 
 Code and documentation: [Apache License 2.0](LICENSE). DGCA traffic data and the derived weights: Open Database License 1.0. Details in [NOTICE](NOTICE).
 
+Official CPI Airfare series (CPI, Base 2024 = 100, All India, item 07.3.3.1.2.01; MoSPI via eSankhyiki), shown on the Method page: source and terms in [backend/data_official/SOURCE.md](backend/data_official/SOURCE.md).
+
 Not affiliated with or endorsed by MoSPI, DGCA or any airline.

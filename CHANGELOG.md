@@ -2,6 +2,18 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Official CPI Airfare index, All India (Base 2024 = 100, item 07.3.3.1.2.01) from MoSPI's eSankhyiki API, saved unchanged in `backend/data_official/` by `backend/fetch_cpi_official.py`, with its source in `SOURCE.md`.
+
+### Changed
+- The Method page's CPI table shows the official series alone: Rural, Urban and Combined index and the Combined change on the previous month for the latest five months. AIRIX's demonstration figures are no longer placed beside it.
+- `GET /api/cpi-comparison` reads the official file format (year, month, sector, index, inflation) and uses sector Combined for the series.
+
+### Fixed
+- `GET /api/cpi-comparison` no longer returns error text: a file that cannot be used gives a fixed reason code and message, and the detail is logged on the server only.
+
 ## [1.3.0] — 2026-12-17
 
 ### Added

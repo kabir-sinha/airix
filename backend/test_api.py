@@ -336,17 +336,38 @@ def test_cpi_comparison_without_a_file_says_where_to_place_it(monkeypatch, tmp_p
     monkeypatch.setattr(main, "DATA_DIR", tmp_path)
     body = client.get("/api/cpi-comparison").json()
     assert body["available"] is False and body["place_file_in"] == "backend/data_official/"
+    assert body["reason"] == "no_file"
 
 
-def test_cpi_comparison_shows_the_file_beside_airix_monthly_values(monkeypatch, tmp_path):
+def test_cpi_comparison_shows_the_official_series_alone(monkeypatch, tmp_path):
     (tmp_path / "data_official").mkdir()
-    (tmp_path / "data_official" / "cpi.csv").write_text("month,value\n2026-07,181.0\n")
+    (tmp_path / "data_official" / "cpi.csv").write_text(
+        "year,month,sector,index,inflation\n2026,July,Rural,134.43,30.18\n"
+        "2026,July,Urban,119.60,18.12\n2026,July,Combined,125.46,22.94\n")
     monkeypatch.setattr(main, "DATA_DIR", tmp_path)
     body = client.get("/api/cpi-comparison").json()
+    assert body["available"] and body["first_month"] == body["last_month"] == "2026-07"
+    assert body["series"] == [{"month": "2026-07", "index": 125.46}]
     (row,) = body["rows"]
-    assert row["cpi_index"] == 181.0
-    assert row["airix_21"] == round(all_india({"DEL-BOM": 101.9, "DEL-BLR": 99.1}), 2)
-    assert body["source"] == "cpi.csv" and body["first_month"] == body["last_month"] == "2026-07"
+    assert row == {"month": "2026-07", "rural": 134.43, "urban": 119.6, "combined": 125.46, "combined_change_pct": None}
+    assert "airix" not in str(body).lower().replace("airfare", "")
+
+
+def test_cpi_comparison_never_returns_exception_text(monkeypatch, tmp_path):
+    (tmp_path / "data_official").mkdir()
+    (tmp_path / "data_official" / "cpi.csv").write_text("year,month,sector,index,inflation\n")
+    monkeypatch.setattr(main, "DATA_DIR", tmp_path)
+
+    def broken(*args, **kwargs):
+        raise ValueError("secret detail /private/path/cpi.csv line 7")
+
+    monkeypatch.setattr(main.official_cpi.pd, "read_csv", broken)
+    response = client.get("/api/cpi-comparison")
+    assert response.status_code == 200
+    body = response.json()
+    assert body == {**{k: body[k] for k in ("item_code", "item", "place_file_in", "accepted")},
+                    "available": False, "reason": "unreadable", "message": main.official_cpi.MESSAGES["unreadable"]}
+    assert "secret" not in response.text and "/private/" not in response.text
 
 
 def test_root_lists_the_api():

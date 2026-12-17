@@ -1,9 +1,9 @@
 # Official CPI series
 
-Place one file here to show the CPI 2024 all-India Airfare item index (07.3.3.1.2.01) beside the AIRIX monthly values on the Method Validation page. Files in this folder, other than this note, are not tracked.
+This folder holds the official CPI (Base: 2024 = 100) All India index for the item Airfare (07.3.3.1.2.01), shown on the Method page. `cpi2024_airfare_all_india.json` and `cpi2024_airfare_all_india.csv` are saved unchanged by `python fetch_cpi_official.py`; see `SOURCE.md` for the source and terms. Other files placed here are not tracked.
 
-- Format: `.csv` or `.xlsx` (macro-enabled `.xlsm` workbooks are not read), up to 5 MB.
-- Columns: `month` (YYYY-MM) or `date` (any day in the month), and `value` (or `index`). An optional `source` column names the publication; otherwise the file name is shown.
-- One row per month. Run `python export_snapshot.py` (or the pipeline) to refresh the published snapshot.
+- The reader takes one `.csv` or `.xlsx` file (macro-enabled `.xlsm` workbooks are not read), up to 5 MB, with columns `year`, `month` (name or number), `sector`, `index` and `inflation`. Notes and the JSON are not read.
+- Only sector `Combined` forms the series; the Method table also shows Rural and Urban.
+- Run `python export_snapshot.py` (or the pipeline) to refresh the published snapshot.
 
-The values are shown as published, beside AIRIX; no error metric is computed between them.
+The series is shown alone. AIRIX's figures are demonstration data, so the two are not compared as levels.

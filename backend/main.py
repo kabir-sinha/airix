@@ -476,20 +476,12 @@ def get_sensitivity():
 @app.get("/api/cpi-comparison")
 def get_cpi_comparison():
     """
-    The CPI 2024 all-India Airfare item index (07.3.3.1.2.01), from a file
-    placed by hand in backend/data_official/, beside the AIRIX monthly values.
-    Shown side by side only; no error metric is computed.
+    The official CPI (Base 2024 = 100) All India Airfare index (07.3.3.1.2.01),
+    from the file in backend/data_official/, shown alone. AIRIX's figures are
+    demonstration data, so the two are not compared. A file that cannot be used
+    gives a fixed reason code and message, never the error text.
     """
-    session = SessionLocal()
-    try:
-        latest = get_latest_run(session)
-        monthly = {}
-        for field, name in (("airix_21", HEADLINE), ("airix", COMPOSITE)):
-            for row in series_values(session, latest.id, name, DIRECT, "monthly"):
-                monthly.setdefault(row.period_start[:7], {"airix_21": None, "airix": None})[field] = round(row.value, 2)
-    finally:
-        session.close()
-    return official_cpi.comparison(monthly, folder=DATA_DIR / "data_official")
+    return official_cpi.comparison(folder=DATA_DIR / "data_official")
 
 
 @app.get("/api/metadata")

@@ -7,7 +7,7 @@ A statistical price index for Indian domestic airfares, built for Smart India Ha
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000)
 
-![AIRIX overview: headline index, daily trend, route contributions and route network](docs/screenshots/airix_overview.webp)
+![AIRIX overview: headline index, trend, route contributions and weekly heatmap](docs/screenshots/airix_overview.webp)
 
 *Overview dashboard.*
 
@@ -24,7 +24,7 @@ Demonstration dataset: 62 collection days, 1 July to 31 August 2026; base 1–7 
 | Quality split | Valid 42,672 (95.6 %), imputed 1,839, flagged 129, excluded 0 | `backend/fares_cleaned.csv` |
 | Index error against v1.0, 200 simulated runs | MAE 0.41 → 0.23 points; 0.61 → 0.25 with 20 % of T+1 and T+7 quotes missing | `backend/method_comparison.json` |
 | Revisions | None: every value is final when published (base week provisional until 7 July) | `backend/test_golden.py` |
-| Automated tests | 194 | `backend/test_*.py` |
+| Automated tests | 212 | `backend/test_*.py` |
 
 ## What it does
 
@@ -62,7 +62,7 @@ The method, with formulas and file references, is in [docs/methodology.md](docs/
 | 7-day base period | One day's prices do not fix the level of the whole series. |
 | DGCA traffic weights in one replaceable basket file | Movements follow where passengers fly, and another basket needs no code change. |
 | Weekly and monthly values over complete periods, plus a chained short index | No partial period is published. |
-| Every quote kept with a status and reason | Each exclusion is auditable on the Data Quality page. |
+| Every quote kept with a status and reason | Each exclusion is auditable on the Data quality page. |
 | Collector limited to the bundled site | A source gate refuses every address outside `scraper/mock_site/` and `http://127.0.0.1`. |
 
 ## Quick start
@@ -76,6 +76,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python3 pipeline.py                          # every stage, including export_snapshot.py
 python3 pipeline.py --basket my_basket.csv   # install another basket (route, weight, source) and rebuild
+python3 pipeline.py --source filed-tariffs FILE   # add fares filed as tariffs (see docs/methodology.md, section 10)
 python3 export_snapshot.py                   # refresh the published snapshot on its own
 uvicorn main:app
 ```
@@ -91,7 +92,7 @@ cd scraper
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python3 -m playwright install chromium
-python3 scrape_real_data.py --workers 10     # writes backend/fares_scraped.csv
+python3 collect_fare_lab.py --workers 10     # writes backend/fares_scraped.csv
 ```
 </details>
 
@@ -110,7 +111,7 @@ Open <http://localhost:3000>. Without the API, the dashboard shows the published
 ## Repository map
 
 ```
-backend/    pipeline, index maths, API, scheduler, tests, DGCA data, basket file
+backend/    pipeline, index maths, API, scheduler, filed-tariff adapter, tests, DGCA data, basket file
 frontend/   Next.js dashboard and published snapshot
 scraper/    collector, source gate and the bundled booking site
 docs/       methodology, problem-statement mapping, privacy, screenshots

@@ -2,6 +2,17 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] — 1.2.0
+
+### Added
+- Filed-tariff adapter (`backend/adapters/filed_tariffs.py`): checks fares filed in a documented schema, rejects bad rows with reasons and adds the rest as quotes; `python pipeline.py --source filed-tariffs FILE`.
+
+### Changed
+- Dashboard redesign: light and dark themes, self-hosted Geist fonts, plain-language labels with a Glossary, and pages Overview, Routes, Booking window, Data quality, Method, Data, Glossary, About and Privacy.
+- The bundled booking site is now the AIRIX Fare Lab; the collector is `scraper/collect_fare_lab.py`.
+- `GET /` lists the API; `GET /api/routes/details` returns every route's detail in one response.
+- The database keeps the latest 3 pipeline runs, with indexes on `run_id`.
+
 ## [1.1.0] — 2026-12-17
 
 ### Added

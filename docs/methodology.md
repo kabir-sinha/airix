@@ -22,7 +22,7 @@ The price indexed is the one-way economy fare: the lowest bookable fare, includi
 - **Collection design.** On each collection day *d*, the same flights are quoted for departures on *d* + *h*, for each horizon *h*; the collection date is always *d*.
 - **Items.** An item is one route × airline × flight × horizon × channel, priced every day. Flight codes are fixed, so each item is the same product every day.
 - **Panel.** `backend/generate_data.py` quotes the 60 flights at 6 horizons through one channel each (airline site or travel agency): 360 items, 22,320 quotes.
-- **Collector.** `scraper/scrape_real_data.py` fills the search form of the bundled booking site (`scraper/mock_site/`), waits for the results and reads one quote per flight, for every route, horizon and collection day. The site serves the same fare model as the panel: the same flights and latent prices, with independent quote noise and the same seat availability (`generate_data.site_fares`, written to `mock_site/fares.js`). Collector quotes form their own channel, `collector`: 360 more items and 22,320 more quotes, cleaned and indexed with the panel. A source gate (`scraper/source_gate.py`) refuses every address outside `scraper/mock_site/` and `http://127.0.0.1` before it is loaded, for navigation and for every request the page makes.
+- **Collector.** `scraper/collect_fare_lab.py` fills the search form of the bundled booking site (`scraper/mock_site/`), waits for the results and reads one quote per flight, for every route, horizon and collection day. The site serves the same fare model as the panel: the same flights and latent prices, with independent quote noise and the same seat availability (`generate_data.site_fares`, written to `mock_site/fares.js`). Collector quotes form their own channel, `collector`: 360 more items and 22,320 more quotes, cleaned and indexed with the panel. A source gate (`scraper/source_gate.py`) refuses every address outside `scraper/mock_site/` and `http://127.0.0.1` before it is loaded, for navigation and for every request the page makes.
 
 ## 3. Quality checks
 
@@ -153,8 +153,12 @@ Figures other than flag counts are in index points; day-to-day noise is the root
 
 Dutot is the ratio of summed prices to summed base prices; Carli the arithmetic mean of relatives.
 
-**CPI comparison.** The Method Validation page shows the CPI 2024 all-India Airfare item index (07.3.3.1.2.01) beside the AIRIX monthly values when a copy is placed in `backend/data_official/` (one `.csv` or `.xlsx`, up to 5 MB; `.xlsm` refused; see the README in that folder). Nothing is downloaded, and no error metric is computed between the two.
+**CPI comparison.** The Method page shows the CPI 2024 all-India Airfare item index (07.3.3.1.2.01) beside the AIRIX monthly values when a copy is placed in `backend/data_official/` (one `.csv` or `.xlsx`, up to 5 MB; `.xlsm` refused; see the README in that folder). Nothing is downloaded, and no error metric is computed between the two.
 
-## 10. Schedule
+## 10. Production data path
+
+Under the Bharatiya Vayuyan Niyam, 2026, Rule 192 (notified by the Ministry of Civil Aviation on 31 October 2026, in force from 1 January 2027), Indian scheduled airlines submit their tariffs to DGCA and airlines must show the fare break-up when tickets are sold; MoSPI collects statistics under the Collection of Statistics Act, 2008. AIRIX accepts such filed tariffs through its filed-tariff adapter (`backend/adapters/filed_tariffs.py`) in the documented schema: carrier, flight, route, departure_date, fare_class, base_fare, gst, airport_charges, total_fare, filed_on. The adapter checks every row (totals equal the parts, dates parse, routes are in the basket, the booking horizon is a standard one, the filing date is in the collection period), rejects bad rows with their reasons and converts the rest to the quote schema before the quality checks: `python pipeline.py --source filed-tariffs FILE`.
+
+## 11. Schedule
 
 `backend/pipeline.py` runs the seven stages once; `backend/scheduler.py` runs it daily at 02:00. Each run is stored as a dated snapshot, and the last stage writes the API responses and downloads to `frontend/public/snapshot/`, which the dashboard uses when the live API is unavailable.

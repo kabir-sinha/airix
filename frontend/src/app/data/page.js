@@ -104,6 +104,7 @@ export default function DataPage() {
           <li>Code: Apache License 2.0.</li>
           <li>Documentation: Apache License 2.0, and Creative Commons Attribution 4.0.</li>
           <li>DGCA traffic data, the route weights and the basket file: Open Database License 1.0, from the india-aviation-traffic dataset (original data: DGCA and the Ministry of Civil Aviation).</li>
+          <li>Official CPI Airfare series: Ministry of Statistics and Programme Implementation (MoSPI), via eSankhyiki; reused with attribution under MoSPI&apos;s data dissemination guidelines; AIRIX is not endorsed by MoSPI.</li>
           <li>Fonts: the site uses your device&apos;s own fonts and downloads none.</li>
           <li>Fares are a demonstration dataset; airline names are trademarks of their owners.</li>
         </ul>

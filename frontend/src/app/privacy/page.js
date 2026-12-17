@@ -24,6 +24,13 @@ export default function Privacy() {
             </div>
           ))}
         </dl>
+        <p className="t-16 mt-6">
+          The published site is hosted on GitHub Pages, and GitHub may log visitors&apos; IP addresses for security
+          purposes, which AIRIX cannot see. See{" "}
+          <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages" className="underline" rel="noopener noreferrer">GitHub&apos;s Pages documentation</a>
+          {" "}and the{" "}
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" className="underline" rel="noopener noreferrer">GitHub General Privacy Statement</a>.
+        </p>
       </section>
       <section className="card">
         <h2 className="t-20 font-semibold">Contact</h2>

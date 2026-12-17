@@ -1,4 +1,5 @@
 import AppShell from "@/components/AppShell";
+import { LIVE_SITE } from "@/lib/site";
 
 export const metadata = { title: "About" };
 
@@ -17,6 +18,10 @@ export default function About() {
             AIRIX answers it with a matched-item index: the same flights are priced every day at six booking
             windows and compared with their own base-week fares. The headline, AIRIX-21, follows the 21-day
             advance-purchase window used for airfares in the CPI 2024 series.
+          </p>
+          <p className="t-16 mt-4">
+            Live demonstration:{" "}
+            <a href={LIVE_SITE} className="underline" rel="noopener noreferrer">{LIVE_SITE}</a>
           </p>
         </section>
         <section className="card" aria-labelledby="team">

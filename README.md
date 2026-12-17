@@ -1,5 +1,7 @@
 # AIRIX — Airfare Intelligence and Price Index Engine
 
+Live demonstration: https://kabir-sinha.github.io/airix/
+
 A statistical price index for Indian domestic airfares, built for Smart India Hackathon 2026 (SIH26056, Ministry of Statistics and Programme Implementation).
 
 [![CI](https://github.com/kabir-sinha/airix/actions/workflows/ci.yml/badge.svg)](https://github.com/kabir-sinha/airix/actions/workflows/ci.yml)

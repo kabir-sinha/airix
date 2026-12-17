@@ -1,369 +1,199 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, Cell,
-} from "recharts";
+import { useState } from "react";
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import AppShell from "@/components/AppShell";
-import { Card, SortableHeader } from "@/components/ui";
-import { downloadHref, fetchJson, onSnapshotChange } from "@/lib/api";
-import { formatSigned, compareRows } from "@/lib/format";
+import {
+  axisStyle, Card, Change, InfoTip, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle,
+} from "@/components/ui";
+import { fetchJson, fetchSummary } from "@/lib/api";
+import { count, fixed, indexValue, longDate, monthName, regularTicks, shortDate } from "@/lib/format";
+import { useAnimateOnce, useLoad } from "@/lib/useLoad";
 
-export default function Home() {
-  const router = useRouter();
-  const [summary, setSummary] = useState(null);
-  const [history, setHistory] = useState([]);
-  const [contributions, setContributions] = useState([]);
-  const [routes, setRoutes] = useState([]);
-  const [heatmap, setHeatmap] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [search, setSearch] = useState("");
-  const [sortKey, setSortKey] = useState("contribution_pp");
-  const [sortDir, setSortDir] = useState("desc");
-  const [freq, setFreq] = useState("weekly");
-  const [monthly, setMonthly] = useState([]);
-  const [fromSnapshot, setFromSnapshot] = useState(false);
+const CHART_HEIGHT = 300;
 
-  useEffect(() => onSnapshotChange(setFromSnapshot), []);
+export default function Overview() {
+  const { data, error, phase } = useLoad(() => Promise.all([
+    fetchSummary(),
+    fetchJson("/api/contributions"),
+    fetchJson("/api/heatmap?freq=weekly"),
+  ]));
 
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const [summaryData, contribData, routesData, heatmapData, monthlyData] = await Promise.all([
-          fetchJson("/api/summary"),
-          fetchJson("/api/contributions"),
-          fetchJson("/api/routes"),
-          fetchJson("/api/heatmap?freq=weekly"),
-          fetchJson("/api/index/history?freq=monthly"),
-        ]);
-        setSummary(summaryData);
-        setMonthly(monthlyData);
-        setContributions(contribData);
-        setRoutes(routesData);
-        setHeatmap(heatmapData);
-      } catch {
-        setError("Could not connect to the AIRIX API. Is the backend running?");
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadData();
-  }, []);
+  if (error) return <AppShell title="Overview"><LoadError what="the overview" /></AppShell>;
+  if (phase !== "ready") return <OverviewSkeleton phase={phase} />;
 
-  useEffect(() => {
-    async function loadHistory() {
-      try {
-        setHistory(await fetchJson(`/api/index/history?freq=${freq}`));
-      } catch {
-        setError("Could not connect to the AIRIX API. Is the backend running?");
-      }
-    }
-    loadHistory();
-  }, [freq]);
-
-  const tableData = useMemo(() => {
-    const contribMap = Object.fromEntries(contributions.map((c) => [c.route, c.contribution_pp]));
-    let rows = routes.map((r) => ({
-      route: r.route,
-      current_index: r.current_index,
-      contribution_pp: contribMap[r.route] ?? 0,
-    }));
-    if (search.trim()) {
-      const q = search.trim().toUpperCase();
-      rows = rows.filter((r) => r.route.includes(q));
-    }
-    rows.sort((a, b) => compareRows(a, b, sortKey, sortDir));
-    return rows;
-  }, [routes, contributions, search, sortKey, sortDir]);
-
-  function toggleSort(key) {
-    if (sortKey === key) {
-      setSortDir(sortDir === "asc" ? "desc" : "asc");
-    } else {
-      setSortKey(key);
-      setSortDir(key === "route" ? "asc" : "desc");
-    }
-  }
-
-  const goToRoute = (route) => router.push(`/routes/${route}`);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--text-muted)] font-mono-num text-sm">
-        LOADING AIRIX...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--danger)]">
-        {error}
-      </div>
-    );
-  }
-
-  const move = (change) => {
-    const up = change > 0;
-    const flat = change === 0 || change === null || change === undefined;
-    return {
-      arrow: flat ? "—" : up ? "▲" : "▼",
-      color: flat ? "var(--panel-text-muted)" : up ? "var(--panel-amber)" : "var(--panel-teal)",
-      size: change === null || change === undefined ? "—" : Math.abs(change),
-    };
-  };
-  const headline = move(summary.airix_21_change_vs_previous);
-  const composite = move(summary.change_vs_previous);
-
-  const header = (
-    <div>
-      <div className="flex items-baseline gap-3">
-        <span className="kicker">Airfare Index / Overview</span>
-      </div>
-      <h1 className="font-heading text-3xl mt-1">AIRIX</h1>
-      <p className="text-sm text-[var(--panel-text-muted)] mt-1">
-        Airfare Intelligence &amp; Price Index Engine · the pipeline runs on a daily schedule
-      </p>
-      <div className="mt-6 flex items-end gap-10 flex-wrap">
-        <div>
-          <p className="lbl mb-1" style={{ color: "var(--panel-text-muted)" }}>AIRIX-21</p>
-          <div className="flex items-baseline gap-3">
-            <span className="font-mono-num text-6xl font-semibold leading-none" style={{ color: headline.color }}>
-              {summary.airix_21 ?? "—"}
-            </span>
-            <span className="font-mono-num text-sm" style={{ color: headline.color }}>
-              {headline.arrow} {headline.size} index points
-            </span>
-          </div>
-          <p className="text-xs mt-2" style={{ color: "var(--panel-text-muted)" }}>
-            AIRIX-21, aligned with the CPI 2024 21-day advance-purchase window
-          </p>
-        </div>
-        <div className="pb-1">
-          <p className="lbl mb-1" style={{ color: "var(--panel-text-muted)" }}>AIRIX composite · all horizons</p>
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono-num text-2xl font-semibold" style={{ color: "var(--panel-text)" }}>
-              {summary.current_airix}
-            </span>
-            <span className="font-mono-num text-xs" style={{ color: composite.color }}>
-              {composite.arrow} {composite.size}
-            </span>
-          </div>
-        </div>
-        <div className="flex gap-8 pb-1">
-          <MiniStat label="ROUTES" value={summary.routes_tracked} />
-          <MiniStat label="OBSERVATIONS" value={summary.observations} />
-          <MiniStat label="DATA QUALITY" value={`${summary.data_quality_pct}%`} />
-        </div>
-      </div>
-    </div>
-  );
-
+  const [summary, contributions, heatmap] = data;
+  const latest = longDate(summary.latest_date);
   return (
-    <AppShell header={header}>
-      {/* Trend panel */}
-      <Card>
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="font-heading text-lg">AIRIX-21 and Composite Trend</h2>
-            <div className="flex items-center gap-4 mt-1">
-              <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                <span className="w-4 h-0.5 inline-block" style={{ background: "var(--amber)" }} />
-                AIRIX-21 (T+21)
-              </span>
-              <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                <span className="w-4 h-0 inline-block border-t border-dashed" style={{ borderColor: "var(--teal)" }} />
-                AIRIX composite (all horizons)
-              </span>
-            </div>
-          </div>
-          <div className="flex gap-1">
-            {["daily", "weekly", "monthly"].map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFreq(f)}
-                aria-pressed={freq === f}
-                className={`text-xs px-3 py-1 rounded border transition-colors ${
-                  freq === f
-                    ? "border-[var(--amber)] text-[var(--amber)]"
-                    : "border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--text)]"
-                }`}
-              >
-                {f[0].toUpperCase() + f.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
-        <ResponsiveContainer width="100%" height={260}>
-          <LineChart data={history}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis dataKey="date" stroke="var(--text-muted)" fontSize={12} />
-            <YAxis
-              domain={[(min) => Math.floor(min - 1), (max) => Math.ceil(max + 1)]}
-              allowDecimals={false}
-              stroke="var(--text-muted)"
-              fontSize={12}
-            />
-            <Tooltip
-              contentStyle={{
-                background: "var(--surface)",
-                border: "1px solid var(--border)",
-                fontSize: 13,
-              }}
-              formatter={(value, name) => [value, name === "airix_21" ? "AIRIX-21" : "AIRIX composite"]}
-            />
-            <Line type="monotone" dataKey="airix_21" stroke="var(--amber)" strokeWidth={2} dot={{ r: 3 }} />
-            <Line
-              type="monotone"
-              dataKey="airix"
-              stroke="var(--teal)"
-              strokeWidth={1.5}
-              strokeDasharray="5 4"
-              dot={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </Card>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <MonthlyValues rows={monthly} />
-        <Downloads fromSnapshot={fromSnapshot} />
+    <AppShell title="Overview" subtitle="How domestic airfares compare with the base week, 1–7 July 2026." stamp={`Latest day, ${latest}`}>
+      <Hero summary={summary} latest={latest} />
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4 items-stretch">
+        <Metric label="AIRIX composite" term="airix-composite" value={indexValue(summary.current_airix)}
+          delta={summary.change_vs_previous} />
+        <Metric label="Routes" value={count(summary.routes_tracked)} note="City pairs in the basket" />
+        <Metric label="Quotes" value={count(summary.observations)} note="Fares collected, all days" />
+        <Metric label="Used as collected" value={`${fixed(summary.data_quality_pct, 1)} %`} note="Share of quotes used unchanged" />
       </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <Heatmap data={heatmap} />
-        </div>
-        <RouteNetworkMap contributions={contributions} />
-      </div>
-
-      {/* Contributions panel */}
-      <Card>
-        <div className="flex items-center justify-between mb-1">
-          <h2 className="font-heading text-lg">Route Contributions to Latest AIRIX Composite Movement</h2>
-        </div>
-        <div className="flex items-center gap-4 mb-4">
-          <p className="text-xs text-[var(--text-muted)]">Select a bar, or a route in the table below, to open it</p>
-          <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-            <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "var(--amber)" }} />
-            Pushing AIRIX up
-          </span>
-          <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-            <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: "var(--teal)" }} />
-            Pulling AIRIX down
-          </span>
-        </div>
-        <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={contributions} layout="vertical" margin={{ left: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis type="number" stroke="var(--text-muted)" fontSize={12} />
-            <YAxis type="category" dataKey="route" width={80} stroke="var(--text-muted)" fontSize={12} />
-            <Tooltip
-              contentStyle={{
-                background: "var(--surface)",
-                border: "1px solid var(--border)",
-                fontSize: 13,
-              }}
-              formatter={(value) => [formatSigned(value, " index points"), "Contribution"]}
-            />
-            <Bar dataKey="contribution_pp" radius={[0, 3, 3, 0]} onClick={(d) => goToRoute(d.route)} cursor="pointer">
-              {contributions.map((entry, i) => (
-                <Cell key={i} fill={entry.contribution_pp >= 0 ? "var(--amber)" : "var(--teal)"} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </Card>
-
-      {/* Sortable / searchable route table */}
-      <Card className="!p-0 overflow-hidden">
-        <div className="flex items-center justify-between p-6 pb-4">
-          <h2 className="font-heading text-lg">All Routes</h2>
-          <input
-            type="search"
-            aria-label="Search routes"
-            placeholder="Search route (e.g. DEL)"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="text-sm px-3 py-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--amber)] w-48"
-          />
-        </div>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-t border-b border-[var(--border)]">
-              <SortableHeader label="ROUTE" sortKey="route" currentKey={sortKey} dir={sortDir} onClick={toggleSort} />
-              <SortableHeader label="INDEX" sortKey="current_index" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-              <SortableHeader label="CONTRIBUTION (INDEX POINTS)" sortKey="contribution_pp" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-            </tr>
-          </thead>
-          <tbody>
-            {tableData.map((row) => (
-              <tr
-                key={row.route}
-                onClick={() => goToRoute(row.route)}
-                className="border-b border-[var(--border)] last:border-b-0 hover:bg-[var(--bg)] cursor-pointer transition-colors"
-              >
-                <td className="px-4 py-3 font-medium">
-                  <Link href={`/routes/${row.route}`} className="hover:underline">
-                    {row.route}
-                  </Link>
-                </td>
-                <td className="px-4 py-3 text-right font-mono-num">{row.current_index}</td>
-                <td
-                  className="px-4 py-3 text-right font-mono-num"
-                  style={{ color: row.contribution_pp >= 0 ? "var(--amber)" : "var(--teal)" }}
-                >
-                  {formatSigned(row.contribution_pp)}
-                </td>
-              </tr>
-            ))}
-            {tableData.length === 0 && (
-              <tr>
-                <td colSpan={3} className="px-4 py-8 text-center text-[var(--text-muted)] text-sm">
-                  No routes match &quot;{search}&quot;
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </Card>
+      <Trend />
+      <Contributions rows={contributions} latest={latest} />
+      <Heatmap data={heatmap} />
+      <HowItWorks />
     </AppShell>
   );
 }
 
-function MonthlyValues({ rows }) {
-  const cell = (v) => (v === null || v === undefined ? "—" : v.toFixed(2));
+function Hero({ summary, latest }) {
+  const gap = summary.airix_21 - 100;
+  const rounded = Number(gap.toFixed(1));
+  const sentence = rounded === 0
+    ? "Fares are at the base-week level"
+    : `Fares are ${fixed(Math.abs(gap), 1)} % ${rounded > 0 ? "above" : "below"} the base week`;
   return (
-    <Card>
-      <h2 className="font-heading text-lg">Monthly Values</h2>
-      <p className="text-xs text-[var(--text-muted)] mt-1 mb-4">
-        Complete months. Direct: each item&apos;s month against the base period. Short index: month-on-month
-        matched-item relatives, chained (CPI 2024 Expert Group 4.6.1.1). Final once the month is complete.
+    <section className="card" aria-labelledby="hero-title">
+      <p id="hero-title" className="t-14 muted flex items-center gap-2">
+        AIRIX-21 <InfoTip term="airix-21" />
       </p>
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-2 mt-2">
+        <p className="t-56 font-semibold num">{indexValue(summary.airix_21)}</p>
+        <Change value={summary.airix_21_change_vs_previous} unit=" points on the day" className="t-16 pb-1" />
+      </div>
+      <p className="t-20 mt-4">{sentence}, for flights booked 21 days ahead.</p>
+      <p className="t-14 muted mt-1">Data to {latest} · base week = 100 <InfoTip term="index-points" /></p>
+    </section>
+  );
+}
+
+const FREQS = [
+  { key: "daily", label: "Daily", stamp: (d) => `Latest day, ${longDate(d)}`, axis: "Date" },
+  { key: "weekly", label: "Weekly", stamp: (d) => `Week ending ${longDate(d)}`, axis: "Week ending" },
+  { key: "monthly", label: "Monthly", stamp: (d) => `Month to ${longDate(d)}`, axis: "Month" },
+];
+
+function Trend() {
+  const [freq, setFreq] = useState("weekly");
+  const { data, error, phase } = useLoad(() => fetchJson(`/api/index/history?freq=${freq}`), [freq]);
+  const animate = useAnimateOnce();
+  const spec = FREQS.find((f) => f.key === freq);
+
+  const values = (data || []).flatMap((d) => [d.airix_21, d.airix]).filter((v) => v != null);
+  const ticks = regularTicks(Math.floor(Math.min(...values) - 0.5), Math.ceil(Math.max(...values) + 0.5));
+  const xTicks = freq === "daily" ? (data || []).filter((_, i) => i % 7 === 0).map((d) => d.date) : undefined;
+  const xFormat = freq === "monthly" ? monthName : shortDate;
+
+  const toggle = (
+    <div role="group" aria-label="Frequency" className="flex gap-2">
+      {FREQS.map((f) => (
+        <button key={f.key} type="button" className="btn" aria-pressed={freq === f.key} onClick={() => setFreq(f.key)}>
+          {f.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <Card title="Trend" subtitle="AIRIX-21 and the all-horizon composite, in index points." actions={toggle}
+      stamp={data && data.length ? spec.stamp(data[data.length - 1].date) : " "}>
+      <div style={{ height: CHART_HEIGHT }}>
+        {error ? <p className="t-14 muted">The trend could not be loaded.</p>
+          : phase !== "ready" ? <Skeleton height={CHART_HEIGHT} />
+            : (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={data} margin={{ top: 8, right: 16, bottom: 24, left: 8 }}>
+                  <CartesianGrid stroke="var(--hairline)" vertical={false} />
+                  <XAxis dataKey="date" {...axisStyle} ticks={xTicks} tickFormatter={xFormat}
+                    label={{ value: spec.axis, position: "insideBottom", offset: -16, fill: "var(--muted)", fontSize: 12 }} />
+                  <YAxis {...axisStyle} domain={[ticks[0], ticks[ticks.length - 1]]} ticks={ticks} width={56}
+                    tickFormatter={(v) => fixed(v, 0)}
+                    label={{ value: "Index (base week = 100)", angle: -90, position: "insideLeft", offset: 8, fill: "var(--muted)", fontSize: 12, style: { textAnchor: "middle" } }} />
+                  <Tooltip {...tooltipStyle} labelFormatter={(l) => (freq === "monthly" ? monthName(l) : longDate(l))}
+                    formatter={(v, name) => [indexValue(v), name]} />
+                  <Legend verticalAlign="top" height={28} iconType="plainline" wrapperStyle={{ fontSize: 14, color: "var(--text)" }} />
+                  <Line name="AIRIX-21" type="monotone" dataKey="airix_21" stroke="var(--text)" strokeWidth={2}
+                    dot={freq === "daily" ? false : { r: 3 }} isAnimationActive={animate} animationDuration={250} />
+                  <Line name="AIRIX composite" type="monotone" dataKey="airix" stroke="var(--muted)" strokeWidth={1.5}
+                    strokeDasharray="5 4" dot={false} isAnimationActive={animate} animationDuration={250} />
+                </LineChart>
+              </ResponsiveContainer>
+            )}
+      </div>
+    </Card>
+  );
+}
+
+function Contributions({ rows, latest }) {
+  const sorted = [...rows].sort((a, b) => b.contribution_pp - a.contribution_pp);
+  const max = Math.max(...sorted.map((r) => Math.abs(r.contribution_pp)), 0.01);
+  return (
+    <Card title="What moved the composite" stamp={`Latest day, ${latest}`}
+      subtitle="Each route's contribution to the day's change in the composite, in index points. It is the day's change, not the route's level.">
+      <ul className="space-y-2" aria-label="Contribution by route">
+        {sorted.map((r) => {
+          const v = r.contribution_pp;
+          const width = `${(Math.abs(v) / max) * 50}%`;
+          const tone = v > 0 ? "rise" : v < 0 ? "fall" : "flat";
+          return (
+            <li key={r.route} className="grid grid-cols-[72px_1fr_96px] items-center gap-3 t-14">
+              <Link href={`/routes/${r.route}`} className="num underline-offset-2 hover:underline">{r.route}</Link>
+              <div className="relative h-4" aria-hidden="true">
+                <div className="absolute inset-y-0 left-1/2 w-px" style={{ background: "var(--input-border)" }} />
+                {tone !== "flat" && (
+                  <div className="absolute inset-y-0 rounded-sm"
+                    style={{ background: `var(--${tone})`, width, ...(v > 0 ? { left: "50%" } : { right: "50%" }) }} />
+                )}
+              </div>
+              <Change value={v} digits={2} className="text-right" />
+            </li>
+          );
+        })}
+      </ul>
+      <p className="t-12 muted mt-4 flex justify-between"><span>◀ pulled the composite down</span><span>pushed it up ▶</span></p>
+    </Card>
+  );
+}
+
+function Heatmap({ data }) {
+  if (!data || !data.routes.length) return null;
+  const devs = data.matrix.flat().filter((v) => v != null).map((v) => Math.abs(v - 100));
+  const maxDev = Math.max(...devs, 1);
+  const tint = (v) => {
+    if (v == null) return "transparent";
+    const share = Math.min(1, Math.abs(v - 100) / maxDev);
+    const colour = v >= 100 ? "var(--rise)" : "var(--fall)";
+    return `color-mix(in srgb, ${colour} calc(${share} * var(--heat-max)), var(--surface))`;
+  };
+  const last = data.periods[data.periods.length - 1];
+  return (
+    <Card title="Routes by week" stamp={`Week ending ${longDate(last)}`}
+      subtitle="Each route's index for the week, coloured by distance from the base week (100).">
+      <div className="flex flex-wrap items-center gap-3 t-12 muted mb-4" aria-label="Colour scale">
+        <span className="num">{indexValue(100 - maxDev)}</span>
+        <span className="h-3 w-40 rounded-sm border hairline"
+          style={{ background: "linear-gradient(90deg, color-mix(in srgb, var(--fall) var(--heat-max), var(--surface)), var(--surface), color-mix(in srgb, var(--rise) var(--heat-max), var(--surface)))" }} />
+        <span className="num">{indexValue(100 + maxDev)}</span>
+        <span>▼ below 100 · 100 = base week · above 100 ▲</span>
+      </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="data-table">
+          <caption className="sr-only">Weekly route index by week ending</caption>
           <thead>
-            <tr className="border-b border-[var(--border)]">
-              <th scope="col" className="px-3 py-2 lbl text-left whitespace-nowrap">MONTH</th>
-              <th scope="col" className="px-3 py-2 lbl text-right whitespace-nowrap">AIRIX-21</th>
-              <th scope="col" className="px-3 py-2 lbl text-right whitespace-nowrap">AIRIX-21 SHORT</th>
-              <th scope="col" className="px-3 py-2 lbl text-right whitespace-nowrap">AIRIX</th>
-              <th scope="col" className="px-3 py-2 lbl text-right whitespace-nowrap">AIRIX SHORT</th>
+            <tr>
+              <th scope="col">Route</th>
+              {data.periods.map((p) => <th key={p} scope="col" className="r">{shortDate(p)}</th>)}
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r.period_start} className="border-b border-[var(--border)]">
-                <td className="px-3 py-2 font-mono-num whitespace-nowrap">{r.period_start.slice(0, 7)}</td>
-                <td className="px-3 py-2 font-mono-num text-right">{cell(r.airix_21)}</td>
-                <td className="px-3 py-2 font-mono-num text-right">{cell(r.airix_21_short_index)}</td>
-                <td className="px-3 py-2 font-mono-num text-right">{cell(r.airix)}</td>
-                <td className="px-3 py-2 font-mono-num text-right">{cell(r.airix_short_index)}</td>
+            {data.routes.map((route, i) => (
+              <tr key={route}>
+                <th scope="row" className="num" style={{ color: "var(--text)" }}>
+                  <Link href={`/routes/${route}`} className="hover:underline">{route}</Link>
+                </th>
+                {data.matrix[i].map((v, j) => (
+                  <td key={data.periods[j]} className="r num" style={{ background: tint(v) }}>
+                    {indexValue(v)}
+                    <span className="sr-only">{v > 100 ? " above base" : v < 100 ? " below base" : ""}</span>
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -373,203 +203,47 @@ function MonthlyValues({ rows }) {
   );
 }
 
-function Downloads({ fromSnapshot }) {
-  const datasets = [
-    ["series", "All-India series"],
-    ["routes", "Route indices"],
-  ];
+const STEPS = [
+  ["Collect", "The same 60 flights on 10 routes are quoted every day at six booking windows, from the panel and the collector."],
+  ["Check", "Each quote is kept, filled in or replaced, with a reason; implausible fares are judged on past and same-day data only."],
+  ["Index", "Each flight is compared with its own base-week fare; the route index is the geometric mean (Jevons)."],
+  ["Weight", "Routes are weighted by DGCA passenger traffic into the all-India figure."],
+  ["Publish", "Daily, weekly and monthly values, final when published, with downloads and a data stamp."],
+];
+
+function HowItWorks() {
   return (
-    <Card>
-      <h2 className="font-heading text-lg">Downloads</h2>
-      <p className="text-xs text-[var(--text-muted)] mt-1 mb-4">
-        AIRIX-21 and AIRIX, direct and short index, with a data-version stamp (data as-of date, the
-        SHA-256 of the cleaned quote file and the method version).
-      </p>
-      <table className="w-full text-sm">
-        <tbody>
-          {datasets.map(([dataset, label]) =>
-            ["daily", "weekly", "monthly"].map((freq) => (
-              <tr key={`${dataset}-${freq}`} className="border-b border-[var(--border)]">
-                <td className="px-3 py-2">{label}</td>
-                <td className="px-3 py-2 text-[var(--text-muted)]">{freq}</td>
-                {["csv", "json"].map((format) => (
-                  <td key={format} className="px-3 py-2 text-right">
-                    <a
-                      href={downloadHref(dataset, freq, format, fromSnapshot)}
-                      download
-                      className="font-mono-num text-xs text-[var(--amber)] hover:underline"
-                    >
-                      {format.toUpperCase()}
-                    </a>
-                  </td>
-                ))}
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
-    </Card>
-  );
-}
-
-function MiniStat({ label, value }) {
-  return (
-    <div>
-      <p className="lbl" style={{ color: "var(--panel-text-muted)" }}>{label}</p>
-      <p className="font-mono-num text-lg font-medium">{value}</p>
-    </div>
-  );
-}
-
-const HEAT_LOW = [11, 107, 99]; // teal: below 100
-const HEAT_MID = [238, 236, 230]; // neutral: 100
-const HEAT_HIGH = [161, 78, 5]; // amber: above 100
-
-function mix(from, to, t) {
-  return from.map((c, i) => Math.round(c + (to[i] - c) * t));
-}
-
-function luminance([r, g, b]) {
-  const f = (c) => {
-    const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-}
-
-/** Diverging colour centred on 100; text is black or white, whichever contrasts more. */
-function heatColours(value, maxDev) {
-  const t = Math.max(-1, Math.min(1, (value - 100) / maxDev));
-  const rgb = t < 0 ? mix(HEAT_MID, HEAT_LOW, -t) : mix(HEAT_MID, HEAT_HIGH, t);
-  const l = luminance(rgb);
-  const text = (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? "#000000" : "#ffffff";
-  return { background: `rgb(${rgb.join(",")})`, color: text };
-}
-
-function Heatmap({ data }) {
-  if (!data || data.routes.length === 0) return null;
-
-  const allValues = data.matrix.flat().filter((v) => v !== null);
-  const maxDev = Math.max(...allValues.map((v) => Math.abs(v - 100)), 0.1);
-  const legendLow = (100 - maxDev).toFixed(1);
-  const legendHigh = (100 + maxDev).toFixed(1);
-
-  return (
-    <Card className="overflow-x-auto">
-      <h2 className="font-heading text-lg mb-2">Sector-Wise Fare Index Heatmap (Weekly)</h2>
-      <div className="mb-5 text-xs text-[var(--text-muted)]">
-        <div
-          className="h-3 w-64 max-w-full rounded-sm"
-          role="img"
-          aria-label={`Colour scale centred on 100: teal below, amber above, from ${legendLow} to ${legendHigh}`}
-          style={{
-            background: `linear-gradient(to right, rgb(${HEAT_LOW.join(",")}), rgb(${HEAT_MID.join(",")}), rgb(${HEAT_HIGH.join(",")}))`,
-          }}
-        />
-        <div className="flex justify-between w-64 max-w-full mt-1 font-mono-num">
-          <span>{legendLow}</span>
-          <span>100</span>
-          <span>{legendHigh}</span>
-        </div>
-      </div>
-      <table className="text-xs border-separate" style={{ borderSpacing: 2 }}>
-        <caption className="sr-only">Weekly route index by route and week ending</caption>
-        <thead>
-          <tr>
-            <th scope="col" className="text-left pr-3 pb-1 lbl">ROUTE</th>
-            {data.periods.map((p) => (
-              <th key={p} scope="col" className="px-2 pb-1 lbl font-mono-num">{p}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.routes.map((route, ri) => (
-            <tr key={route}>
-              <th scope="row" className="pr-3 py-1 font-medium text-left">{route}</th>
-              {data.matrix[ri].map((value, ci) => (
-                <td
-                  key={ci}
-                  title={value === null ? "no data" : `${route}, week ending ${data.periods[ci]}: ${value}`}
-                  className="w-14 h-8 text-center font-mono-num rounded"
-                  style={value === null ? { background: "var(--border)" } : heatColours(value, maxDev)}
-                >
-                  {value === null ? "" : value}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Card>
-  );
-}
-
-const CITY_POSITIONS = {
-  DEL: { x: 160, y: 50, label: "Delhi" },
-  BOM: { x: 80, y: 210, label: "Mumbai" },
-  HYD: { x: 195, y: 240, label: "Hyderabad" },
-  MAA: { x: 225, y: 320, label: "Chennai" },
-  BLR: { x: 165, y: 300, label: "Bengaluru" },
-  CCU: { x: 320, y: 140, label: "Kolkata" },
-};
-
-function RouteNetworkMap({ contributions }) {
-  const contribMap = Object.fromEntries((contributions || []).map((c) => [c.route, c.contribution_pp]));
-  const routes = Object.keys(contribMap).length ? Object.keys(contribMap) : [
-    "DEL-BOM", "DEL-BLR", "DEL-HYD", "DEL-CCU", "DEL-MAA",
-    "BOM-BLR", "BOM-HYD", "BOM-MAA", "BLR-HYD", "CCU-BLR",
-  ];
-  const description = routes
-    .map((route) => `${route} ${formatSigned(contribMap[route] ?? 0, " index points")}`)
-    .join("; ");
-
-  return (
-    <Card>
-      <h2 className="font-heading text-lg mb-1">Route Network</h2>
-      <p className="text-xs text-[var(--text-muted)] mb-4">Schematic layout, not to scale</p>
-      <svg viewBox="0 0 380 380" className="w-full" role="img" aria-labelledby="route-map-title route-map-desc">
-        <title id="route-map-title">Route network: contribution of each route to the latest movement</title>
-        <desc id="route-map-desc">{description}</desc>
-        {routes.map((route) => {
-          const [a, b] = route.split("-");
-          const from = CITY_POSITIONS[a];
-          const to = CITY_POSITIONS[b];
-          if (!from || !to) return null;
-          const value = contribMap[route] ?? 0;
-          const color = value >= 0 ? "var(--amber)" : "var(--teal)";
-          return (
-            <line
-              key={route}
-              x1={from.x} y1={from.y} x2={to.x} y2={to.y}
-              stroke={color} strokeWidth={2.5}
-              strokeDasharray={value >= 0 ? undefined : "6 4"}
-            >
-              <title>{`${route}: ${formatSigned(value, " index points")}`}</title>
-            </line>
-          );
-        })}
-        {Object.entries(CITY_POSITIONS).map(([code, city]) => (
-          <g key={code}>
-            <circle cx={city.x} cy={city.y} r={6} fill="var(--surface)" stroke="var(--text)" strokeWidth={1.5} />
-            <text x={city.x} y={city.y - 12} textAnchor="middle" fontSize={13} fill="var(--text)" fontWeight={600} stroke="var(--surface)" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">
-              {code}
-            </text>
-            <text x={city.x} y={city.y + 22} textAnchor="middle" fontSize={12} fill="var(--text-muted)" stroke="var(--surface)" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">
-              {city.label}
-            </text>
-          </g>
+    <details className="card">
+      <summary className="t-16 font-semibold flex items-center justify-between">
+        How AIRIX works
+        <span aria-hidden="true" className="muted t-14">Show</span>
+      </summary>
+      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 mt-4">
+        {STEPS.map(([name, text], i) => (
+          <li key={name} className="border-t hairline pt-3">
+            <p className="t-14 font-semibold"><span className="muted num">{i + 1}</span> {name}</p>
+            <p className="t-14 muted mt-1">{text}</p>
+          </li>
         ))}
-      </svg>
-      <div className="flex items-center gap-4 mt-2 text-xs text-[var(--text-muted)]">
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 h-0.5 inline-block" style={{ background: "var(--amber)" }} aria-hidden="true" />
-          Rising (solid)
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 inline-block border-t-2 border-dashed" style={{ borderColor: "var(--teal)" }} aria-hidden="true" />
-          Falling (dashed)
-        </span>
-      </div>
-    </Card>
+      </ol>
+      <p className="t-14 mt-4"><Link href="/method" className="underline">Method</Link> · <Link href="/glossary" className="underline">Glossary</Link></p>
+    </details>
+  );
+}
+
+function OverviewSkeleton({ phase }) {
+  return (
+    <AppShell title="Overview" subtitle="How domestic airfares compare with the base week, 1–7 July 2026." stamp=" ">
+      <PageSkeleton phase={phase}>
+        <div className="space-y-6">
+          <div className="card"><Skeleton height={20} width={120} /><Skeleton height={56} width={200} className="mt-2" /><Skeleton height={28} width="60%" className="mt-4" /></div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => <div key={i} className="card"><Skeleton height={20} width="50%" /><Skeleton height={32} width="40%" className="mt-2" /></div>)}
+          </div>
+          <SkeletonCard height={CHART_HEIGHT} />
+          <SkeletonCard height={320} />
+        </div>
+      </PageSkeleton>
+    </AppShell>
   );
 }

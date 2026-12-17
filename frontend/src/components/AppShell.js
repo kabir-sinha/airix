@@ -1,172 +1,152 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SNAPSHOT_NOTICE, onSnapshotChange } from "@/lib/api";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { fetchSummary, onSnapshotChange } from "@/lib/api";
+import { longDate, shortDate } from "@/lib/format";
 
-const DATA_CHIP = "Demonstration dataset · base 1–7 Jul 2026 = 100";
-
-const NAV_GROUPS = [
-  {
-    title: "Airfare Index",
-    items: [
-      { label: "Overview", href: "/", match: (p) => p === "/" },
-      {
-        label: "Route Index",
-        href: "/routes",
-        match: (p) => p === "/routes" || p.startsWith("/routes/"),
-      },
-      { label: "Lead-Time Index", href: "/lead-time", match: (p) => p === "/lead-time" },
-    ],
-  },
-  {
-    title: "Data",
-    items: [
-      { label: "Data Quality", href: "/data-quality", match: (p) => p === "/data-quality" },
-      { label: "Method Validation", href: "/validation", match: (p) => p === "/validation" },
-    ],
-  },
+const NAV = [
+  { href: "/", label: "Overview" },
+  { href: "/routes", label: "Routes" },
+  { href: "/booking-window", label: "Booking window" },
+  { href: "/data-quality", label: "Data quality" },
+  { href: "/method", label: "Method" },
+  { href: "/data", label: "Data" },
+  { href: "/glossary", label: "Glossary" },
+  { href: "/about", label: "About" },
+  { href: "/privacy", label: "Privacy" },
 ];
 
-/**
- * Shared page shell: navigation (a sidebar from the md breakpoint, a top
- * bar below it), the navy page header and the light/dark toggle. `header`
- * is rendered inside the navy panel; each page supplies its own.
- */
-export default function AppShell({ header, children }) {
-  const pathname = usePathname();
-  const [isDark, setIsDark] = useState(false);
-  const [fromSnapshot, setFromSnapshot] = useState(false);
-
-  useEffect(() => onSnapshotChange(setFromSnapshot), []);
-
-  useEffect(() => {
-    // Reads the class the beforeInteractive theme script already applied.
-    // Deliberately deferred to an effect (rather than a lazy useState
-    // initializer) so the client's first render matches the server's
-    // theme-less HTML and avoids a hydration mismatch.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsDark(document.documentElement.classList.contains("dark"));
-  }, []);
-
-  function toggleTheme() {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("airix-theme", next ? "dark" : "light");
-  }
-
+function SunIcon() {
   return (
-    <div className="min-h-screen flex bg-[var(--bg)] text-[var(--text)]">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-[var(--surface)] focus:text-[var(--text)]"
-      >
-        Skip to content
-      </a>
-      <aside className="w-56 shrink-0 border-r border-[var(--border)] hidden md:flex md:flex-col">
-        <div className="px-5 py-5 border-b border-[var(--border)]">
-          <div className="font-heading text-lg leading-none">AIRIX</div>
-          <div className="lbl mt-1.5">SIH26056 · MoSPI</div>
-        </div>
-        <nav aria-label="Main" className="flex-1 overflow-y-auto py-3">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.title} className="mb-2">
-              <div className="px-5 pt-3 pb-1 lbl">{group.title}</div>
-              {group.items.map((item) => {
-                const active = item.match(pathname);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`block px-5 py-2 text-sm border-l-2 transition-colors ${
-                      active
-                        ? "border-[var(--amber)] text-[var(--text)] bg-[var(--bg)]"
-                        : "border-transparent text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg)]"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
-        <div className="px-5 py-4 border-t border-[var(--border)] lbl">SIH26056 Prototype</div>
-      </aside>
-
-      <div className="flex-1 min-w-0 flex flex-col">
-        <nav
-          aria-label="Main"
-          className="md:hidden bg-[var(--panel-navy)] border-b border-[var(--panel-border)] overflow-x-auto"
-        >
-          <ul className="flex gap-1 px-4 py-2 whitespace-nowrap">
-            {NAV_GROUPS.flatMap((group) => group.items).map((item) => {
-              const active = item.match(pathname);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`block px-3 py-2 text-sm rounded ${
-                      active
-                        ? "bg-[var(--panel-surface)] text-[var(--panel-text)]"
-                        : "text-[var(--panel-text-muted)] hover:text-[var(--panel-text)]"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        <header className="bg-[var(--panel-navy)] text-[var(--panel-text)] border-b border-[var(--panel-border)]">
-          <div className="px-6 sm:px-10 py-6">
-            <div className="flex items-start justify-between gap-6">
-              <div className="flex-1 min-w-0">{header}</div>
-              <span className="shrink-0 text-xs text-[var(--panel-text-muted)] px-3 py-1.5 rounded-full border border-[var(--panel-border)]">
-                {DATA_CHIP}
-              </span>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-pressed={isDark}
-                aria-label={isDark ? "Use light theme" : "Use dark theme"}
-                className="shrink-0 text-xs font-medium text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] transition-colors px-3 py-1.5 rounded border border-[var(--panel-border)]"
-              >
-                {isDark ? "Light" : "Dark"}
-              </button>
-            </div>
-          </div>
-          {fromSnapshot && (
-            <p role="status" className="px-6 sm:px-10 py-2 text-xs border-t border-[var(--panel-border)] text-[var(--panel-amber)]">
-              {SNAPSHOT_NOTICE}
-            </p>
-          )}
-        </header>
-
-        <main id="main" tabIndex={-1} className="flex-1 px-6 sm:px-10 py-10">
-          <div className="max-w-6xl mx-auto space-y-10">{children}</div>
-        </main>
-      </div>
-    </div>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </svg>
   );
 }
 
-export function SimpleHeader({ title, subtitle, backHref = "/", backLabel = "Dashboard" }) {
+function MoonIcon() {
   return (
-    <div>
-      <Link
-        href={backHref}
-        className="text-xs text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] transition-colors"
-      >
-        ← {backLabel}
-      </Link>
-      <h1 className="font-heading text-2xl mt-3">{title}</h1>
-      {subtitle && <p className="text-sm text-[var(--panel-text-muted)] mt-1">{subtitle}</p>}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+    </svg>
+  );
+}
+
+function subscribeTheme(callback) {
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
+const isDark = () => document.documentElement.classList.contains("dark");
+
+/** Icon button; switches theme instantly (no colour transition) and remembers it in one localStorage key. */
+export function ThemeToggle() {
+  const dark = useSyncExternalStore(subscribeTheme, isDark, () => false);
+  function toggle() {
+    const next = !dark;
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("airix-theme", next ? "dark" : "light");
+    } catch {
+      // storage unavailable: the choice lasts for this page only
+    }
+  }
+  return (
+    <button type="button" className="icon-btn" onClick={toggle} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
+      {dark ? <SunIcon /> : <MoonIcon />}
+    </button>
+  );
+}
+
+function SnapshotBadge() {
+  const [fromSnapshot, setFromSnapshot] = useState(false);
+  const [date, setDate] = useState(null);
+  useEffect(() => onSnapshotChange(setFromSnapshot), []);
+  useEffect(() => {
+    if (fromSnapshot) fetchSummary().then((s) => setDate(s.latest_date), () => {});
+  }, [fromSnapshot]);
+  if (!fromSnapshot) return null;
+  return (
+    <span role="status" className="t-12 muted inline-flex items-center gap-2 border hairline rounded-full px-2 py-0.5 sm:px-3 sm:py-1 whitespace-nowrap">
+      <span aria-hidden="true" className="inline-block w-2 h-2 rounded-full" style={{ background: "var(--muted)" }} />
+      <span className="sm:hidden">Snapshot{date ? ` · ${shortDate(date)}` : ""}</span>
+      <span className="hidden sm:inline">Published snapshot{date ? ` · data to ${longDate(date)}` : ""}</span>
+    </span>
+  );
+}
+
+/**
+ * Page frame: sidebar navigation, a header with the page title, one muted
+ * sub-line and a period stamp, and the page content.
+ */
+export default function AppShell({ title, subtitle, stamp, children }) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const isActive = (href) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[232px_1fr]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 btn">
+        Skip to content
+      </a>
+
+      <aside className="border-b lg:border-b-0 lg:border-r hairline lg:min-h-screen" style={{ background: "var(--surface)" }}>
+        <div className="flex items-center justify-between px-6 py-4 lg:py-6">
+          <Link href="/" className="no-underline">
+            <span className="t-20 font-semibold tracking-tight">AIRIX</span>
+            <span className="block t-12 muted">Airfare price index</span>
+          </Link>
+          <button
+            type="button"
+            className="btn lg:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="main-nav"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            Menu
+          </button>
+        </div>
+        <nav id="main-nav" aria-label="Main" className={`${menuOpen ? "block" : "hidden"} lg:block px-3 pb-4`}>
+          <ul className="space-y-1">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  className="block rounded-md px-3 py-2 t-14 no-underline hover:bg-[var(--bg)]"
+                  style={isActive(item.href) ? { background: "var(--bg)", fontWeight: 600 } : undefined}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+
+      <div className="min-w-0">
+        <header className="flex flex-wrap items-start justify-between gap-4 px-4 sm:px-8 pt-8 pb-4">
+          <div className="min-w-0">
+            <h1 className="t-32 font-semibold tracking-tight">{title}</h1>
+            {subtitle && <p className="t-16 muted mt-1">{subtitle}</p>}
+            {stamp && <p className="t-14 muted mt-1">{stamp}</p>}
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <SnapshotBadge />
+            <span className="t-12 muted border hairline rounded-full px-2 py-0.5 sm:px-3 sm:py-1 whitespace-nowrap">
+              <span className="sm:hidden">Demo data</span>
+              <span className="hidden sm:inline">Demonstration dataset</span>
+            </span>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main id="main" className="px-4 sm:px-8 pb-16 space-y-6">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

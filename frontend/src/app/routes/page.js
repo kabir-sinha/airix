@@ -1,239 +1,82 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import AppShell, { SimpleHeader } from "@/components/AppShell";
-import { Card, SortableHeader, Sparkline } from "@/components/ui";
-import { fetchJson, fetchAllRouteDetails } from "@/lib/api";
-import { formatSigned, compareRows } from "@/lib/format";
+import { useMemo, useState } from "react";
+import AppShell from "@/components/AppShell";
+import { Card, Change, InfoTip, LoadError, PageSkeleton, SkeletonCard, SortableHeader } from "@/components/ui";
+import { fetchAllRouteDetails, fetchSummary } from "@/lib/api";
+import { compareRows, fixed, indexValue, longDate, rupees, signedPct } from "@/lib/format";
+import { useLoad } from "@/lib/useLoad";
 
-export default function RouteIndex() {
-  const router = useRouter();
-  const [rows, setRows] = useState(null);
-  const [sparklines, setSparklines] = useState({});
-  const [error, setError] = useState(null);
+const SUBTITLE = "Each route's index against its base week, and what moved it on the latest day.";
+
+export default function RoutesPage() {
+  const { data, error, phase } = useLoad(() => Promise.all([fetchSummary(), fetchAllRouteDetails()]));
   const [sortKey, setSortKey] = useState("contribution_pp");
-  const [sortDir, setSortDir] = useState("desc");
-  const [search, setSearch] = useState("");
+  const [dir, setDir] = useState("desc");
+  const [more, setMore] = useState(false);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const [details, heatmapRes] = await Promise.all([
-          fetchAllRouteDetails(),
-          fetchJson("/api/heatmap?freq=weekly"),
-        ]);
-        setRows(
-          details.map((d) => ({
-            route: d.route,
-            current_index: d.current_index,
-            own_index_change: d.own_index_change,
-            latest_geomean_fare_t21: d.latest_geomean_fare_t21,
-            lead_time_elasticity: d.lead_time_elasticity,
-            premium_t1_pct: d.premium_t1_pct,
-            contribution_pp: d.contribution_pp,
-            basket_weight_pct: d.basket_weight_pct,
-          }))
-        );
-        const sparkMap = {};
-        heatmapRes.routes?.forEach((route, i) => {
-          sparkMap[route] = heatmapRes.matrix[i];
-        });
-        setSparklines(sparkMap);
-      } catch {
-        setError("Could not load the route index. Is the backend running?");
-      }
-    }
-    load();
-  }, []);
+  const rows = useMemo(() => (data ? [...data[1]].sort((a, b) => compareRows(a, b, sortKey, dir)) : []), [data, sortKey, dir]);
 
-  const tableData = useMemo(() => {
-    if (!rows) return [];
-    let out = rows;
-    if (search.trim()) {
-      const q = search.trim().toUpperCase();
-      out = out.filter((r) => r.route.includes(q));
-    }
-    return [...out].sort((a, b) => compareRows(a, b, sortKey, sortDir));
-  }, [rows, search, sortKey, sortDir]);
-
-  function toggleSort(key) {
-    if (sortKey === key) {
-      setSortDir(sortDir === "asc" ? "desc" : "asc");
-    } else {
-      setSortKey(key);
-      setSortDir(key === "route" ? "asc" : "desc");
-    }
-  }
-
-  if (error) {
+  if (error) return <AppShell title="Routes"><LoadError what="the routes" /></AppShell>;
+  if (phase !== "ready") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--danger)]">
-        {error}
-      </div>
+      <AppShell title="Routes" subtitle={SUBTITLE} stamp=" ">
+        <PageSkeleton phase={phase}><SkeletonCard height={440} /></PageSkeleton>
+      </AppShell>
     );
   }
 
-  if (!rows) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--text-muted)] font-mono-num text-sm">
-        LOADING ROUTE INDEX...
-      </div>
-    );
-  }
-
-  const movers = [...rows].sort((a, b) => Math.abs(b.contribution_pp) - Math.abs(a.contribution_pp)).slice(0, 6);
-  const maxMoverAbs = Math.max(...movers.map((m) => Math.abs(m.contribution_pp)), 0.01);
-
-  const header = (
-    <SimpleHeader
-      title="Route Index"
-      subtitle={`Per-corridor index levels and fare movement · ${rows.length} tracked routes`}
-    />
+  const sortBy = (key) => {
+    if (key === sortKey) setDir(dir === "asc" ? "desc" : "asc");
+    else { setSortKey(key); setDir(key === "route" ? "asc" : "desc"); }
+  };
+  const header = (label, key, right = true) => (
+    <SortableHeader label={label} sortKey={key} currentKey={sortKey} dir={dir} onClick={sortBy} align={right ? "right" : "left"} />
   );
 
   return (
-    <AppShell header={header}>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <h2 className="font-heading text-lg mb-1">Largest movers</h2>
-          <p className="lbl mb-4">Latest day · ranked by absolute contribution</p>
-          <div className="space-y-3">
-            {movers.map((m) => (
-              <Link
-                key={m.route}
-                href={`/routes/${m.route}`}
-                className="grid grid-cols-[70px_1fr_60px] items-center gap-3 py-1 group"
-              >
-                <span className="font-mono-num text-sm group-hover:text-[var(--amber)] transition-colors">
-                  {m.route}
-                </span>
-                <div className="h-2 rounded-sm bg-[var(--border)] overflow-hidden">
-                  <div
-                    className="h-2 rounded-sm"
-                    style={{
-                      width: `${(Math.abs(m.contribution_pp) / maxMoverAbs) * 100}%`,
-                      background: m.contribution_pp >= 0 ? "var(--amber)" : "var(--teal)",
-                    }}
-                  />
-                </div>
-                <span
-                  className="font-mono-num text-sm text-right"
-                  style={{ color: m.contribution_pp >= 0 ? "var(--amber)" : "var(--teal)" }}
-                >
-                  {formatSigned(m.contribution_pp)}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </Card>
-
-        <Card>
-          <h2 className="font-heading text-lg mb-1">Index spread</h2>
-          <p className="lbl mb-4">Current index level, high to low</p>
-          <div className="space-y-2 text-sm">
-            {[...rows]
-              .sort((a, b) => b.current_index - a.current_index)
-              .slice(0, 6)
-              .map((r) => (
-                <div key={r.route} className="flex items-center justify-between border-b border-[var(--border)] last:border-b-0 py-1.5">
-                  <span className="font-mono-num">{r.route}</span>
-                  <span className="font-mono-num font-medium">{r.current_index}</span>
-                </div>
-              ))}
-          </div>
-        </Card>
-      </div>
-
-      <Card className="!p-0 overflow-hidden">
-        <div className="flex items-center justify-between p-6 pb-4">
-          <div>
-            <h2 className="font-heading text-lg">Route index table</h2>
-            <p className="lbl mt-1">Ranked by contribution, latest day</p>
-          </div>
-          <input
-            type="search"
-            aria-label="Search routes"
-            placeholder="Search route (e.g. DEL)"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="text-sm px-3 py-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--amber)] w-48"
-          />
-        </div>
+    <AppShell title="Routes" subtitle={SUBTITLE} stamp={`Latest day, ${longDate(data[0].latest_date)}`}>
+      <Card title="Route indices" subtitle="Base week = 100. Select a route for its detail."
+        actions={<button type="button" className="btn" aria-pressed={more} onClick={() => setMore(!more)}>{more ? "Fewer columns" : "More columns"}</button>}>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[900px]">
+          <table className="data-table">
+            <caption className="sr-only">Route indices on the latest day</caption>
             <thead>
-              <tr className="border-t border-b border-[var(--border)]">
-                <SortableHeader label="ROUTE" sortKey="route" currentKey={sortKey} dir={sortDir} onClick={toggleSort} />
-                <SortableHeader label="T+21 FARE (GEO. MEAN)" sortKey="latest_geomean_fare_t21" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <SortableHeader label="INDEX" sortKey="current_index" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <SortableHeader label="DAY CHANGE" sortKey="own_index_change" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <SortableHeader label="T+1 VS T+45" sortKey="premium_t1_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <SortableHeader label="ELASTICITY" sortKey="lead_time_elasticity" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <SortableHeader label="CONTRIB (INDEX POINTS)" sortKey="contribution_pp" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <SortableHeader label="BASKET WEIGHT" sortKey="basket_weight_pct" currentKey={sortKey} dir={sortDir} onClick={toggleSort} align="right" />
-                <th scope="col" className="px-4 py-3 lbl text-center">TREND</th>
+              <tr>
+                {header("Route", "route", false)}
+                {header("Index", "current_index")}
+                {header("Day change", "own_index_change")}
+                {header("Contribution (points)", "contribution_pp")}
+                {header("Weight", "basket_weight_pct")}
+                {more && header("T+21 fare", "latest_geomean_fare_t21")}
+                {more && header("T+1 premium", "premium_t1_pct")}
+                {more && header("Elasticity", "lead_time_elasticity")}
+                {more && header("Sold out", "sold_out_rate_pct")}
               </tr>
             </thead>
             <tbody>
-              {tableData.map((row) => (
-                <tr
-                  key={row.route}
-                  onClick={() => router.push(`/routes/${row.route}`)}
-                  className="border-b border-[var(--border)] last:border-b-0 hover:bg-[var(--bg)] cursor-pointer transition-colors"
-                >
-                  <td className="px-4 py-3 font-medium font-mono-num whitespace-nowrap">
-                    <Link href={`/routes/${row.route}`} className="hover:underline">
-                      {row.route}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono-num">
-                    {row.latest_geomean_fare_t21 != null ? `₹${row.latest_geomean_fare_t21.toLocaleString("en-IN")}` : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono-num">{row.current_index}</td>
-                  <td
-                    className="px-4 py-3 text-right font-mono-num"
-                    style={{ color: (row.own_index_change ?? 0) >= 0 ? "var(--amber)" : "var(--teal)" }}
-                  >
-                    {formatSigned(row.own_index_change)}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono-num">
-                    {formatSigned(row.premium_t1_pct, "%")}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono-num">
-                    {formatSigned(row.lead_time_elasticity)}
-                  </td>
-                  <td
-                    className="px-4 py-3 text-right font-mono-num"
-                    style={{ color: row.contribution_pp >= 0 ? "var(--amber)" : "var(--teal)" }}
-                  >
-                    {formatSigned(row.contribution_pp)}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono-num">
-                    {row.basket_weight_pct != null ? `${row.basket_weight_pct}%` : "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-center">
-                      <Sparkline
-                        values={sparklines[row.route] ?? []}
-                        label={`${row.route} weekly trend`}
-                        color={row.contribution_pp >= 0 ? "var(--amber)" : "var(--teal)"}
-                      />
-                    </div>
-                  </td>
+              {rows.map((r) => (
+                <tr key={r.route}>
+                  <th scope="row" className="num" style={{ color: "var(--text)" }}>
+                    <Link href={`/routes/${r.route}`} className="underline underline-offset-2">{r.route}</Link>
+                  </th>
+                  <td className="r num">{indexValue(r.current_index)}</td>
+                  <td className="r"><Change value={r.own_index_change} digits={2} /></td>
+                  <td className="r"><Change value={r.contribution_pp} digits={2} /></td>
+                  <td className="r num">{fixed(r.basket_weight_pct, 1)} %</td>
+                  {more && <td className="r num">{rupees(r.latest_geomean_fare_t21)}</td>}
+                  {more && <td className="r num">{signedPct(r.premium_t1_pct)}</td>}
+                  {more && <td className="r num">{fixed(r.lead_time_elasticity, 3)}</td>}
+                  {more && <td className="r num">{fixed(r.sold_out_rate_pct, 1)} %</td>}
                 </tr>
               ))}
-              {tableData.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-[var(--text-muted)] text-sm">
-                    No routes match &quot;{search}&quot;
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
+        <p className="t-12 muted mt-4 flex flex-wrap items-center gap-2">
+          Contribution: the route&apos;s share of the day&apos;s change in the composite. Weight: <InfoTip term="dgca-weights" />
+        </p>
       </Card>
     </AppShell>
   );

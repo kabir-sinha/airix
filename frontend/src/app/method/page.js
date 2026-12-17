@@ -1,0 +1,165 @@
+"use client";
+
+import Link from "next/link";
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import AppShell from "@/components/AppShell";
+import { axisStyle, Card, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle } from "@/components/ui";
+import { fetchJson, fetchSummary } from "@/lib/api";
+import { fixed, indexValue, longDate, monthName, regularTicks, score, shortDate } from "@/lib/format";
+import { useAnimateOnce, useLoad } from "@/lib/useLoad";
+
+const SUBTITLE = "How well the method works, and how much the headline depends on its choices.";
+const optional = (p) => p.catch(() => null);
+
+export default function Method() {
+  const { data, error, phase } = useLoad(() => Promise.all([
+    fetchSummary(),
+    fetchJson("/api/backtest"),
+    fetchJson("/api/index/history?freq=daily"),
+    optional(fetchJson("/api/sensitivity")),
+    optional(fetchJson("/api/cpi-comparison")),
+  ]));
+  const animate = useAnimateOnce();
+
+  if (error) return <AppShell title="Method"><LoadError what="the method results" /></AppShell>;
+  if (phase !== "ready") {
+    return (
+      <AppShell title="Method" subtitle={SUBTITLE} stamp=" ">
+        <PageSkeleton phase={phase}>
+          <div className="space-y-6">
+            <div className="grid gap-6 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="card"><Skeleton height={64} /></div>)}</div>
+            <SkeletonCard height={300} /><SkeletonCard height={240} />
+          </div>
+        </PageSkeleton>
+      </AppShell>
+    );
+  }
+
+  const [summary, backtest, daily, sensitivity, cpi] = data;
+  const s = backtest.summary;
+  const dates = daily.map((d) => d.date);
+  const series = backtest.series.map((r) => ({ ...r, date: dates[r.collection_round - 1] ?? String(r.collection_round) }));
+  const values = series.flatMap((r) => [r.computed_airix, r.reference_airix]);
+  const ticks = regularTicks(Math.floor(Math.min(...values)), Math.ceil(Math.max(...values)));
+  const xTicks = series.filter((_, i) => i % 7 === 0).map((r) => r.date);
+  const latest = longDate(summary.latest_date);
+
+  return (
+    <AppShell title="Method" subtitle={SUBTITLE} stamp={`Latest day, ${latest}`}>
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4 items-stretch">
+        <Metric label="Mean absolute error" term="recovery-test" value={score(s.mae)} note="Index points, recovery test" />
+        <Metric label="Root mean squared error" value={score(s.rmse)} note="Index points" />
+        <Metric label="Bias" value={score(s.bias)} note="Mean error, index points" />
+        <Metric label="Days compared" value={s.periods_compared} note={`1 Jul to ${latest}`} />
+      </div>
+
+      <Card title="Recovery test" term="recovery-test" stamp={`1 Jul 2026 to ${latest}`}
+        subtitle="Daily AIRIX against the simulated true index of the demonstration data, same base (1–7 July = 100).">
+        <div style={{ height: 300 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={series} margin={{ top: 8, right: 16, bottom: 24, left: 8 }}>
+              <CartesianGrid stroke="var(--hairline)" vertical={false} />
+              <XAxis dataKey="date" {...axisStyle} ticks={xTicks} tickFormatter={shortDate}
+                label={{ value: "Date", position: "insideBottom", offset: -16, fill: "var(--muted)", fontSize: 12 }} />
+              <YAxis {...axisStyle} ticks={ticks} domain={[ticks[0], ticks[ticks.length - 1]]} width={56}
+                label={{ value: "Index (base week = 100)", angle: -90, position: "insideLeft", offset: 8, fill: "var(--muted)", fontSize: 12, style: { textAnchor: "middle" } }} />
+              <Tooltip {...tooltipStyle} labelFormatter={longDate} formatter={(v, name) => [indexValue(v), name]} />
+              <Legend verticalAlign="top" height={28} iconType="plainline" wrapperStyle={{ fontSize: 14, color: "var(--text)" }} />
+              <Line name="AIRIX" dataKey="computed_airix" stroke="var(--text)" strokeWidth={2} dot={false} isAnimationActive={animate} animationDuration={250} />
+              <Line name="True index" dataKey="reference_airix" stroke="var(--muted)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} isAnimationActive={animate} animationDuration={250} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+
+      {sensitivity && <Sensitivity data={sensitivity} />}
+      {sensitivity?.method_comparison && <Comparison data={sensitivity.method_comparison} />}
+      {cpi?.available && <CpiComparison data={cpi} />}
+
+      <p className="t-14 muted">
+        Full method with formulas: <code className="code">docs/methodology.md</code> in the repository. Terms: <Link href="/glossary" className="underline">Glossary</Link>.
+      </p>
+    </AppShell>
+  );
+}
+
+const VARIANTS = [
+  ["Jevons", "basket", "Jevons, DGCA weights (published)"],
+  ["Dutot", "basket", "Dutot, DGCA weights"],
+  ["Carli", "basket", "Carli, DGCA weights"],
+  ["Jevons", "equal", "Jevons, equal weights"],
+];
+
+function Sensitivity({ data }) {
+  const value = (index, formula, weights) => data.latest.find((r) => r.index === index && r.formula === formula && r.weights === weights)?.value;
+  return (
+    <Card title="Sensitivity" term="sensitivity" stamp={`Latest day, ${longDate(data.date)}`}
+      subtitle="The latest value under other elementary formulas and weights.">
+      <div className="overflow-x-auto">
+        <table className="data-table">
+          <caption className="sr-only">Latest values by formula and weights</caption>
+          <thead><tr><th scope="col">Variant</th><th scope="col" className="r">AIRIX-21</th><th scope="col" className="r">AIRIX composite</th></tr></thead>
+          <tbody>
+            {VARIANTS.map(([formula, weights, label]) => (
+              <tr key={label}>
+                <th scope="row" style={{ color: "var(--text)", fontWeight: 400 }}>{label}</th>
+                <td className="r num">{indexValue(value("AIRIX-21", formula, weights))}</td>
+                <td className="r num">{indexValue(value("AIRIX", formula, weights))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+const METRICS = [["mae", "Mean absolute error"], ["rmse", "RMSE"], ["bias", "Bias"], ["day_to_day_noise", "Day-to-day noise"]];
+
+function Comparison({ data }) {
+  return (
+    <Card title="Method comparison" stamp={`${data.runs_per_scenario} simulated runs per scenario`}
+      subtitle="Error against the true index, in index points: version 1.0 method → current method.">
+      <div className="overflow-x-auto">
+        <table className="data-table">
+          <caption className="sr-only">Method comparison by scenario</caption>
+          <thead>
+            <tr><th scope="col">Scenario</th>{METRICS.map(([k, label]) => <th key={k} scope="col" className="r">{label}</th>)}</tr>
+          </thead>
+          <tbody>
+            {data.scenarios.map((sc) => (
+              <tr key={sc.scenario}>
+                <th scope="row" style={{ color: "var(--text)", fontWeight: 400 }}>{sc.description[0].toUpperCase() + sc.description.slice(1)}</th>
+                {METRICS.map(([k]) => <td key={k} className="r num">{score(sc["v1.0"][k])} → {score(sc.current[k])}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+function CpiComparison({ data }) {
+  return (
+    <Card title="CPI comparison" stamp={`${monthName(data.first_month)} to ${monthName(data.last_month)}`}
+      subtitle={`${data.item} (${data.item_code}) beside the AIRIX monthly values, as published. No error metric is computed. Source: ${data.source}.`}>
+      <div className="overflow-x-auto">
+        <table className="data-table">
+          <caption className="sr-only">CPI airfare index beside AIRIX monthly values</caption>
+          <thead><tr><th scope="col">Month</th><th scope="col" className="r">CPI airfare</th><th scope="col" className="r">AIRIX-21</th><th scope="col" className="r">AIRIX composite</th></tr></thead>
+          <tbody>
+            {data.rows.map((r) => (
+              <tr key={r.month}>
+                <th scope="row" style={{ color: "var(--text)", fontWeight: 400 }}>{monthName(r.month)}</th>
+                <td className="r num">{fixed(r.cpi_index, 1)}</td>
+                <td className="r num">{indexValue(r.airix_21)}</td>
+                <td className="r num">{indexValue(r.airix)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}

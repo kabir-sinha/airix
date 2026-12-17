@@ -1,37 +1,16 @@
 import Script from "next/script";
-import { Barlow, Barlow_Condensed, IBM_Plex_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
-const barlow = Barlow({
-  variable: "--font-barlow",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow-condensed",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
 export const metadata = {
-  title: "AIRIX — Airfare Intelligence & Price Index Engine",
-  description: "Price index for Indian domestic airfares. The pipeline runs on a daily schedule. SIH26056.",
+  title: { default: "AIRIX — airfare price index", template: "%s · AIRIX" },
+  description: "AIRIX, a price index for Indian domestic airfares: AIRIX-21 headline and all-horizon composite.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${barlow.variable} ${barlowCondensed.variable} ${plexMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en-IN" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <head>
         <Script id="theme-init" strategy="beforeInteractive">
           {`
@@ -43,7 +22,7 @@ export default function RootLayout({ children }) {
           `}
         </Script>
       </head>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

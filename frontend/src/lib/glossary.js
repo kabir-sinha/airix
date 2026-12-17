@@ -1,0 +1,31 @@
+/** One-line definitions, shared by the "i" popovers and the Glossary page. */
+export const GLOSSARY = [
+  { id: "airix-21", term: "AIRIX-21",
+    text: "What the same domestic flights cost when booked 21 days ahead, compared with the base week." },
+  { id: "airix-composite", term: "AIRIX composite",
+    text: "The same comparison across all six booking windows, from 45 days to 1 day ahead." },
+  { id: "index-points", term: "Index points",
+    text: "The base week is 100, so 106.7 means fares are 6.7 % higher." },
+  { id: "base-period", term: "Base period",
+    text: "The reference week, 1–7 July 2026, set to 100." },
+  { id: "jevons", term: "Jevons",
+    text: "Averages price changes with a geometric mean, so no single expensive flight dominates." },
+  { id: "dgca-weights", term: "DGCA weights",
+    text: "Each route's share of the all-India figure, from its passenger traffic in DGCA data." },
+  { id: "imputed-quote", term: "Imputed quote",
+    text: "A fare that could not be seen (sold out or missing), estimated from comparable fares so gaps do not move the index." },
+  { id: "flagged-quote", term: "Flagged quote",
+    text: "A fare that looked implausible next to similar fares; kept on record, replaced by an estimate in the index." },
+  { id: "lead-time-elasticity", term: "Lead-time elasticity",
+    text: "How fast fares climb as departure nears; −0.17 means about 0.17 % more for every 1 % fewer days left." },
+  { id: "t1-premium", term: "T+1 premium",
+    text: "How much more the same flight costs booked one day ahead than 45 days ahead." },
+  { id: "recovery-test", term: "Recovery test",
+    text: "A check on simulated data with a known true answer, showing how closely AIRIX finds it." },
+  { id: "sensitivity", term: "Sensitivity",
+    text: "How much the headline would change under other accepted formulas or weights." },
+  { id: "short-index", term: "Short index",
+    text: "Each month compared with the previous one, then chained back to the base." },
+];
+
+export const DEFINITION = Object.fromEntries(GLOSSARY.map((g) => [g.id, g]));

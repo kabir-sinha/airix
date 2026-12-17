@@ -1,152 +1,266 @@
 @import "tailwindcss";
 
+/*
+ * AIRIX design tokens. Text colours meet WCAG 2.2 AA (4.5:1) on --bg and
+ * --surface; --input-border and --focus meet 3:1. Rise and fall mark
+ * direction only, always with a sign and an arrow.
+ */
 :root {
-  /* Every text colour meets WCAG 2.2 AA (4.5:1) on --bg and --surface;
-     --border-strong meets 3:1 for input and button outlines. */
-  --bg: #f5f3ec;
+  --bg: #f7f6f2;
   --surface: #ffffff;
-  --border: #e3e0d6;
-  --border-strong: #8a8576;
-  --text: #12172a;
-  --text-muted: #565d6b;
-  --panel-navy: #0b1220;
-  --panel-surface: #141d33;
-  --panel-border: #24304a;
-  --panel-text: #e8e6de;
-  --panel-text-muted: #8d99b5;
-  --panel-amber: #f0ab3d;
-  --panel-teal: #2dd4bf;
-  --amber: #a14e05;
-  --teal: #0b6b63;
-  --danger: #b91c1c;
-  --focus: #1d4ed8;
+  --hairline: #e3e0d8;
+  --input-border: #8a8679;
+  --text: #15181f;
+  --muted: #5a606c;
+  --rise: #a35200;
+  --fall: #1f63a8;
+  --focus: #2563c9;
+  --skeleton: #ecebe5;
+  --bar-1: #2b303b;
+  --bar-2: #4f5563;
+  --bar-3: #6b7180;
+  --bar-4: #878c99; /* 3.4:1 on the light surface */
+  --heat-max: 75%; /* text stays at 4.5:1 up to this tint */
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 150ms;
+  --t-mid: 200ms;
+  --t-slow: 250ms;
+  color-scheme: light;
 }
 
 .dark {
   --bg: #0b1220;
-  --surface: #141d33;
-  --border: #24304a;
-  --border-strong: #5d6c8c;
-  --text: #e8e6de;
-  --text-muted: #93a0bd;
-  --amber: #f0ab3d;
-  --teal: #2dd4bf;
-  --danger: #f87171;
-  --focus: #93c5fd;
+  --surface: #121824;
+  --hairline: #222a39;
+  --input-border: #5a657e;
+  --text: #e8ecf3;
+  --muted: #9ba5b7;
+  --rise: #f2a54a;
+  --fall: #6aaef0;
+  --focus: #8db8ff;
+  --skeleton: #1b2333;
+  --bar-1: #e8ecf3;
+  --bar-2: #a9b2c3;
+  --bar-3: #8a93a6;
+  --bar-4: #5f6a80; /* 3.2:1 on the dark surface */
+  --heat-max: 50%;
+  color-scheme: dark;
 }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  a {
+    color: inherit;
+  }
 }
 
-html,
-body {
-  height: 100%;
+@layer components {
+  /* Scroll containers clip their content, including absolutely positioned screen-reader text. */
+  .overflow-x-auto {
+    position: relative;
+  }
+
+  /* Type scale: 12 / 14 / 16 / 20 / 24 / 32 / 56 */
+  .t-12 { font-size: 12px; line-height: 16px; }
+  .t-14 { font-size: 14px; line-height: 20px; }
+  .t-16 { font-size: 16px; line-height: 24px; }
+  .t-20 { font-size: 20px; line-height: 28px; }
+  .t-24 { font-size: 24px; line-height: 32px; }
+  .t-32 { font-size: 32px; line-height: 40px; }
+  .t-56 { font-size: 56px; line-height: 56px; letter-spacing: -0.02em; }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .code {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .rise {
+    color: var(--rise);
+  }
+
+  .fall {
+    color: var(--fall);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 24px;
+    height: 100%;
+    min-width: 0; /* a grid or flex item may shrink below its widest table */
+  }
+
+  @media (max-width: 639px) {
+    .card.metric {
+      padding: 16px; /* two KPI cards per row on narrow screens */
+    }
+  }
+
+  .hairline {
+    border-color: var(--hairline);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease);
+  }
+
+  .btn:hover {
+    border-color: var(--text);
+  }
+
+  .btn[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--surface);
+    border-color: var(--text);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .data-table th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 16px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--hairline);
+    white-space: nowrap;
+  }
+
+  .data-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--hairline);
+    white-space: nowrap;
+  }
+
+  .data-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .data-table .r {
+    text-align: right;
+  }
+
+  .skeleton {
+    background: var(--skeleton);
+    border-radius: 6px;
+    animation: pulse 1.6s var(--ease) infinite;
+  }
+
+
+  .fade-in {
+    animation: fade-in var(--t-mid) var(--ease);
+  }
+
+
+  .popover {
+    position: absolute;
+    z-index: 30;
+    width: min(320px, calc(100vw - 32px));
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    animation: fade-in var(--t-fast) var(--ease);
+  }
+
+  details > summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
 }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-barlow), sans-serif;
-  transition: background-color 0.2s ease, color 0.2s ease;
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
-.font-mono-num {
-  font-family: var(--font-plex-mono), monospace;
-  font-variant-numeric: tabular-nums;
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.font-heading {
-  font-family: var(--font-barlow-condensed), sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-/* Small uppercase accent label — section eyebrow */
-.kicker {
-  font-family: var(--font-barlow-condensed), sans-serif;
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--panel-amber);
-}
-
-/* Small uppercase muted label — used for table headers, meta text */
-.lbl {
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-/* "Blueprint" card: hairline border + tick-mark corners, matching the
-   instrument-panel aesthetic of the rest of the app */
-.bp-card {
-  position: relative;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--surface);
-}
-
-.bp-corner {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  pointer-events: none;
-}
-
-.bp-corner::before,
-.bp-corner::after {
-  content: "";
-  position: absolute;
-  background: var(--text-muted);
-  opacity: 0.4;
-}
-
-.bp-corner::before {
-  left: 4px;
-  top: 0;
-  width: 1px;
-  height: 100%;
-}
-
-.bp-corner::after {
-  top: 4px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-}
-
-.bp-corner.tl {
-  top: -5px;
-  left: -5px;
-}
-
-.bp-corner.tr {
-  top: -5px;
-  right: -5px;
-}
-
-.bp-corner.bl {
-  bottom: -5px;
-  left: -5px;
-}
-
-.bp-corner.br {
-  bottom: -5px;
-  right: -5px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

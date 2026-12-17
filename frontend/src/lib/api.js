@@ -1,7 +1,6 @@
 // The API base URL is set once, here. Override it with NEXT_PUBLIC_API_URL.
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
-export const SNAPSHOT_NOTICE = "Live API unavailable: showing the latest published snapshot";
 
 let usingSnapshot = false;
 const listeners = new Set();
@@ -59,12 +58,15 @@ export async function fetchJson(path) {
   return snapshot.json();
 }
 
-/**
- * Fetches the detail record (fares, index, lead-time measures, sold-out
- * rate, contribution, basket weight) for every tracked route. There is no bulk
- * endpoint, so this calls /api/routes/{route} once per route.
- */
-export async function fetchAllRouteDetails() {
-  const routesList = await fetchJson("/api/routes");
-  return Promise.all(routesList.map((r) => fetchJson(`/api/routes/${r.route}`)));
+/** Every route's detail record in one request (/api/routes/details). */
+export function fetchAllRouteDetails() {
+  return fetchJson("/api/routes/details");
+}
+
+let summaryPromise = null;
+
+/** /api/summary, fetched once per page load and shared (header badge, pages). */
+export function fetchSummary() {
+  if (!summaryPromise) summaryPromise = fetchJson("/api/summary").catch((e) => { summaryPromise = null; throw e; });
+  return summaryPromise;
 }

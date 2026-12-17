@@ -39,6 +39,10 @@ Screen Recording 20*
 # Scraper browser (installed with python -m playwright install chromium)
 scraper/.browsers/
 
-# Official series placed by hand (see backend/data_official/README.md)
+# Official series placed by hand (see backend/data_official/README.md); the
+# official CPI Airfare files saved by backend/fetch_cpi_official.py are tracked
 backend/data_official/*
 !backend/data_official/README.md
+!backend/data_official/SOURCE.md
+!backend/data_official/cpi2024_airfare_all_india.json
+!backend/data_official/cpi2024_airfare_all_india.csv

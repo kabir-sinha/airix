@@ -6,6 +6,9 @@ backend folder, and stops at the first failure.
     python pipeline.py                 rebuild with the current basket
     python pipeline.py --basket FILE   check FILE, install it as config/basket.csv, rebuild
     python pipeline.py --basket dgca   go back to the DGCA basket, rebuild
+    python pipeline.py --source filed-tariffs FILE
+                                       rebuild with the fares filed as tariffs in
+                                       FILE added (see adapters/filed_tariffs.py)
 
 A basket file has the columns route, weight and an optional source (see
 basket.py for the checks).
@@ -29,6 +32,7 @@ PIPELINE_STAGES = [
     "export_snapshot.py",
 ]
 REPLACE_BASKET_FLAG = "--replace-basket"
+SOURCES = {"filed-tariffs": "--filed-tariffs"}  # optional source -> clean_data.py flag
 
 
 def run_pipeline(stage_args=None):
@@ -62,9 +66,21 @@ def install_basket(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Run the AIRIX pipeline once.")
     parser.add_argument("--basket", help="basket file to install before the run, or 'dgca' for the DGCA basket")
+    parser.add_argument("--source", nargs=2, metavar=("NAME", "FILE"),
+                        help="add an optional source to the run; NAME is filed-tariffs")
     args = parser.parse_args(argv)
 
     stage_args = {}
+    if args.source:
+        name, path = args.source
+        if name not in SOURCES:
+            print(f"Unknown source {name!r}; available: {', '.join(SOURCES)}")
+            return 1
+        path = Path(path).resolve()
+        if not path.is_file():
+            print(f"Source file not found: {path.name}")
+            return 1
+        stage_args["clean_data.py"] = [SOURCES[name], str(path)]
     if args.basket == "dgca":
         stage_args["calculate_dgca_weights.py"] = [REPLACE_BASKET_FLAG]
     elif args.basket:

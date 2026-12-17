@@ -4,7 +4,9 @@ Reads the demonstration quotes, adds the collector's quotes from the bundled
 booking site (fares_scraped.csv, channel "collector") when present, applies
 the quality checks and writes fares_cleaned.csv with a status and a reason
 for every quote. Collector quotes are their own matched items (the channel
-is part of the item) and go through the same checks.
+is part of the item) and go through the same checks. With --filed-tariffs
+FILE, fares filed as tariffs are converted by adapters/filed_tariffs.py and
+added the same way (channel "filed tariff").
 
 Statuses
 - Valid: used in the index as quoted.
@@ -161,21 +163,42 @@ def merge_collector(panel, collected, round_dates):
     "collector", collection_round from the collection date, record_id
     continuing the panel's numbering.
     """
+    return append_quotes(panel, collected, round_dates, COLLECTOR_CHANNEL, "collector")
+
+
+def append_quotes(panel, quotes, round_dates, channel, source):
+    """
+    The panel with another source's quotes appended: same columns, the given
+    channel, collection_round from the collection date, record_id continuing
+    the panel's numbering.
+    """
     expected = [c for c in panel.columns if c not in ("record_id", "collection_round")]
-    missing = sorted(set(expected) - set(collected.columns))
-    extra = sorted(set(collected.columns) - set(expected))
+    missing = sorted(set(expected) - set(quotes.columns))
+    extra = sorted(set(quotes.columns) - set(expected))
     if missing or extra:
-        raise ValueError(f"collector file columns differ: missing {missing}, unexpected {extra}")
-    if not (collected["channel"] == COLLECTOR_CHANNEL).all():
-        raise ValueError(f"collector quotes must have channel {COLLECTOR_CHANNEL!r}")
+        raise ValueError(f"{source} file columns differ: missing {missing}, unexpected {extra}")
+    if not (quotes["channel"] == channel).all():
+        raise ValueError(f"{source} quotes must have channel {channel!r}")
     rounds = dict(zip(round_dates["date"], round_dates["collection_round"]))
-    unknown = sorted(set(collected["collection_time"]) - set(rounds))
+    unknown = sorted(set(quotes["collection_time"]) - set(rounds))
     if unknown:
-        raise ValueError(f"collector quotes on days outside the collection period: {unknown[:3]}")
-    collected = collected.assign(collection_round=collected["collection_time"].map(rounds))
+        raise ValueError(f"{source} quotes on days outside the collection period: {unknown[:3]}")
+    quotes = quotes.assign(collection_round=quotes["collection_time"].map(rounds))
     start = int(panel["record_id"].max()) + 1 if len(panel) else 1
-    collected = collected.assign(record_id=range(start, start + len(collected)))[list(panel.columns)]
-    return pd.concat([panel, collected], ignore_index=True)
+    quotes = quotes.assign(record_id=range(start, start + len(quotes)))[list(panel.columns)]
+    return pd.concat([panel, quotes], ignore_index=True)
+
+
+def add_filed_tariffs(panel, path, round_dates, basket_routes):
+    """
+    The panel with the filed tariffs in path appended (channel "filed
+    tariff"), converted by adapters/filed_tariffs.py; also returns the
+    rejected rows with their reasons.
+    """
+    from adapters.filed_tariffs import CHANNEL, convert, read_filed_tariffs
+
+    quotes, rejected = convert(read_filed_tariffs(path), basket_routes, set(round_dates["date"]))
+    return append_quotes(panel, quotes, round_dates, CHANNEL, "filed-tariff"), rejected
 
 
 def load_quotes(folder=HERE):
@@ -197,12 +220,37 @@ def clean(df):
     return flag_outliers(df)
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Clean the AIRIX quotes.")
+    parser.add_argument("--filed-tariffs", metavar="FILE", help="also add the filed tariffs in FILE (see adapters/filed_tariffs.py)")
+    args = parser.parse_args(argv)
+
     raw = load_quotes()
     collector = int((raw["channel"] == COLLECTOR_CHANNEL).sum())
     print(f"Loaded {len(raw)} quotes ({collector} from the collector).")
+    if args.filed_tariffs:
+        from adapters.filed_tariffs import FiledTariffError
+        from basket import read_basket
+
+        try:
+            raw, rejected = add_filed_tariffs(raw, args.filed_tariffs, pd.read_csv(HERE / "round_dates.csv"),
+                                              read_basket()["route"])
+        except (FiledTariffError, OSError) as error:
+            print(f"Filed tariffs not added: {error}")
+            return 1
+        added = int((raw["channel"] == "filed tariff").sum())
+        print(f"Added {added} filed-tariff quotes; rejected {len(rejected)} row(s).")
+        for row in rejected.itertuples(index=False):
+            print(f"  line {row.line}: {row.reason}")
     cleaned = clean(raw)
     cleaned.to_csv(HERE / "fares_cleaned.csv", index=False)
     print("\nData quality summary:")
     print(cleaned["quality_status"].value_counts())
     print("\nSaved cleaned data to: fares_cleaned.csv")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

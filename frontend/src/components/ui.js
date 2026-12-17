@@ -5,8 +5,11 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { DEFINITION } from "@/lib/glossary";
 import { change as changeOf } from "@/lib/format";
 
-/** A block: title (with an optional glossary term), one muted sub-line, a period stamp, content. */
-export function Card({ title, term, subtitle, stamp, actions, children, className = "" }) {
+/**
+ * A block: title (with an optional glossary term beside it), one muted
+ * sub-line, a period stamp, content and an optional source line.
+ */
+export function Card({ title, term, subtitle, stamp, actions, source, children, className = "" }) {
   return (
     <section className={`card flex flex-col ${className}`} aria-label={typeof title === "string" ? title : undefined}>
       {(title || actions) && (
@@ -14,7 +17,7 @@ export function Card({ title, term, subtitle, stamp, actions, children, classNam
           <div className="min-w-0">
             {title && (
               <div className="flex items-center gap-1">
-                <h2 className="t-20 font-semibold">{title}</h2>
+                <h2 className="t-16 font-semibold">{title}</h2>
                 {term && <InfoTip term={term} />}
               </div>
             )}
@@ -25,6 +28,7 @@ export function Card({ title, term, subtitle, stamp, actions, children, classNam
         </div>
       )}
       <div className="flex-1 min-w-0">{children}</div>
+      {source && <p className="t-13 muted mt-3">Source: {source}</p>}
     </section>
   );
 }

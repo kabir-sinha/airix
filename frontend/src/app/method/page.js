@@ -6,6 +6,7 @@ import AppShell from "@/components/AppShell";
 import { axisStyle, Card, lastPointDot, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle } from "@/components/ui";
 import { fetchJson, fetchSummary } from "@/lib/api";
 import { fixed, indexValue, longDate, monthName, regularTicks, score, shortDate } from "@/lib/format";
+import { COLLECTION, MODEL } from "@/lib/sources";
 import { useAnimateOnce, useLoad } from "@/lib/useLoad";
 
 const SUBTITLE = "How well the method works, and how much the headline depends on its choices.";
@@ -53,7 +54,7 @@ export default function Method() {
         <Metric label="Days compared" value={s.periods_compared} note={`1 Jul to ${latest}`} />
       </div>
 
-      <Card title="Recovery test" term="recovery-test" stamp={`1 Jul 2026 to ${latest}`}
+      <Card title="Chart 1. Recovery test" term="recovery-test" stamp={`1 Jul 2026 to ${latest}`} source={MODEL}
         subtitle="Daily AIRIX against the simulated true index of the demonstration data, same base (1–7 July = 100).">
         <div style={{ height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">
@@ -93,7 +94,7 @@ const VARIANTS = [
 function Sensitivity({ data }) {
   const value = (index, formula, weights) => data.latest.find((r) => r.index === index && r.formula === formula && r.weights === weights)?.value;
   return (
-    <Card title="Sensitivity" term="sensitivity" stamp={`Latest day, ${longDate(data.date)}`}
+    <Card title="Table 1. Sensitivity" term="sensitivity" stamp={`Latest day, ${longDate(data.date)}`} source={COLLECTION}
       subtitle="The latest value under other elementary formulas and weights.">
       <div className="overflow-x-auto">
         <table className="data-table">
@@ -118,7 +119,8 @@ const METRICS = [["mae", "Mean absolute error"], ["rmse", "RMSE"], ["bias", "Bia
 
 function Comparison({ data }) {
   return (
-    <Card title="Method comparison" stamp={`${data.runs_per_scenario} simulated runs per scenario`}
+    <Card title="Table 2. Method comparison" stamp={`${data.runs_per_scenario} simulated runs per scenario`}
+      source="Simulated runs of the demonstration-data model."
       subtitle="Error against the true index, in index points: version 1.0 method → current method.">
       <div className="overflow-x-auto">
         <table className="data-table">
@@ -142,8 +144,9 @@ function Comparison({ data }) {
 
 function CpiComparison({ data }) {
   return (
-    <Card title="CPI comparison" stamp={`${monthName(data.first_month)} to ${monthName(data.last_month)}`}
-      subtitle={`${data.item} (${data.item_code}) beside the AIRIX monthly values, as published. No error metric is computed. Source: ${data.source}.`}>
+    <Card title="Table 3. CPI comparison" stamp={`${monthName(data.first_month)} to ${monthName(data.last_month)}`}
+      subtitle={`${data.item} (${data.item_code}) beside the AIRIX monthly values, as published. No error metric is computed.`}
+      source={`${data.source}; ${COLLECTION}`}>
       <div className="overflow-x-auto">
         <table className="data-table">
           <caption className="sr-only">CPI airfare index beside AIRIX monthly values</caption>

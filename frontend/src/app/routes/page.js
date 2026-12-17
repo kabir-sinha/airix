@@ -6,6 +6,7 @@ import AppShell from "@/components/AppShell";
 import { Card, Change, InfoTip, LoadError, PageSkeleton, SkeletonCard, SortableHeader } from "@/components/ui";
 import { fetchAllRouteDetails, fetchSummary } from "@/lib/api";
 import { compareRows, fixed, indexValue, longDate, rupees, signedPct } from "@/lib/format";
+import { withWeights } from "@/lib/sources";
 import { useLoad } from "@/lib/useLoad";
 
 const SUBTITLE = "Each route's index against its base week, and what moved it on the latest day.";
@@ -37,7 +38,8 @@ export default function RoutesPage() {
 
   return (
     <AppShell title="Routes" subtitle={SUBTITLE} stamp={`Latest day, ${longDate(data[0].latest_date)}`}>
-      <Card title="Route indices" subtitle="Base week = 100. Select a route for its detail."
+      <Card title="Table 1. Route indices" subtitle="Base week = 100. Select a route for its detail."
+        source={withWeights(data[1][0]?.weight_source)}
         actions={<button type="button" className="btn" aria-pressed={more} onClick={() => setMore(!more)}>{more ? "Fewer columns" : "More columns"}</button>}>
         <div className="overflow-x-auto">
           <table className="data-table">

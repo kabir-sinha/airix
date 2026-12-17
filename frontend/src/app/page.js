@@ -5,10 +5,11 @@ import { useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import AppShell from "@/components/AppShell";
 import {
-  axisStyle, Card, Change, InfoTip, lastPointDot, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle,
+  axisStyle, Card, Change, InfoTip, lastPointDot, LoadError, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle,
 } from "@/components/ui";
 import { fetchJson, fetchSummary } from "@/lib/api";
 import { count, fixed, indexValue, longDate, monthName, regularTicks, shortDate } from "@/lib/format";
+import { COLLECTION, withWeights } from "@/lib/sources";
 import { useAnimateOnce, useLoad } from "@/lib/useLoad";
 
 const CHART_HEIGHT = 300;
@@ -18,23 +19,18 @@ export default function Overview() {
     fetchSummary(),
     fetchJson("/api/contributions"),
     fetchJson("/api/heatmap?freq=weekly"),
+    fetchJson("/api/index/history?freq=daily"),
   ]));
 
   if (error) return <AppShell title="Overview"><LoadError what="the overview" /></AppShell>;
   if (phase !== "ready") return <OverviewSkeleton phase={phase} />;
 
-  const [summary, contributions, heatmap] = data;
+  const [summary, contributions, heatmap, daily] = data;
   const latest = longDate(summary.latest_date);
   return (
     <AppShell title="Overview" subtitle="How domestic airfares compare with the base week, 1–7 July 2026." stamp={`Latest day, ${latest}`}>
-      <Hero summary={summary} latest={latest} />
-      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4 items-stretch">
-        <Metric label="AIRIX composite" term="airix-composite" value={indexValue(summary.current_airix)}
-          delta={summary.change_vs_previous} />
-        <Metric label="Routes" value={count(summary.routes_tracked)} note="City pairs in the basket" />
-        <Metric label="Quotes" value={count(summary.observations)} note="Fares collected, all days" />
-        <Metric label="Used as collected" value={`${fixed(summary.data_quality_pct, 1)}%`} note="Share of quotes used unchanged" />
-      </div>
+      <Lead summary={summary} />
+      <Headline summary={summary} daily={daily} latest={latest} />
       <Trend />
       <Contributions rows={contributions} latest={latest} />
       <Heatmap data={heatmap} />
@@ -43,23 +39,55 @@ export default function Overview() {
   );
 }
 
-function Hero({ summary, latest }) {
+function Lead({ summary }) {
   const gap = summary.airix_21 - 100;
   const rounded = Number(gap.toFixed(1));
   const sentence = rounded === 0
     ? "Fares are at the base-week level"
     : `Fares are ${fixed(Math.abs(gap), 1)}% ${rounded > 0 ? "above" : "below"} the base week`;
+  return <p className="t-24">{sentence}, for flights booked 21 days ahead.</p>;
+}
+
+/** Table 1: the two headline indices, latest day against the previous day of the daily series. */
+function Headline({ summary, daily, latest }) {
+  const previous = daily.length > 1 ? daily[daily.length - 2] : null;
+  const rows = [
+    { name: "AIRIX-21", term: "airix-21", value: summary.airix_21, previous: previous?.airix_21, change: summary.airix_21_change_vs_previous, bold: true },
+    { name: "AIRIX composite", term: "airix-composite", value: summary.current_airix, previous: previous?.airix, change: summary.change_vs_previous },
+  ];
   return (
-    <section className="card" aria-label="AIRIX-21">
-      <p className="t-14 muted flex items-center gap-2">
-        AIRIX-21 <InfoTip term="airix-21" />
-      </p>
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-2 mt-2">
-        <p className="t-56 font-semibold num">{indexValue(summary.airix_21)}</p>
-        <Change value={summary.airix_21_change_vs_previous} unit=" points on the day" className="t-16 pb-1" />
+    <section className="band" aria-labelledby="table-headline">
+      <h2 id="table-headline" className="t-16 font-semibold">Table 1. Headline index, {latest}</h2>
+      <p className="t-13 muted">Base week 1–7 July 2026 = 100</p>
+      <div className="overflow-x-auto mt-2">
+        <table className="data-table">
+          <caption className="sr-only">Headline index on {latest} and the previous day</caption>
+          <thead>
+            <tr>
+              <th scope="col">Index</th>
+              <th scope="col" className="r"><span className="sm:hidden">Latest</span><span className="hidden sm:inline">{latest}</span></th>
+              <th scope="col" className="r"><span className="sm:hidden">Previous</span><span className="hidden sm:inline">Previous day</span></th>
+              <th scope="col" className="r">Change<span className="hidden sm:inline">, points</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.name}>
+                <th scope="row" style={{ color: "var(--text)", fontWeight: 400 }}>
+                  <span className="inline-flex items-center gap-1">{r.name}<InfoTip term={r.term} /></span>
+                </th>
+                <td className={`r num ${r.bold ? "font-semibold" : ""}`}>{indexValue(r.value)}</td>
+                <td className="r num">{indexValue(r.previous)}</td>
+                <td className="r"><Change value={r.change} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      <p className="t-20 mt-4">{sentence}, for flights booked 21 days ahead.</p>
-      <p className="t-14 muted mt-1">Data to {latest} · base week = 100 <InfoTip term="index-points" /></p>
+      <p className="t-13 muted mt-3">
+        {count(summary.routes_tracked)} routes · {count(summary.observations)} fares collected · {fixed(summary.data_quality_pct, 1)}% used
+        as collected. Source: {COLLECTION}
+      </p>
     </section>
   );
 }
@@ -92,7 +120,7 @@ function Trend() {
   );
 
   return (
-    <Card title="Trend" subtitle="AIRIX-21 and the all-horizon composite, in index points." actions={toggle}
+    <Card title="Chart 1. Trend" subtitle="AIRIX-21 and the all-horizon composite, in index points." actions={toggle} source={COLLECTION}
       stamp={data && data.length ? spec.stamp(data[data.length - 1].date) : " "}>
       <div style={{ height: CHART_HEIGHT }}>
         {error ? <p className="t-14 muted">The trend could not be loaded.</p>
@@ -125,7 +153,7 @@ function Contributions({ rows, latest }) {
   const sorted = [...rows].sort((a, b) => b.contribution_pp - a.contribution_pp);
   const max = Math.max(...sorted.map((r) => Math.abs(r.contribution_pp)), 0.01);
   return (
-    <Card title="What moved the composite" stamp={`Latest day, ${latest}`}
+    <Card title="Chart 2. What moved the composite" stamp={`Latest day, ${latest}`} source={withWeights()}
       subtitle="Each route's contribution to the day's change in the composite, in index points. It is the day's change, not the route's level.">
       <ul className="space-y-2" aria-label="Contribution by route">
         {sorted.map((r) => {
@@ -164,7 +192,7 @@ function Heatmap({ data }) {
   };
   const last = data.periods[data.periods.length - 1];
   return (
-    <Card title="Routes by week" stamp={`Week ending ${longDate(last)}`}
+    <Card title="Table 2. Routes by week" stamp={`Week ending ${longDate(last)}`} source={COLLECTION}
       subtitle="Each route's index for the week, coloured by distance from the base week (100).">
       <div className="flex flex-wrap items-center gap-3 t-12 muted mb-4" aria-label="Colour scale">
         <span className="num">{indexValue(100 - maxDev)}</span>
@@ -236,10 +264,8 @@ function OverviewSkeleton({ phase }) {
     <AppShell title="Overview" subtitle="How domestic airfares compare with the base week, 1–7 July 2026." stamp=" ">
       <PageSkeleton phase={phase}>
         <div className="space-y-6">
-          <div className="card"><Skeleton height={20} width={120} /><Skeleton height={56} width={200} className="mt-2" /><Skeleton height={28} width="60%" className="mt-4" /></div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => <div key={i} className="card"><Skeleton height={20} width="50%" /><Skeleton height={32} width="40%" className="mt-2" /></div>)}
-          </div>
+          <Skeleton height={32} width="70%" />
+          <div className="band"><Skeleton height={24} width="40%" /><Skeleton height={112} className="mt-3" /></div>
           <SkeletonCard height={CHART_HEIGHT} />
           <SkeletonCard height={320} />
         </div>

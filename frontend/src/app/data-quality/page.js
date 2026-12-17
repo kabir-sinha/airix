@@ -4,6 +4,7 @@ import AppShell from "@/components/AppShell";
 import { Card, InfoTip, LoadError, PageSkeleton, SkeletonCard } from "@/components/ui";
 import { fetchJson, fetchSummary } from "@/lib/api";
 import { count, fixed, longDate } from "@/lib/format";
+import { COLLECTION } from "@/lib/sources";
 import { useLoad } from "@/lib/useLoad";
 
 const SUBTITLE = "What happened to every quote collected, and why.";
@@ -35,7 +36,7 @@ export default function DataQuality() {
 
   return (
     <AppShell title="Data quality" subtitle={SUBTITLE} stamp={stamp}>
-      <Card title="Every quote" subtitle={`${count(total)} quotes, by what the index did with them.`} stamp={stamp}>
+      <Card title="Chart 1. Every quote" subtitle={`${count(total)} quotes, by what the index did with them.`} stamp={stamp} source={COLLECTION}>
         <div className="flex h-8 w-full overflow-hidden rounded-md gap-0.5" role="img"
           aria-label={GROUPS.map((g) => `${g.label} ${count(q.by_status[g.status] || 0)}`).join(", ")}>
           {GROUPS.map((g) => {
@@ -61,7 +62,7 @@ export default function DataQuality() {
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_2fr] items-stretch">
-        <Card title="Reasons" subtitle="Why quotes were filled in or replaced." stamp={stamp}>
+        <Card title="Table 1. Reasons" subtitle="Why quotes were filled in or replaced." stamp={stamp} source={COLLECTION}>
           <div className="overflow-x-auto">
           <table className="data-table">
             <caption className="sr-only">Reasons</caption>
@@ -77,7 +78,7 @@ export default function DataQuality() {
           </div>
         </Card>
 
-        <Card title="By route" subtitle="Quotes per route by what the index did with them." stamp={stamp}>
+        <Card title="Table 2. By route" subtitle="Quotes per route by what the index did with them." stamp={stamp} source={COLLECTION}>
           <div className="overflow-x-auto">
             <table className="data-table">
               <caption className="sr-only">Quotes by route and status</caption>

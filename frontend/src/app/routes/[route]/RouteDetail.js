@@ -6,6 +6,7 @@ import AppShell from "@/components/AppShell";
 import { axisStyle, Card, Change, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, tooltipStyle } from "@/components/ui";
 import { fetchJson, fetchSummary } from "@/lib/api";
 import { count, fixed, indexValue, longDate, regularTicks, routeCities, routeTitle, rupees, signedPct } from "@/lib/format";
+import { COLLECTION } from "@/lib/sources";
 import { useAnimateOnce, useLoad } from "@/lib/useLoad";
 
 const HORIZONS = ["T+45", "T+30", "T+21", "T+15", "T+7", "T+1"];
@@ -72,7 +73,8 @@ export default function RouteDetail({ route }) {
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2 items-stretch">
-        <Card title="Fare by booking window" subtitle="Geometric mean of the route's quotes at each window." stamp={`Latest day, ${latest}`}>
+        <Card title="Chart 1. Fare by booking window" subtitle="Geometric mean of the route's quotes at each window." stamp={`Latest day, ${latest}`}
+          source={COLLECTION}>
           <div style={{ height: 280 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={curve} margin={{ top: 24, right: 8, bottom: 24, left: 16 }}>
@@ -91,7 +93,8 @@ export default function RouteDetail({ route }) {
           </div>
         </Card>
 
-        <Card title="Fare breakdown" subtitle="Average T+21 fare and its parts." stamp={`Latest day, ${latest}`}>
+        <Card title="Table 1. Fare breakdown" subtitle="Average T+21 fare and its parts." stamp={`Latest day, ${latest}`}
+          source={COLLECTION}>
           <table className="data-table">
             <caption className="sr-only">Average T+21 fare breakdown</caption>
             <tbody>

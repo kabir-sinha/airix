@@ -5,6 +5,7 @@ import AppShell from "@/components/AppShell";
 import { Card, InfoTip, LoadError, PageSkeleton, SkeletonCard } from "@/components/ui";
 import { downloadHref, fetchJson, fetchSummary, onSnapshotChange } from "@/lib/api";
 import { indexValue, longDate, monthName } from "@/lib/format";
+import { COLLECTION } from "@/lib/sources";
 import { useLoad } from "@/lib/useLoad";
 
 const SUBTITLE = "Download the series, see the monthly values and check which build of the data you have.";
@@ -34,7 +35,7 @@ export default function DataPage() {
   return (
     <AppShell title="Data" subtitle={SUBTITLE} stamp={`Data to ${latest}`}>
       <div className="grid gap-6 lg:grid-cols-2 items-stretch">
-        <Card title="Downloads" stamp={`Data to ${latest}`}
+        <Card title="Table 1. Downloads" stamp={`Data to ${latest}`} source={COLLECTION}
           subtitle="AIRIX-21 and the composite, direct and short index, in long form with the data stamp.">
           <div className="overflow-x-auto">
           <table className="data-table">
@@ -60,7 +61,7 @@ export default function DataPage() {
           </div>
         </Card>
 
-        <Card title="Monthly values" term="short-index" stamp={`Complete months to ${latest}`}
+        <Card title="Table 2. Monthly values" term="short-index" stamp={`Complete months to ${latest}`} source={COLLECTION}
           subtitle="Direct: each month against the base week. Short index: month on month, chained.">
           <div className="overflow-x-auto">
             <table className="data-table">

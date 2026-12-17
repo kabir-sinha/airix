@@ -7,6 +7,7 @@ import AppShell from "@/components/AppShell";
 import { axisStyle, Card, lastPointDot, LoadError, Metric, PageSkeleton, Skeleton, SkeletonCard, SortableHeader, tooltipStyle } from "@/components/ui";
 import { fetchAllRouteDetails, fetchSummary } from "@/lib/api";
 import { compareRows, count, fixed, longDate, regularTicks, rupees, signedPct } from "@/lib/format";
+import { COLLECTION } from "@/lib/sources";
 import { useAnimateOnce, useLoad } from "@/lib/useLoad";
 
 const HORIZONS = ["T+45", "T+30", "T+21", "T+15", "T+7", "T+1"];
@@ -55,7 +56,8 @@ export default function BookingWindow() {
         <Metric label="Lead-time elasticity" term="lead-time-elasticity" value={fixed(mean(details.map((d) => d.lead_time_elasticity)), 3)} note="Average over routes" />
       </div>
 
-      <Card title="Average fare by booking window" subtitle="Mean of the routes' geometric-mean fares at each window." stamp={`Latest day, ${latest}`}>
+      <Card title="Chart 1. Average fare by booking window" subtitle="Mean of the routes' geometric-mean fares at each window."
+        stamp={`Latest day, ${latest}`} source={COLLECTION}>
         <div style={{ height: 280 }}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={curve} margin={{ top: 8, right: 32, bottom: 24, left: 16 }}>
@@ -71,7 +73,8 @@ export default function BookingWindow() {
         </div>
       </Card>
 
-      <Card title="Fares by route and window" subtitle="Geometric-mean fare at each window; premiums on the same flights." stamp={`Latest day, ${latest}`}>
+      <Card title="Table 1. Fares by route and window" subtitle="Geometric-mean fare at each window; premiums on the same flights."
+        stamp={`Latest day, ${latest}`} source={COLLECTION}>
         <div className="overflow-x-auto">
           <table className="data-table">
             <caption className="sr-only">Fares by route and booking window</caption>

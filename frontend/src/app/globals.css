@@ -143,6 +143,22 @@
     padding: 16px;
   }
 
+  /* Narrow screens: the headline table fits without scrolling. */
+  @media (max-width: 639px) {
+    .band {
+      padding: 12px;
+    }
+
+    .band .data-table th,
+    .band .data-table td {
+      padding: 8px 6px;
+    }
+
+    .band .data-table tbody th {
+      white-space: normal;
+    }
+  }
+
   /* Text tabs: muted, the active one bold with an accent underline. */
   .tab {
     padding: 4px 0;

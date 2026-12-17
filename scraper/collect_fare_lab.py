@@ -1,5 +1,5 @@
 """
-scrape_real_data.py
+collect_fare_lab.py
 Collector for the bundled booking site in scraper/mock_site/. For each
 collection day, route and booking horizon it fills the search form,
 submits it, waits for the results to load and extracts one quote per
@@ -20,7 +20,7 @@ randomised delay between searches, and a fresh browser context (cookies
 and storage) per route. With --workers N, routes are split across N
 processes, each with its own browser.
 
-    python scrape_real_data.py [--workers N] [--base-url URL]
+    python collect_fare_lab.py [--workers N] [--base-url URL]
 """
 
 import argparse

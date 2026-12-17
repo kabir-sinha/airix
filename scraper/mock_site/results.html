@@ -1,204 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-<meta charset="UTF-8" />
-<title>SkyFare — Flight Results</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; }
-  header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 20px 32px; }
-  header h1 { font-size: 20px; font-weight: 700; }
-  .route-bar {
-    background: white; margin: -18px 32px 0; border-radius: 12px;
-    padding: 16px 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    display: flex; gap: 32px; font-size: 14px; position: relative; z-index: 2;
-  }
-  .route-bar div span { display: block; color: #64748b; font-size: 11px; text-transform: uppercase; }
-  .route-bar div strong { font-size: 16px; }
-  main { max-width: 820px; margin: 40px auto; padding: 0 24px 60px; display: flex; gap: 24px; }
-  .filters {
-    width: 200px; background: white; border-radius: 12px; padding: 18px;
-    height: fit-content; font-size: 13px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  }
-  .filters h3 { font-size: 13px; margin-bottom: 12px; color: #334155; }
-  .filters label { display: block; margin-bottom: 8px; color: #475569; cursor: pointer; }
-  .results-col { flex: 1; }
-  .sort-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 13px; color: #64748b; }
-  select#sort { padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; }
-  #loading { text-align: center; padding: 60px 0; color: #64748b; }
-  .spinner { width: 32px; height: 32px; border: 3px solid #e2e8f0; border-top-color: #2563eb; border-radius: 50%; margin: 0 auto 16px; animation: spin 0.8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .flight-card {
-    background: white; border-radius: 12px; padding: 18px 22px; margin-bottom: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #e2e8f0;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .airline-info { display: flex; align-items: center; gap: 14px; }
-  .airline-logo { width: 42px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 13px; flex-shrink: 0; }
-  .flight-times { font-size: 15px; font-weight: 600; color: #1e293b; margin-top: 2px; }
-  .flight-meta { font-size: 12px; color: #94a3b8; margin-top: 3px; }
-  .badges { display: flex; gap: 6px; margin-top: 6px; }
-  .badge { font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 600; }
-  .badge.nonstop { background: #dcfce7; color: #166534; }
-  .badge.stop { background: #fef3c7; color: #92400e; }
-  .badge.refundable { background: #dbeafe; color: #1e40af; }
-  .price-box { text-align: right; }
-  .price { font-size: 20px; font-weight: 700; color: #0f172a; }
-  .price-sub { font-size: 11px; color: #94a3b8; }
-  .seats-left { font-size: 11px; color: #dc2626; font-weight: 600; margin-top: 2px; }
-  .book-btn { margin-top: 6px; background: #2563eb; color: white; border: none; padding: 7px 18px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  #results.hidden { display: none; }
-  .no-results { text-align: center; padding: 40px; color: #94a3b8; }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+  <title>AIRIX Fare Lab · Results</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-<header><h1>SkyFare</h1></header>
-
-<div class="route-bar">
-  <div><span>From</span><strong id="from-label">—</strong></div>
-  <div><span>To</span><strong id="to-label">—</strong></div>
-  <div><span>Departure</span><strong id="date-label">—</strong></div>
-  <div><span>Results</span><strong id="count-label">—</strong></div>
-</div>
-
-<main>
-  <div class="filters">
-    <h3>Filters</h3>
-    <label><input type="checkbox" checked /> Non-stop</label>
-    <label><input type="checkbox" checked /> 1 Stop</label>
-    <label><input type="checkbox" checked /> Refundable</label>
-    <h3 style="margin-top:16px">Airlines</h3>
-    <label><input type="checkbox" checked /> IndiGo</label>
-    <label><input type="checkbox" checked /> Air India</label>
-    <label><input type="checkbox" checked /> Akasa Air</label>
-  </div>
-
-  <div class="results-col">
-    <div id="loading">
-      <div class="spinner"></div>
-      <p>Searching flights across airlines...</p>
-    </div>
-    <div id="results" class="hidden">
-      <div class="sort-bar">
-        <span id="count-text"></span>
-        <span>Sort by
-          <select id="sort">
-            <option value="price">Price (low to high)</option>
-            <option value="duration">Duration</option>
-            <option value="departure">Departure time</option>
-          </select>
-        </span>
+  <p class="banner" role="note">Test site for the AIRIX collector. Simulated fares. Not a booking service.</p>
+  <header class="top">
+    <a class="brand" id="home" href="index.html">AIRIX Fare Lab<small>Domestic fare search, simulated</small></a>
+    <a class="btn" id="modify" href="index.html">Modify search</a>
+  </header>
+  <main>
+    <div class="summary">
+      <div>
+        <h1 id="route-title">Flights</h1>
+        <p class="muted" id="route-sub"></p>
       </div>
-      <div id="flight-list"></div>
+      <p class="muted" id="count-text" role="status" aria-live="polite">Loading flights…</p>
     </div>
-  </div>
-</main>
 
-<script src="fares.js"></script>
-<script>
-  // Quotes come from fares.js, written by backend/generate_data.py: the same fare
-  // model, flights and seat availability as the demonstration data. asof is the
-  // collection date being simulated; the horizon is the departure date minus asof.
-  const params = new URLSearchParams(window.location.search);
-  const from = params.get("from") || "DEL";
-  const to = params.get("to") || "BOM";
-  const FARES = window.AIRIX_SITE_FARES || {};
-  const asof = params.get("asof") || Object.keys(FARES).sort()[0] || "";
-  const dateStr = params.get("date") || asof;
+    <nav aria-labelledby="strip-title">
+      <h2 class="strip-title" id="strip-title">Departure dates with fares</h2>
+      <div class="strip" id="strip"></div>
+    </nav>
 
-  const AIRPORT_NAMES = { DEL: "Delhi", BOM: "Mumbai", BLR: "Bengaluru", CCU: "Kolkata", HYD: "Hyderabad", MAA: "Chennai" };
-  document.getElementById("from-label").textContent = `${AIRPORT_NAMES[from] || from} (${from})`;
-  document.getElementById("to-label").textContent = `${AIRPORT_NAMES[to] || to} (${to})`;
-  document.getElementById("date-label").textContent = new Date(dateStr).toDateString();
+    <div class="layout">
+      <aside class="card" aria-label="Filters and sorting">
+        <label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="cheapest">Cheapest</option>
+          <option value="fastest">Fastest</option>
+          <option value="earliest">Earliest departure</option>
+        </select>
+        <fieldset style="margin-top:16px">
+          <legend>Departure time</legend>
+          <label class="check"><input type="checkbox" name="band" value="early" checked /> Before 09:00</label>
+          <label class="check"><input type="checkbox" name="band" value="day" checked /> 09:00 to 16:59</label>
+          <label class="check"><input type="checkbox" name="band" value="evening" checked /> 17:00 and later</label>
+        </fieldset>
+        <fieldset>
+          <legend>Carrier</legend>
+          <div id="carriers"></div>
+        </fieldset>
+      </aside>
 
-  const daysOut = Math.round((Date.parse(dateStr) - Date.parse(asof)) / 86400000);
-  const quotes = ((FARES[asof] || {})[`${from}-${to}`] || {})[String(daysOut)] || [];
-
-  const AIRLINE_STYLE = {
-    "IndiGo": { code: "6E", color: "#0e3a8a" },
-    "Air India": { code: "AI", color: "#c8102e" },
-    "Akasa Air": { code: "QP", color: "#e85d04" },
-  };
-
-  // Cosmetic details (times, duration) are fixed per flight code, so pages are reproducible.
-  function hash(text) {
-    let h = 0;
-    for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) % 100000;
-    return h;
-  }
-
-  function buildFlights() {
-    return quotes.map(([airline, flight, fare, soldOut]) => {
-      const h = hash(flight);
-      const style = AIRLINE_STYLE[airline] || { code: flight.slice(0, 2), color: "#334155" };
-      return {
-        airline, flight, fare, soldOut: soldOut === 1,
-        code: style.code, color: style.color,
-        dep: `${String(5 + (h % 18)).padStart(2, "0")}:${["00", "15", "30", "45"][h % 4]}`,
-        durationMin: 90 + (h % 40),
-      };
-    });
-  }
-
-  function formatDuration(min) {
-    return `${Math.floor(min / 60)}h ${min % 60}m`;
-  }
-
-  function addMinutes(time, min) {
-    const [h, m] = time.split(":").map(Number);
-    const total = h * 60 + m + min;
-    return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-  }
-
-  function renderFlights(flights) {
-    const list = document.getElementById("flight-list");
-    if (flights.length === 0) {
-      list.innerHTML = `<div class="no-results">No flights found for this route/date.</div>`;
-      return;
-    }
-    list.innerHTML = flights.map(f => `
-      <div class="flight-card" data-testid="flight-card">
-        <div class="airline-info">
-          <div class="airline-logo" style="background:${f.color}">${f.code}</div>
-          <div>
-            <div class="flight-times" data-testid="flight-times">${f.dep} → ${addMinutes(f.dep, f.durationMin)}</div>
-            <div class="flight-meta" data-testid="airline-name">${f.airline} · ${f.flight}</div>
-            <div class="badges">
-              <span class="badge nonstop">Non-stop</span>
-            </div>
-          </div>
+      <section aria-label="Flights">
+        <div id="loading" class="list" aria-hidden="true">
+          <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
         </div>
-        <div class="price-box">
-          <div class="price" data-testid="fare-price">₹${f.fare.toLocaleString("en-IN")}</div>
-          <div class="price-sub">${formatDuration(f.durationMin)} · per adult</div>
-          ${f.soldOut ? '<div class="seats-left" data-testid="sold-out">Sold out</div>' : ""}
-          <button class="book-btn">Select</button>
+        <div id="flight-list" class="list hidden"></div>
+        <div id="empty" class="card empty hidden">
+          <p style="font-size:20px;font-weight:600;margin:0">No flights match</p>
+          <p class="muted">Try another departure date above, or clear a filter.</p>
         </div>
-      </div>
-    `).join("");
-  }
-
-  let currentFlights = [];
-  document.getElementById("sort").addEventListener("change", (e) => {
-    const key = e.target.value;
-    const sorted = [...currentFlights];
-    if (key === "price") sorted.sort((a, b) => a.fare - b.fare);
-    if (key === "duration") sorted.sort((a, b) => a.durationMin - b.durationMin);
-    if (key === "departure") sorted.sort((a, b) => a.dep.localeCompare(b.dep));
-    renderFlights(sorted);
-  });
-
-  // A short load delay, as on a live site: the collector must wait for the results.
-  setTimeout(() => {
-    currentFlights = buildFlights().sort((a, b) => a.fare - b.fare);
-    renderFlights(currentFlights);
-    document.getElementById("count-label").textContent = `${currentFlights.length} flights`;
-    document.getElementById("count-text").textContent = `${currentFlights.length} flights found`;
-    document.getElementById("loading").style.display = "none";
-    document.getElementById("results").classList.remove("hidden");
-  }, 300);
-</script>
-
+      </section>
+    </div>
+  </main>
+  <footer>AIRIX Fare Lab · no bookings, no accounts, nothing collected</footer>
+  <script src="fares.js"></script>
+  <script src="results.js"></script>
 </body>
 </html>

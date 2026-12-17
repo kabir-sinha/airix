@@ -1,47 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-<meta charset="UTF-8" />
-<title>SkyFare — Search Flights</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; }
-  header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 24px 32px; }
-  header h1 { font-size: 22px; font-weight: 700; }
-  header p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
-  main { max-width: 640px; margin: 60px auto; padding: 0 24px; }
-  .card { background: white; border-radius: 14px; padding: 32px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-  .card h2 { font-size: 18px; margin-bottom: 20px; }
-  .row { display: flex; gap: 16px; margin-bottom: 16px; }
-  .field { flex: 1; }
-  label { display: block; font-size: 12px; color: #64748b; margin-bottom: 6px; font-weight: 600; }
-  select, input {
-    width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
-    border-radius: 8px; font-size: 14px; background: white;
-  }
-  button {
-    width: 100%; margin-top: 8px; background: #2563eb; color: white;
-    border: none; padding: 13px; border-radius: 8px; font-size: 15px;
-    font-weight: 600; cursor: pointer;
-  }
-  button:hover { background: #1d4ed8; }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+  <title>AIRIX Fare Lab · Search</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <p class="banner" role="note">Test site for the AIRIX collector. Simulated fares. Not a booking service.</p>
+  <header class="top">
+    <a class="brand" href="index.html">AIRIX Fare Lab<small>Domestic fare search, simulated</small></a>
+  </header>
+  <main>
+    <h1>Search fares</h1>
+    <p class="muted">One-way, economy, one adult. Fares are simulated for the collector's tests.</p>
 
-<header>
-  <h1>SkyFare</h1>
-  <p>Demo flight search site — for scraper testing only, not a real booking site</p>
-</header>
-
-<main>
-  <div class="card">
-    <h2>Search Flights</h2>
-    <form id="search-form">
-      <div class="row">
-        <div class="field">
-          <label for="from">FROM</label>
-          <select id="from" required>
+    <form id="search-form" class="card" action="results.html" method="get" novalidate>
+      <div class="form-grid">
+        <div>
+          <label for="from">From</label>
+          <select id="from" name="from" required>
             <option value="DEL">Delhi (DEL)</option>
             <option value="BOM">Mumbai (BOM)</option>
             <option value="BLR">Bengaluru (BLR)</option>
@@ -50,9 +29,10 @@
             <option value="MAA">Chennai (MAA)</option>
           </select>
         </div>
-        <div class="field">
-          <label for="to">TO</label>
-          <select id="to" required>
+        <button type="button" id="swap" class="btn swap" aria-label="Swap origin and destination">⇄</button>
+        <div>
+          <label for="to">To</label>
+          <select id="to" name="to" required>
             <option value="BOM">Mumbai (BOM)</option>
             <option value="DEL">Delhi (DEL)</option>
             <option value="BLR">Bengaluru (BLR)</option>
@@ -61,45 +41,19 @@
             <option value="MAA">Chennai (MAA)</option>
           </select>
         </div>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label for="date">DEPARTURE DATE</label>
-          <input type="date" id="date" required />
+        <div class="wide">
+          <label for="date">Departure date</label>
+          <input type="date" id="date" name="date" required />
+          <p id="date-help" class="muted" style="font-size:14px;margin:4px 0 0"></p>
         </div>
-        <div class="field">
-          <label for="pax">PASSENGERS</label>
-          <select id="pax">
-            <option>1 Adult</option>
-            <option>2 Adults</option>
-          </select>
+        <div class="wide">
+          <button type="submit" class="btn primary">Search flights</button>
         </div>
       </div>
-      <button type="submit">Search Flights</button>
     </form>
-  </div>
-</main>
-
-<script>
-  // asof: the collection date being simulated (the demonstration data run from
-  // 1 July to 31 August 2026). It is passed on to the results page unchanged.
-  const asof = new URLSearchParams(window.location.search).get("asof") || "2026-07-01";
-  const dateInput = document.getElementById("date");
-  const start = new Date(`${asof}T00:00:00Z`);
-  start.setUTCDate(start.getUTCDate() + 30);
-  dateInput.value = start.toISOString().split("T")[0];
-
-  document.getElementById("search-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const from = document.getElementById("from").value;
-    const to = document.getElementById("to").value;
-    const date = document.getElementById("date").value;
-    // URLSearchParams encodes every value; the path is fixed to results.html.
-    const url = new URL("results.html", window.location.href);
-    url.search = new URLSearchParams({ from, to, date, asof }).toString();
-    window.location.assign(url.href);
-  });
-</script>
-
+  </main>
+  <footer>AIRIX Fare Lab · no bookings, no accounts, nothing collected</footer>
+  <script src="fares.js"></script>
+  <script src="search.js"></script>
 </body>
 </html>

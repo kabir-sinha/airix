@@ -15,7 +15,7 @@ BACKEND = Path(__file__).resolve().parent
 SCRAPER = BACKEND.parent / "scraper"
 sys.path.insert(0, str(SCRAPER))
 
-import scrape_real_data as collector  # noqa: E402
+import collect_fare_lab as collector  # noqa: E402
 from source_gate import MOCK_SITE_DIR, SourceNotAllowed, check_source  # noqa: E402
 
 from clean_data import COLLECTOR_CHANNEL, clean, merge_collector  # noqa: E402
@@ -53,7 +53,7 @@ def test_the_bundled_site_is_allowed(url):
     "data:text/html,hello",
     "javascript:alert(1)",
     "file:///etc/hosts",
-    (SITE.parent / "scrape_real_data.py").as_uri(),
+    (SITE.parent / "collect_fare_lab.py").as_uri(),
     (SITE / ".." / "source_gate.py").as_uri(),
     "file://example.com" + str(SITE / "index.html"),
     "",

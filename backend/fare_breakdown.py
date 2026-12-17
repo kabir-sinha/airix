@@ -1,7 +1,7 @@
 """
 fare_breakdown.py
 Splits a total fare into its components, for generate_data.py and
-scraper/scrape_real_data.py.
+scraper/collect_fare_lab.py.
 
 The total fare is the price AIRIX indexes: the lowest bookable one-way
 economy fare including taxes and mandatory charges. It is made of

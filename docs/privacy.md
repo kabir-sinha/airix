@@ -14,7 +14,8 @@ AIRIX processes no personal data.
 ## What the software does not do
 
 - No accounts, sign-in, cookies or analytics.
-- No calls to third-party services at run time. Fonts are bundled at build time.
+- No calls to third-party services at run time. The dashboard uses the device's own fonts and downloads none. The official CPI file is fetched by hand with `backend/fetch_cpi_official.py`, never by the API or the site.
+- The published site on GitHub Pages is static, sets a Content-Security-Policy and makes no requests to other sites.
 - No access to live airline or travel-agency websites. The scraper runs against `scraper/mock_site/`.
 
 ## Repository safeguards

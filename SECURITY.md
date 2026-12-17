@@ -14,6 +14,8 @@ The latest release and the `main` branch receive security fixes.
 
 The API serves read-only GET endpoints and accepts browser requests from the local dashboard origin only. It is designed to run on the same machine as the dashboard.
 
+The published site (https://kabir-sinha.github.io/airix/) is a static build of the dashboard: it reads only the bundled snapshot, sets a Content-Security-Policy and makes no requests to other sites.
+
 ## Data handling
 
 - The repository holds no credentials, keys or personal data. A gitleaks job in CI and a local pre-commit check enforce this.

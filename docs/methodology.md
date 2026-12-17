@@ -161,4 +161,4 @@ Under the Bharatiya Vayuyan Niyam, 2026, Rule 192 (notified by the Ministry of C
 
 ## 11. Schedule
 
-`backend/pipeline.py` runs the seven stages once; `backend/scheduler.py` runs it daily at 02:00. Each run is stored as a dated snapshot, and the last stage writes the API responses and downloads to `frontend/public/snapshot/`, which the dashboard uses when the live API is unavailable.
+`backend/pipeline.py` runs the seven stages once; `backend/scheduler.py` runs it daily at 02:00. Each run is stored as a dated snapshot, and the last stage writes the API responses and downloads to `frontend/public/snapshot/`, which the dashboard uses when the live API is unavailable and which the static site on GitHub Pages reads alone.

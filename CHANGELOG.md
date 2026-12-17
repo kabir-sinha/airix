@@ -2,7 +2,7 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.4.0] — 2026-12-17
 
 ### Added
 - Official CPI Airfare index, All India (Base 2024 = 100, item 07.3.3.1.2.01) from MoSPI's eSankhyiki API, saved unchanged in `backend/data_official/` by `backend/fetch_cpi_official.py`, with its source in `SOURCE.md`.
@@ -12,7 +12,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `GET /api/cpi-comparison` reads the official file format (year, month, sector, index, inflation) and uses sector Combined for the series.
 
 ### Fixed
-- `GET /api/cpi-comparison` no longer returns error text: a file that cannot be used gives a fixed reason code and message, and the detail is logged on the server only.
+- `GET /api/cpi-comparison` no longer returns error text (code scanning alert 4): a file that cannot be used gives a fixed reason code and message, and the detail is logged on the server only.
+
+### Documentation
+- Docs brought in line with the code and the live site: dashboard README rewritten (pages, static build, browser tests), repository map, privacy, security scope and test count.
 
 ## [1.3.0] — 2026-12-17
 
@@ -87,4 +90,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Next.js 16.5.2, which includes the December 2026 security fixes; Python and npm dependencies audited clean.
 - API restricted to GET requests from the local dashboard origin, with route validation.
 
+[1.4.0]: https://github.com/kabir-sinha/airix/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/kabir-sinha/airix/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/kabir-sinha/airix/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/kabir-sinha/airix/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/kabir-sinha/airix/releases/tag/v1.0.0

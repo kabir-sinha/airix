@@ -37,6 +37,8 @@ Demonstration dataset: 62 collection days, 1 July to 31 August 2026; base 1–7 
 - **Weights** routes from one basket file, by default DGCA passenger traffic; any basket with the same columns replaces it in one command.
 - **Explains** each daily movement as route contributions in index points.
 - **Validates** the method with a recovery test, a 200-run method comparison and a formula sensitivity panel, and serves every result, with CSV and JSON downloads, through a FastAPI service.
+- **Shows** the official CPI Airfare index (Base 2024 = 100, MoSPI) on the Method page, on its own: Rural, Urban and Combined for the latest five months.
+- **Publishes** a static copy of the dashboard on GitHub Pages, built from the snapshot with no requests to other sites: https://kabir-sinha.github.io/airix/.
 
 ## How it works
 
@@ -107,18 +109,20 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>. Without the API, the dashboard shows the published snapshot.
+Open <http://localhost:3000>. Without the API, the dashboard shows the published snapshot. The static GitHub Pages build and the browser tests are described in [frontend/README.md](frontend/README.md).
 </details>
 
 ## Repository map
 
 ```
-backend/    pipeline, index maths, API, scheduler, filed-tariff adapter, tests, DGCA data, basket file
-frontend/   Next.js dashboard and published snapshot
-scraper/    collector, source gate and the bundled booking site
-docs/       methodology, problem-statement mapping, privacy, screenshots
-scripts/    privacy guard used by the git hooks and CI
-.githooks/  pre-commit, commit-msg and pre-push hooks
+backend/                 pipeline, index maths, API, scheduler, filed-tariff adapter, tests, DGCA data, basket file
+backend/data_official/   official CPI Airfare series, its fetch output and SOURCE.md
+frontend/                Next.js dashboard and published snapshot
+frontend/e2e/            browser tests of the static site
+scraper/                 collector, source gate and the bundled booking site
+docs/                    methodology, problem-statement mapping, privacy, screenshots
+scripts/                 privacy guard (git hooks and CI), static-site CSP placement and check
+.githooks/               pre-commit, commit-msg and pre-push hooks
 ```
 
 ## Privacy checks

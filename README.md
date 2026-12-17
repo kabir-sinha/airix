@@ -26,7 +26,7 @@ Demonstration dataset: 62 collection days, 1 July to 31 August 2026; base 1–7 
 | Quality split | Valid 42,672 (95.6 %), imputed 1,839, flagged 129, excluded 0 | `backend/fares_cleaned.csv` |
 | Index error against v1.0, 200 simulated runs | MAE 0.41 → 0.23 points; 0.61 → 0.25 with 20 % of T+1 and T+7 quotes missing | `backend/method_comparison.json` |
 | Revisions | None: every value is final when published (base week provisional until 7 July) | `backend/test_golden.py` |
-| Automated tests | 212 | `backend/test_*.py` |
+| Automated tests | 227 | `backend/test_*.py` |
 
 ## What it does
 

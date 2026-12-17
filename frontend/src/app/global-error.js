@@ -1,6 +1,7 @@
 "use client";
 
 import "./globals.css";
+import { BASE_PATH } from "@/lib/site";
 
 /** Shown when the whole site fails to load; replaces the root layout. */
 export default function GlobalError({ reset }) {
@@ -13,8 +14,7 @@ export default function GlobalError({ reset }) {
             <p className="t-16 muted mt-2">Something went wrong while loading the site. Trying again usually works.</p>
             <p className="mt-6 flex flex-wrap gap-4">
               <button type="button" className="btn" onClick={() => reset()}>Retry</button>
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-              <a href="/" className="btn">Go to the overview</a>
+              <a href={`${BASE_PATH}/`} className="btn">Go to the overview</a>
             </p>
           </section>
         </main>

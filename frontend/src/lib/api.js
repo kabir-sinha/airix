@@ -1,8 +1,12 @@
-// The API base URL is set once, here. Override it with NEXT_PUBLIC_API_URL.
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+import { BASE_PATH, PAGES } from "@/lib/site";
 
+// The API base URL, fixed at build time in next.config.mjs (override it with
+// NEXT_PUBLIC_API_URL). The static GitHub Pages build has no API and reads
+// only the snapshot.
+export const API_URL = process.env.AIRIX_API_URL;
+const SNAPSHOT_URL = `${BASE_PATH}/snapshot`;
 
-let usingSnapshot = false;
+let usingSnapshot = PAGES;
 const listeners = new Set();
 
 /** Calls `listener(true)` once any response on the page came from the published snapshot. */
@@ -28,7 +32,7 @@ export function snapshotName(path) {
 /** Link to a download (series or routes, by frequency, csv or json): the live API, or the snapshot copy. */
 export function downloadHref(dataset, freq, format, fromSnapshot) {
   const path = `/api/download/${dataset}?freq=${freq}&format=${format}`;
-  return fromSnapshot ? `/snapshot/${snapshotName(path)}` : `${API_URL}${path}`;
+  return PAGES || fromSnapshot ? `${SNAPSHOT_URL}/${snapshotName(path)}` : `${API_URL}${path}`;
 }
 
 /**
@@ -38,16 +42,18 @@ export function downloadHref(dataset, freq, format, fromSnapshot) {
  */
 export async function fetchJson(path) {
   let res = null;
-  try {
-    res = await fetch(`${API_URL}${path}`);
-  } catch {
-    res = null;
+  if (!PAGES) {
+    try {
+      res = await fetch(`${API_URL}${path}`);
+    } catch {
+      res = null;
+    }
   }
   if (res && res.ok) return res.json();
   if (res && res.status < 500) {
     throw new Error(`The AIRIX API returned ${res.status} for ${path}`);
   }
-  const snapshot = await fetch(`/snapshot/${snapshotName(path)}`);
+  const snapshot = await fetch(`${SNAPSHOT_URL}/${snapshotName(path)}`);
   if (!snapshot.ok) {
     throw new Error(`The live API is unavailable and the snapshot has no ${path}`);
   }

@@ -28,7 +28,7 @@ export default function Overview() {
   const [summary, contributions, heatmap, daily] = data;
   const latest = longDate(summary.latest_date);
   return (
-    <AppShell title="Overview" subtitle="How domestic airfares compare with the base week, 1–7 July 2026." stamp={`Latest day, ${latest}`}>
+    <AppShell title="Overview" subtitle="How domestic airfares compare with the base week, 1–7 July 2026.">
       <Lead summary={summary} />
       <Headline summary={summary} daily={daily} latest={latest} />
       <Trend />
@@ -73,7 +73,7 @@ function Headline({ summary, daily, latest }) {
           <tbody>
             {rows.map((r) => (
               <tr key={r.name}>
-                <th scope="row" style={{ color: "var(--text)", fontWeight: 400 }}>
+                <th scope="row" style={{ color: "var(--text)", fontWeight: 600 }}>
                   <span className="inline-flex items-center gap-1">{r.name}<InfoTip term={r.term} /></span>
                 </th>
                 <td className={`r num ${r.bold ? "font-semibold" : ""}`}>{indexValue(r.value)}</td>
@@ -261,7 +261,7 @@ function HowItWorks() {
 
 function OverviewSkeleton({ phase }) {
   return (
-    <AppShell title="Overview" subtitle="How domestic airfares compare with the base week, 1–7 July 2026." stamp=" ">
+    <AppShell title="Overview" subtitle="How domestic airfares compare with the base week, 1–7 July 2026.">
       <PageSkeleton phase={phase}>
         <div className="space-y-6">
           <Skeleton height={32} width="70%" />

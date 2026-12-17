@@ -1,9 +1,12 @@
 @import "tailwindcss";
 
 /*
- * AIRIX design tokens. Text colours meet WCAG 2.2 AA (4.5:1) on --bg,
- * --surface and --band; --input-border, --focus and --accent meet 3:1.
- * Rise and fall mark direction only, always with a sign and an arrow.
+ * AIRIX design tokens. WCAG 2.2 contrast, lowest value in either theme:
+ * text colours (text, muted, rise, fall, accent) at least 5.1:1 on --bg,
+ * --surface and --band, and 4.8:1 on the fullest heat-map tint;
+ * --input-border 3.4:1, --focus 5.2:1, --accent 8.1:1 and the status bars
+ * 3.0:1 against --surface and --band. Rise and fall mark direction only,
+ * always with a sign and an arrow.
  */
 :root {
   --bg: #ffffff;
@@ -37,7 +40,7 @@
   --band: #16202e;
   --hairline: #2a3445;
   --accent: #8db8ff;
-  --input-border: #5a657e;
+  --input-border: #68738c;
   --text: #e8ecf3;
   --muted: #9ba5b7;
   --rise: #f2a54a;

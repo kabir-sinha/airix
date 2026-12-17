@@ -2,7 +2,18 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] — 1.2.0
+## [1.3.0] — 2026-12-17
+
+### Added
+- Info boxes open after the pointer rests on the "i" button, or on a click; they stay open while the pointer is on them and close with Esc or a click elsewhere.
+
+### Changed
+- Official-statistics look: flat sections, a navy accent, numbered charts and tables with a Source line, and a headline table on the Overview.
+- System fonts instead of bundled web fonts.
+- Light theme by default; dark only when chosen.
+- Route pages are titled with an en dash and the city names, e.g. DEL–BOM, Delhi – Mumbai.
+
+## [1.2.0] — 2026-12-17
 
 ### Added
 - Filed-tariff adapter (`backend/adapters/filed_tariffs.py`): checks fares filed in a documented schema, rejects bad rows with reasons and adds the rest as quotes; `python pipeline.py --source filed-tariffs FILE`.

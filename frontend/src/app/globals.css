@@ -216,23 +216,103 @@
   }
 
 
+  /* Info box: a 24 x 24 button with a 16 px circled "i"; the box is fixed to the viewport. */
+  .info-tip {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  .info-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .info-btn:hover,
+  .info-btn[data-open="true"] {
+    color: var(--accent, var(--text));
+  }
+
+  .info-btn:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 0;
+  }
+
+  @media (pointer: coarse) {
+    .info-btn::after {
+      content: "";
+      position: absolute;
+      inset: -10px;
+    }
+  }
+
+  .info-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 12px;
+    line-height: 1;
+  }
+
   .popover {
-    position: absolute;
-    z-index: 30;
-    width: min(320px, calc(100vw - 32px));
+    position: fixed;
+    z-index: 50;
+    display: block;
+    width: min(320px, calc(100vw - 16px));
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--input-border);
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 12px 16px;
     font-size: 14px;
     line-height: 20px;
     font-weight: 400;
+    font-style: normal;
+    text-align: left;
     text-transform: none;
     letter-spacing: normal;
     white-space: normal;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
-    animation: fade-in var(--t-fast) var(--ease);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+    animation: fade-in 120ms var(--ease);
+  }
+
+  /* Hover bridge across the gap between the button and the box. */
+  .popover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 10px;
+  }
+
+  .popover[data-side="below"]::before {
+    top: -10px;
+  }
+
+  .popover[data-side="above"]::before {
+    bottom: -10px;
+  }
+
+  .popover-term {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
   }
 
   details > summary {

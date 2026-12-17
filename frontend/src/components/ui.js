@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { DEFINITION } from "@/lib/glossary";
 import { change as changeOf } from "@/lib/format";
 
@@ -13,10 +13,10 @@ export function Card({ title, term, subtitle, stamp, actions, children, classNam
         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div className="min-w-0">
             {title && (
-              <h2 className="t-20 font-semibold flex items-center gap-2">
-                {title}
+              <div className="flex items-center gap-1">
+                <h2 className="t-20 font-semibold">{title}</h2>
                 {term && <InfoTip term={term} />}
-              </h2>
+              </div>
             )}
             {subtitle && <p className="t-14 muted mt-1">{subtitle}</p>}
             {stamp && <p className="t-12 muted mt-1">{stamp}</p>}
@@ -29,44 +29,180 @@ export function Card({ title, term, subtitle, stamp, actions, children, classNam
   );
 }
 
-/** "i" button with a short definition and a link to the Glossary. Esc or a click outside closes it. */
+// Info box timing and placement (disclosure pattern).
+const OPEN_MS = 600; // a mouse resting on the button this long opens the box
+const CLOSE_MS = 300; // leaving a hover-opened box closes it after this long
+const GAP = 8; // between the button and the box
+const EDGE = 8; // the box keeps this far from the viewport edges
+
+/** Closes whichever box is open, so only one is open at a time; openId names its owner. */
+let closeCurrent = null;
+let openId = null;
+
+const isPointer = (e) => e.pointerType === "mouse" || e.pointerType === "pen";
+
+/**
+ * "i" button with a short definition and a link to the Glossary.
+ * Closed, hover (opened by a resting mouse) or pinned (opened by a click).
+ */
 export function InfoTip({ term }) {
   const entry = DEFINITION[term];
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState("closed");
   const id = useId();
+  const wrap = useRef(null);
+  const button = useRef(null);
   const box = useRef(null);
+  const openTimer = useRef(null);
+  const closeTimer = useRef(null);
+  const modeNow = useRef("closed");
+  const hovering = useRef(false);
+  const restAfterEsc = useRef(false);
+  const open = mode !== "closed";
+
+  useEffect(() => {
+    modeNow.current = mode;
+  }, [mode]);
+
+  const clearTimers = useCallback(() => {
+    clearTimeout(openTimer.current);
+    clearTimeout(closeTimer.current);
+  }, []);
+
+  const close = useCallback(() => {
+    clearTimers();
+    setMode("closed");
+    if (openId === id) {
+      closeCurrent = null;
+      openId = null;
+    }
+  }, [clearTimers, id]);
+
+  const show = useCallback((next) => {
+    clearTimers();
+    if (closeCurrent && openId !== id) closeCurrent();
+    closeCurrent = close;
+    openId = id;
+    setMode(next);
+  }, [clearTimers, close, id]);
+
+  useEffect(() => () => {
+    clearTimers();
+    if (openId === id) {
+      closeCurrent = null;
+      openId = null;
+    }
+  }, [clearTimers, id]);
+
+  // Place the box below the button (above if there is no room), clamped to the viewport.
+  const place = useCallback(() => {
+    const b = button.current;
+    const el = box.current;
+    if (!b || !el) return;
+    const r = b.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    if (r.bottom < 0 || r.top > vh) {
+      close();
+      return;
+    }
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const below = r.bottom + GAP + h <= vh - EDGE || r.top - GAP - h < EDGE;
+    el.style.left = `${Math.max(EDGE, Math.min(r.left, vw - EDGE - w))}px`;
+    el.style.top = `${below ? r.bottom + GAP : r.top - GAP - h}px`;
+    el.dataset.side = below ? "below" : "above";
+    el.style.visibility = "visible";
+  }, [close]);
+
+  useLayoutEffect(() => {
+    if (open) place();
+  }, [open, place]);
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    const onClick = (e) => box.current && !box.current.contains(e.target) && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onClick);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onClick);
+    let frame = 0;
+    const reposition = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
     };
-  }, [open]);
+    const onScroll = (e) => {
+      if (e.target === document || e.target === document.documentElement) reposition();
+      else if (!(box.current && box.current.contains(e.target))) close();
+    };
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      const focusInside = wrap.current && wrap.current.contains(document.activeElement);
+      restAfterEsc.current = hovering.current;
+      close();
+      if (focusInside) button.current?.focus();
+    };
+    const onPointerDown = (e) => {
+      if (wrap.current && !wrap.current.contains(e.target)) close();
+    };
+    const onBlur = () => {
+      if (modeNow.current === "hover") close();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", reposition);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [open, place, close]);
 
   if (!entry) return null;
+
+  const onPointerEnter = (e) => {
+    if (!isPointer(e)) return;
+    hovering.current = true;
+    if (restAfterEsc.current) return;
+    if (modeNow.current === "closed") {
+      clearTimeout(openTimer.current);
+      openTimer.current = setTimeout(() => show("hover"), OPEN_MS);
+    } else {
+      clearTimeout(closeTimer.current);
+    }
+  };
+  const onPointerLeave = (e) => {
+    if (!isPointer(e)) return;
+    hovering.current = false;
+    restAfterEsc.current = false;
+    clearTimeout(openTimer.current);
+    if (modeNow.current === "hover" && !(wrap.current && wrap.current.contains(document.activeElement))) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = setTimeout(close, CLOSE_MS);
+    }
+  };
+  const onBlurWithin = (e) => {
+    if (e.relatedTarget && wrap.current && !wrap.current.contains(e.relatedTarget)) close();
+  };
+
   return (
-    <span ref={box} className="relative inline-flex">
+    <span ref={wrap} className="info-tip" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onBlur={onBlurWithin}>
       <button
+        ref={button}
         type="button"
+        className="info-btn"
         aria-label={`What is ${entry.term}?`}
         aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen(!open)}
-        className="inline-flex items-center justify-center w-6 h-6 rounded-full border t-12 font-semibold"
-        style={{ borderColor: "var(--input-border)", color: "var(--muted)", background: "var(--surface)" }}
+        aria-controls={open ? id : undefined}
+        data-open={open ? "true" : undefined}
+        onClick={() => (modeNow.current === "pinned" ? close() : show("pinned"))}
       >
-        i
+        <span aria-hidden="true" className="info-glyph">i</span>
       </button>
       {open && (
-        <span id={id} role="dialog" aria-label={entry.term} className="popover left-0 top-8">
-          <strong className="block mb-1">{entry.term}</strong>
+        <span ref={box} id={id} className="popover" data-side="below" style={{ visibility: "hidden" }}>
+          <strong className="popover-term">{entry.term}</strong>
           {entry.text}{" "}
-          <Link href={`/glossary#${entry.id}`} className="underline">Glossary</Link>
+          <Link href={`/glossary#${entry.id}`} className="underline" onClick={close}>Glossary</Link>
         </span>
       )}
     </span>

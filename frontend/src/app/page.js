@@ -50,8 +50,8 @@ function Hero({ summary, latest }) {
     ? "Fares are at the base-week level"
     : `Fares are ${fixed(Math.abs(gap), 1)} % ${rounded > 0 ? "above" : "below"} the base week`;
   return (
-    <section className="card" aria-labelledby="hero-title">
-      <p id="hero-title" className="t-14 muted flex items-center gap-2">
+    <section className="card" aria-label="AIRIX-21">
+      <p className="t-14 muted flex items-center gap-2">
         AIRIX-21 <InfoTip term="airix-21" />
       </p>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-2 mt-2">

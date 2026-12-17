@@ -80,3 +80,26 @@ def test_text_or_blank_and_number_or_none():
     assert load_to_database.text_or_blank("Sold out") == "Sold out"
     assert load_to_database.number_or_none(math.nan) is None
     assert load_to_database.number_or_none(12) == 12.0
+
+
+def test_only_the_latest_three_runs_are_kept(outputs):
+    from database import KEEP_RUNS, RUN_TABLES
+    for _ in range(KEEP_RUNS + 2):
+        load_to_database.main()
+    session = SessionLocal()
+    try:
+        runs = [r.id for r in session.query(PipelineRun).order_by(PipelineRun.id).all()]
+        assert len(runs) == KEEP_RUNS == 3
+        assert runs == list(range(runs[0], runs[0] + 3))       # the latest three, in order
+        for model in RUN_TABLES:
+            stored = {rid for (rid,) in session.query(model.run_id).distinct()}
+            assert stored == set(runs), model.__tablename__
+    finally:
+        session.close()
+
+
+def test_every_run_id_column_is_indexed():
+    from database import Base
+    for table in Base.metadata.sorted_tables:
+        if "run_id" in table.columns:
+            assert any(list(ix.columns.keys())[0] == "run_id" for ix in table.indexes), table.name

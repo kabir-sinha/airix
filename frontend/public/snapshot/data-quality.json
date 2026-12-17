@@ -3,20 +3,44 @@
  "quality_pct": 95.6,
  "by_status": {
   "Valid": 42672,
-  "Imputed": 1839,
-  "Flagged": 129
+  "Flagged": 129,
+  "Imputed": 1839
  },
  "by_reason": {
-  "Sold out at collection time: imputed in the index": 1390,
   "Outlier: base-week fare unlike the item's other base-week fares (robust z beyond 5); imputed in the index": 72,
   "Missing fare: imputed in the index": 449,
+  "Sold out at collection time: imputed in the index": 1390,
   "Outlier: price change unlike the route's other items that day (robust z beyond 5); imputed in the index": 57
  },
  "by_route": {
-  "DEL-BOM": {
-   "Valid": 4309,
-   "Imputed": 147,
-   "Flagged": 8,
+  "BLR-HYD": {
+   "Valid": 4258,
+   "Imputed": 192,
+   "Flagged": 14,
+   "Excluded": 0
+  },
+  "BOM-BLR": {
+   "Valid": 4288,
+   "Imputed": 166,
+   "Flagged": 10,
+   "Excluded": 0
+  },
+  "BOM-HYD": {
+   "Valid": 4266,
+   "Imputed": 189,
+   "Flagged": 9,
+   "Excluded": 0
+  },
+  "BOM-MAA": {
+   "Valid": 4295,
+   "Imputed": 158,
+   "Flagged": 11,
+   "Excluded": 0
+  },
+  "CCU-BLR": {
+   "Valid": 4253,
+   "Imputed": 202,
+   "Flagged": 9,
    "Excluded": 0
   },
   "DEL-BLR": {
@@ -25,10 +49,10 @@
    "Flagged": 18,
    "Excluded": 0
   },
-  "BOM-BLR": {
-   "Valid": 4288,
-   "Imputed": 166,
-   "Flagged": 10,
+  "DEL-BOM": {
+   "Valid": 4309,
+   "Imputed": 147,
+   "Flagged": 8,
    "Excluded": 0
   },
   "DEL-CCU": {
@@ -43,34 +67,10 @@
    "Flagged": 18,
    "Excluded": 0
   },
-  "BOM-HYD": {
-   "Valid": 4266,
-   "Imputed": 189,
-   "Flagged": 9,
-   "Excluded": 0
-  },
-  "BLR-HYD": {
-   "Valid": 4258,
-   "Imputed": 192,
-   "Flagged": 14,
-   "Excluded": 0
-  },
   "DEL-MAA": {
    "Valid": 4248,
    "Imputed": 195,
    "Flagged": 21,
-   "Excluded": 0
-  },
-  "BOM-MAA": {
-   "Valid": 4295,
-   "Imputed": 158,
-   "Flagged": 11,
-   "Excluded": 0
-  },
-  "CCU-BLR": {
-   "Valid": 4253,
-   "Imputed": 202,
-   "Flagged": 9,
    "Excluded": 0
   }
  }

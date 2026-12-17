@@ -347,3 +347,31 @@ def test_cpi_comparison_shows_the_file_beside_airix_monthly_values(monkeypatch, 
     assert row["cpi_index"] == 181.0
     assert row["airix_21"] == round(all_india({"DEL-BOM": 101.9, "DEL-BLR": 99.1}), 2)
     assert body["source"] == "cpi.csv" and body["first_month"] == body["last_month"] == "2026-07"
+
+
+def test_root_lists_the_api():
+    body = client.get("/").json()
+    assert body["name"] == "AIRIX API" and body["version"] == "1.2.0"
+    assert "/api/summary" in body["endpoints"] and "/api/download/{dataset}" in body["endpoints"]
+    assert all(path.startswith("/api/") for path in body["endpoints"])
+
+
+def test_route_breakdown_adds_up_to_the_average_fare_shown():
+    body = client.get("/api/routes/DEL-BOM").json()
+    assert sum(body["fare_breakdown"].values()) == body["average_fare_t21"]
+    assert body["average_fare_t21"] == round((fare(4000, 21) + fare(4400, 21)) / 2)
+
+
+def test_breakdown_rounding_keeps_the_total():
+    # Floors 10 + 20 + 30 = 60; one rupee goes to the largest remainder (a or b, both 0.4).
+    parts = main.breakdown_to_total({"a": 10.4, "b": 20.45, "c": 30.15}, 61.0)
+    assert parts == {"a": 10, "b": 21, "c": 30}
+
+
+def test_route_details_in_bulk_match_the_single_route_endpoint():
+    bulk = client.get("/api/routes/details")
+    assert bulk.status_code == 200
+    rows = bulk.json()
+    assert [r["route"] for r in rows] == ["DEL-BLR", "DEL-BOM"]
+    for row in rows:
+        assert row == client.get(f"/api/routes/{row['route']}").json()

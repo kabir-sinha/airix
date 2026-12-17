@@ -15,11 +15,12 @@
  "premium_t21_pct": 22.2,
  "lead_time_elasticity": -0.191,
  "sold_out_rate_pct": 0.0,
+ "average_fare_t21": 4668.0,
  "fare_breakdown": {
-  "base_fare": 3648.0,
-  "fuel_surcharge": 405.0,
-  "gst": 203.0,
-  "airport_charges": 411.0
+  "base_fare": 3648,
+  "fuel_surcharge": 406,
+  "gst": 203,
+  "airport_charges": 411
  },
  "convenience_fee_avg": 342.0,
  "contribution_pp": 0.02,

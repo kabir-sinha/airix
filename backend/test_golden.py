@@ -212,5 +212,5 @@ def test_two_rebuilds_publish_byte_identical_files(run_dir, tmp_path):
         for stage in ("load_to_database.py", "export_snapshot.py"):
             subprocess.run([sys.executable, stage], cwd=work, env=env, check=True, capture_output=True)
         hashes.append({p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(snapshot.iterdir())})
-    assert len(hashes[0]) == 37
+    assert len(hashes[0]) == 38
     assert hashes[0] == hashes[1]

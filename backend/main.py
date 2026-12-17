@@ -61,7 +61,10 @@ METHOD = {
     "base_period": "1-7 July 2026 = 100",
 }
 
-app = FastAPI(title="AIRIX API")
+API_NAME = "AIRIX API"
+API_VERSION = "1.2.0"
+
+app = FastAPI(title=API_NAME, version=API_VERSION)
 
 app.add_middleware(
     CORSMiddleware,
@@ -69,6 +72,26 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=[],
 )
+
+
+def breakdown_to_total(means, total):
+    """
+    Average components rounded to whole rupees by the largest remainder, so
+    that they add up exactly to the rounded average fare.
+    """
+    floors = {k: int(np.floor(v)) for k, v in means.items()}
+    short = int(round(total)) - sum(floors.values())
+    for key in sorted(means, key=lambda k: means[k] - floors[k], reverse=True)[:max(short, 0)]:
+        floors[key] += 1
+    return floors
+
+
+@app.get("/")
+def get_index():
+    """A small index of the API: name, version and the GET endpoints."""
+    endpoints = sorted({route.path for route in app.routes
+                        if route.path.startswith("/api/") and "GET" in getattr(route, "methods", set())})
+    return {"name": API_NAME, "version": API_VERSION, "docs": "/docs", "endpoints": endpoints}
 
 
 def load_weights():
@@ -218,6 +241,12 @@ def get_routes():
         session.close()
 
 
+@app.get("/api/routes/details")
+def get_all_route_details():
+    """Every tracked route's detail (as /api/routes/{route}) in one response, ordered by route."""
+    return [get_route_detail(r["route"]) for r in sorted(get_routes(), key=lambda r: r["route"])]
+
+
 @app.get("/api/routes/{route}")
 def get_route_detail(route: str = PathParam(pattern=ROUTE_PATTERN)):
     session = SessionLocal()
@@ -258,7 +287,11 @@ def get_route_detail(route: str = PathParam(pattern=ROUTE_PATTERN)):
         lead = lead_time_measures(quotes)
 
         t21 = quotes[quotes["booking_horizon"] == "T+21"]
-        fare_breakdown = {field: rounded(t21[field].mean(), 0) if len(t21) else None for field in BREAKDOWN_FIELDS}
+        # Arithmetic averages of the T+21 quotes: each quote's components add up to its total fare,
+        # so the averages add up to the average fare, shown with it.
+        average_fare = float(t21["total_fare"].mean()) if len(t21) else None
+        fare_breakdown = (breakdown_to_total({f: float(t21[f].mean()) for f in BREAKDOWN_FIELDS}, average_fare)
+                          if len(t21) else dict.fromkeys(BREAKDOWN_FIELDS))
 
         sold_out = (
             session.query(SoldOutRate.sold_out_rate)
@@ -295,6 +328,7 @@ def get_route_detail(route: str = PathParam(pattern=ROUTE_PATTERN)):
             "premium_t21_pct": rounded(lead["premium_t21_pct"], 1),
             "lead_time_elasticity": rounded(lead["lead_time_elasticity"], 3),
             "sold_out_rate_pct": rounded(sold_out * 100 if sold_out is not None else None, 1),
+            "average_fare_t21": rounded(average_fare, 0),
             "fare_breakdown": fare_breakdown,
             "convenience_fee_avg": rounded(t21["convenience_fee"].mean(), 0) if len(t21) else None,
             "contribution_pp": this_contribution,

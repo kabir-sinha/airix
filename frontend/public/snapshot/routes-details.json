@@ -1,0 +1,312 @@
+[
+ {
+  "route": "BLR-HYD",
+  "current_index": 91.3,
+  "own_index_change": -1.18,
+  "latest_geomean_fare_t21": 4555.0,
+  "fare_by_horizon": {
+   "T+45": 3862.0,
+   "T+30": 4248.0,
+   "T+21": 4555.0,
+   "T+15": 4493.0,
+   "T+7": 5213.0,
+   "T+1": 7531.0
+  },
+  "premium_t1_pct": 90.7,
+  "premium_t21_pct": 17.1,
+  "lead_time_elasticity": -0.171,
+  "sold_out_rate_pct": 2.9,
+  "average_fare_t21": 4559.0,
+  "fare_breakdown": {
+   "base_fare": 3440,
+   "fuel_surcharge": 382,
+   "gst": 191,
+   "airport_charges": 546
+  },
+  "convenience_fee_avg": 342.0,
+  "contribution_pp": -0.08,
+  "contribution_rank": 3,
+  "total_routes": 10,
+  "basket_weight_pct": 6.4,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ {
+  "route": "BOM-BLR",
+  "current_index": 102.2,
+  "own_index_change": 0.4,
+  "latest_geomean_fare_t21": 4981.0,
+  "fare_by_horizon": {
+   "T+45": 4462.0,
+   "T+30": 4503.0,
+   "T+21": 4981.0,
+   "T+15": 5255.0,
+   "T+7": 5983.0,
+   "T+1": 8389.0
+  },
+  "premium_t1_pct": 84.2,
+  "premium_t21_pct": 9.6,
+  "lead_time_elasticity": -0.172,
+  "sold_out_rate_pct": 0.0,
+  "average_fare_t21": 5002.0,
+  "fare_breakdown": {
+   "base_fare": 3935,
+   "fuel_surcharge": 437,
+   "gst": 219,
+   "airport_charges": 411
+  },
+  "convenience_fee_avg": 325.0,
+  "contribution_pp": 0.05,
+  "contribution_rank": 6,
+  "total_routes": 10,
+  "basket_weight_pct": 12.8,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ {
+  "route": "BOM-HYD",
+  "current_index": 89.1,
+  "own_index_change": 0.46,
+  "latest_geomean_fare_t21": 4709.0,
+  "fare_by_horizon": {
+   "T+45": 4080.0,
+   "T+30": 4398.0,
+   "T+21": 4709.0,
+   "T+15": 4846.0,
+   "T+7": 5578.0,
+   "T+1": 7417.0
+  },
+  "premium_t1_pct": 82.5,
+  "premium_t21_pct": 17.0,
+  "lead_time_elasticity": -0.156,
+  "sold_out_rate_pct": 0.0,
+  "average_fare_t21": 4736.0,
+  "fare_breakdown": {
+   "base_fare": 3707,
+   "fuel_surcharge": 412,
+   "gst": 206,
+   "airport_charges": 411
+  },
+  "convenience_fee_avg": 317.0,
+  "contribution_pp": 0.03,
+  "contribution_rank": 8,
+  "total_routes": 10,
+  "basket_weight_pct": 6.6,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ {
+  "route": "BOM-MAA",
+  "current_index": 105.2,
+  "own_index_change": 0.29,
+  "latest_geomean_fare_t21": 4649.0,
+  "fare_by_horizon": {
+   "T+45": 3907.0,
+   "T+30": 4322.0,
+   "T+21": 4649.0,
+   "T+15": 4920.0,
+   "T+7": 5482.0,
+   "T+1": 8240.0
+  },
+  "premium_t1_pct": 109.8,
+  "premium_t21_pct": 22.2,
+  "lead_time_elasticity": -0.191,
+  "sold_out_rate_pct": 0.0,
+  "average_fare_t21": 4668.0,
+  "fare_breakdown": {
+   "base_fare": 3648,
+   "fuel_surcharge": 406,
+   "gst": 203,
+   "airport_charges": 411
+  },
+  "convenience_fee_avg": 342.0,
+  "contribution_pp": 0.02,
+  "contribution_rank": 9,
+  "total_routes": 10,
+  "basket_weight_pct": 6.8,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ {
+  "route": "CCU-BLR",
+  "current_index": 91.3,
+  "own_index_change": -1.03,
+  "latest_geomean_fare_t21": 2838.0,
+  "fare_by_horizon": {
+   "T+45": 2441.0,
+   "T+30": 2696.0,
+   "T+21": 2838.0,
+   "T+15": 2902.0,
+   "T+7": 3414.0,
+   "T+1": 4937.0
+  },
+  "premium_t1_pct": 101.6,
+  "premium_t21_pct": 13.6,
+  "lead_time_elasticity": -0.182,
+  "sold_out_rate_pct": 2.8,
+  "average_fare_t21": 2848.0,
+  "fare_breakdown": {
+   "base_fare": 2132,
+   "fuel_surcharge": 237,
+   "gst": 118,
+   "airport_charges": 361
+  },
+  "convenience_fee_avg": 325.0,
+  "contribution_pp": -0.06,
+  "contribution_rank": 4,
+  "total_routes": 10,
+  "basket_weight_pct": 6.2,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ {
+  "route": "DEL-BLR",
+  "current_index": 111.6,
+  "own_index_change": -1.05,
+  "latest_geomean_fare_t21": 5483.0,
+  "fare_by_horizon": {
+   "T+45": 4863.0,
+   "T+30": 5268.0,
+   "T+21": 5483.0,
+   "T+15": 5969.0,
+   "T+7": 6847.0,
+   "T+1": 8899.0
+  },
+  "premium_t1_pct": 85.0,
+  "premium_t21_pct": 8.8,
+  "lead_time_elasticity": -0.16,
+  "sold_out_rate_pct": 2.9,
+  "average_fare_t21": 5492.0,
+  "fare_breakdown": {
+   "base_fare": 4385,
+   "fuel_surcharge": 487,
+   "gst": 244,
+   "airport_charges": 376
+  },
+  "convenience_fee_avg": 333.0,
+  "contribution_pp": -0.16,
+  "contribution_rank": 2,
+  "total_routes": 10,
+  "basket_weight_pct": 15.1,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ {
+  "route": "DEL-BOM",
+  "current_index": 113.6,
+  "own_index_change": 0.25,
+  "latest_geomean_fare_t21": 4252.0,
+  "fare_by_horizon": {
+   "T+45": 3688.0,
+   "T+30": 3914.0,
+   "T+21": 4252.0,
+   "T+15": 4304.0,
+   "T+7": 5125.0,
+   "T+1": 7141.0
+  },
+  "premium_t1_pct": 98.2,
+  "premium_t21_pct": 18.0,
+  "lead_time_elasticity": -0.175,
+  "sold_out_rate_pct": 0.0,
+  "average_fare_t21": 4282.0,
+  "fare_breakdown": {
+   "base_fare": 3348,
+   "fuel_surcharge": 372,
+   "gst": 186,
+   "airport_charges": 376
+  },
+  "convenience_fee_avg": 317.0,
+  "contribution_pp": 0.05,
+  "contribution_rank": 5,
+  "total_routes": 10,
+  "basket_weight_pct": 21.0,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ {
+  "route": "DEL-CCU",
+  "current_index": 119.2,
+  "own_index_change": -0.01,
+  "latest_geomean_fare_t21": 6135.0,
+  "fare_by_horizon": {
+   "T+45": 5288.0,
+   "T+30": 5700.0,
+   "T+21": 6135.0,
+   "T+15": 6526.0,
+   "T+7": 7691.0,
+   "T+1": 10994.0
+  },
+  "premium_t1_pct": 104.8,
+  "premium_t21_pct": 14.6,
+  "lead_time_elasticity": -0.193,
+  "sold_out_rate_pct": 2.9,
+  "average_fare_t21": 6154.0,
+  "fare_breakdown": {
+   "base_fare": 4953,
+   "fuel_surcharge": 550,
+   "gst": 275,
+   "airport_charges": 376
+  },
+  "convenience_fee_avg": 325.0,
+  "contribution_pp": -0.0,
+  "contribution_rank": 10,
+  "total_routes": 10,
+  "basket_weight_pct": 8.9,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ {
+  "route": "DEL-HYD",
+  "current_index": 96.2,
+  "own_index_change": 1.95,
+  "latest_geomean_fare_t21": 5064.0,
+  "fare_by_horizon": {
+   "T+45": 4647.0,
+   "T+30": 4963.0,
+   "T+21": 5064.0,
+   "T+15": 5406.0,
+   "T+7": 6096.0,
+   "T+1": 8598.0
+  },
+  "premium_t1_pct": 91.2,
+  "premium_t21_pct": 10.4,
+  "lead_time_elasticity": -0.163,
+  "sold_out_rate_pct": 8.3,
+  "average_fare_t21": 5094.0,
+  "fare_breakdown": {
+   "base_fare": 4044,
+   "fuel_surcharge": 449,
+   "gst": 225,
+   "airport_charges": 376
+  },
+  "convenience_fee_avg": 333.0,
+  "contribution_pp": 0.19,
+  "contribution_rank": 1,
+  "total_routes": 10,
+  "basket_weight_pct": 9.5,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ },
+ {
+  "route": "DEL-MAA",
+  "current_index": 113.1,
+  "own_index_change": -0.59,
+  "latest_geomean_fare_t21": 5746.0,
+  "fare_by_horizon": {
+   "T+45": 5013.0,
+   "T+30": 5246.0,
+   "T+21": 5746.0,
+   "T+15": 6024.0,
+   "T+7": 6871.0,
+   "T+1": 9713.0
+  },
+  "premium_t1_pct": 94.1,
+  "premium_t21_pct": 12.4,
+  "lead_time_elasticity": -0.176,
+  "sold_out_rate_pct": 0.0,
+  "average_fare_t21": 5756.0,
+  "fare_breakdown": {
+   "base_fare": 4611,
+   "fuel_surcharge": 513,
+   "gst": 256,
+   "airport_charges": 376
+  },
+  "convenience_fee_avg": 332.0,
+  "contribution_pp": -0.04,
+  "contribution_rank": 7,
+  "total_routes": 10,
+  "basket_weight_pct": 6.6,
+  "weight_source": "DGCA city-pair traffic, November 2025 to October 2026"
+ }
+]

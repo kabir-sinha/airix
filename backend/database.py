@@ -8,7 +8,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime
+from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Index
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 HERE = Path(__file__).resolve().parent
@@ -33,9 +33,10 @@ class PipelineRun(Base):
 class RouteIndexSnapshot(Base):
     """Route-level index value for a specific route, in a specific run."""
     __tablename__ = "route_index_snapshots"
+    __table_args__ = (Index("ix_route_index_snapshots_run_route", "run_id", "route"),)
 
     id = Column(Integer, primary_key=True)
-    run_id = Column(Integer)
+    run_id = Column(Integer, index=True)
     route = Column(String, index=True)
     collection_round = Column(Integer)
     collection_date = Column(String)
@@ -47,7 +48,7 @@ class RouteContribution(Base):
     __tablename__ = "route_contributions"
 
     id = Column(Integer, primary_key=True)
-    run_id = Column(Integer)
+    run_id = Column(Integer, index=True)
     route = Column(String, index=True)
     contribution_pp = Column(Float)
 
@@ -55,9 +56,10 @@ class RouteContribution(Base):
 class PeriodIndex(Base):
     """Weekly or monthly value of a route index or of AIRIX (series "AIRIX"), in a specific run."""
     __tablename__ = "period_indices"
+    __table_args__ = (Index("ix_period_indices_run_freq", "run_id", "freq"),)
 
     id = Column(Integer, primary_key=True)
-    run_id = Column(Integer)
+    run_id = Column(Integer, index=True)
     freq = Column(String)
     period_start = Column(String)
     period_end = Column(String)
@@ -71,6 +73,7 @@ class IndexSeries(Base):
     by method (direct or short index) and frequency, in a specific run.
     """
     __tablename__ = "index_series"
+    __table_args__ = (Index("ix_index_series_run_index_freq", "run_id", "index_name", "freq"),)
 
     id = Column(Integer, primary_key=True)
     run_id = Column(Integer, index=True)
@@ -101,9 +104,10 @@ class DataVersion(Base):
 class SoldOutRate(Base):
     """Share of a route's recorded quotes that were sold out on one collection day, in a specific run."""
     __tablename__ = "sold_out_rates"
+    __table_args__ = (Index("ix_sold_out_rates_run_route", "run_id", "route"),)
 
     id = Column(Integer, primary_key=True)
-    run_id = Column(Integer)
+    run_id = Column(Integer, index=True)
     collection_round = Column(Integer)
     route = Column(String, index=True)
     sold_out_rate = Column(Float)
@@ -112,9 +116,10 @@ class SoldOutRate(Base):
 class FareObservation(Base):
     """Individual cleaned fare records, in a specific run."""
     __tablename__ = "fare_observations"
+    __table_args__ = (Index("ix_fare_observations_run_route_round", "run_id", "route", "collection_round"),)
 
     id = Column(Integer, primary_key=True)
-    run_id = Column(Integer)
+    run_id = Column(Integer, index=True)
     collection_round = Column(Integer, index=True)
     route = Column(String, index=True)
     airline = Column(String)
@@ -135,9 +140,17 @@ class FareObservation(Base):
     exclusion_reason = Column(String)
 
 
+RUN_TABLES = (RouteIndexSnapshot, RouteContribution, PeriodIndex, IndexSeries, DataVersion, SoldOutRate,
+              FareObservation)
+KEEP_RUNS = 3  # pipeline runs kept in the database; older runs are deleted
+
+
 def init_db():
-    """Creates all tables if they don't already exist."""
+    """Creates all tables and indexes that do not exist yet (indexes too on tables made earlier)."""
     Base.metadata.create_all(engine)
+    for table in Base.metadata.sorted_tables:
+        for index in table.indexes:
+            index.create(bind=engine, checkfirst=True)
     print(f"Database initialised: {engine.url.render_as_string(hide_password=True)}")
 
 

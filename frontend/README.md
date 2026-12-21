@@ -25,7 +25,7 @@ Open <http://localhost:3000>. The dashboard reads the API at `NEXT_PUBLIC_API_UR
 | `/routes/[route]` | One route, e.g. `/routes/DEL-BOM`: fare by booking window, fare breakdown and what moved it |
 | `/booking-window` | How fares change as departure approaches |
 | `/data-quality` | Cleaning audit trail: what was imputed, flagged or excluded, and why |
-| `/method` | Recovery test, sensitivity, method comparison and the official CPI Airfare table |
+| `/method` | Recovery test, sensitivity, method comparison, the official CPI Airfare table, basket and weights, and limitations |
 | `/data` | Downloads, monthly values and the data-version stamp |
 | `/glossary` | Terms used on the site |
 | `/about` | Problem statement, team, licence and accessibility |

@@ -21,12 +21,14 @@ Demonstration dataset: 62 collection days, 1 July to 31 August 2026; base 1–7 
 |---|---|---|
 | AIRIX-21, headline (T+21 quotes), 31 August 2026 | 106.7, +0.5 points on the day | `backend/airix_summary.txt` |
 | AIRIX composite (all six horizons), 31 August 2026 | 105.7, 0.0 points on the day | `backend/airix_summary.txt` |
-| Routes | 10 city pairs, weighted by DGCA passenger traffic | `backend/config/basket.csv` |
+| Routes | 10 city pairs among six metro hubs, 19.77 % of traffic in the bundled DGCA file, weighted by passengers | `backend/config/basket.csv` |
 | Quotes | 44,640: 22,320 in the panel and 22,320 from the collector, 720 matched items | `backend/fares_cleaned.csv` |
 | Quality split | Valid 42,672 (95.6 %), imputed 1,839, flagged 129, excluded 0 | `backend/fares_cleaned.csv` |
 | Index error against v1.0, 200 simulated runs | MAE 0.41 → 0.23 points; 0.61 → 0.25 with 20 % of T+1 and T+7 quotes missing | `backend/method_comparison.json` |
-| Revisions | None: every value is final when published (base week provisional until 7 July) | `backend/test_golden.py` |
-| Automated tests | 227 | `backend/test_*.py` |
+| Recovery test, AIRIX-21 headline, 62 days | MAE 0.43, RMSE 0.53, largest error 1.20, bias 0.21 points | `backend/recovery_test_summary.json` |
+| Recovery test, AIRIX composite, 62 days | MAE 0.14, RMSE 0.20, largest error 0.57, bias −0.03 points | `backend/recovery_test_summary.json` |
+| Revisions | Not revised as later data arrive, under a fixed method version and basket (base week provisional until 7 July) | `backend/test_golden.py` |
+| Automated tests | 240 | `backend/test_*.py` |
 
 ## What it does
 
@@ -62,7 +64,7 @@ The method, with formulas and file references, is in [docs/methodology.md](docs/
 |---|---|
 | Matched-item Jevons per route | Each item is compared with its own base price, so a change in the mix of quotes does not move the index, and a doubling and a halving of a fare offset exactly. MoSPI compiles CPI elementary indices with the Jevons formula ([MoSPI FAQ on the CPI 2024 series](https://www.mospi.gov.in/uploads/documents/documents/1770891066052-Annexure_V.pdf)). |
 | T+21 headline beside an all-horizon composite | The headline holds the advance-purchase window fixed; the composite keeps the whole lead-time range. |
-| Outlier check on past and same-day data | A later quote never changes an earlier status, so no published value is revised. |
+| Outlier check on past and same-day data | A later quote never changes an earlier status, so published values are not revised as later data arrive, under a fixed method version and basket. |
 | 7-day base period | One day's prices do not fix the level of the whole series. |
 | DGCA traffic weights in one replaceable basket file | Movements follow where passengers fly, and another basket needs no code change. |
 | Weekly and monthly values over complete periods, plus a chained short index | No partial period is published. |

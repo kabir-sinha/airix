@@ -129,12 +129,17 @@ def sensitivity_rows(name, base, relatives, route_ids, routes, weights):
 
 
 def lead_time_measures(latest):
-    """Lead-time curve, elasticity, premiums and the T+21 fare for one route on one day (Valid quotes)."""
+    """
+    Lead-time curve, elasticity, premiums and the T+21 fare for one route on
+    one day (Valid quotes). A premium pairs each quote with the T+45 quote of
+    the same airline, flight and channel, and pools the route's pairs into one
+    geometric mean of the fare ratios.
+    """
     days = latest["booking_horizon"].str.replace("T+", "", regex=False).astype(int)
     by_horizon = latest.groupby("booking_horizon")["total_fare"].apply(lambda f: float(np.exp(np.log(f).mean())))
-    # One item per flight and horizon, so a flight's quotes at two horizons pair exactly.
-    flight_key = ["airline", "flight"]
-    wide = latest.pivot_table(index=flight_key, columns="booking_horizon", values="total_fare", aggfunc="first")
+    # One quote per flight, channel and horizon, so the pairs do not depend on the order of the rows.
+    pair_key = ["airline", "flight", "channel"]
+    wide = latest.pivot(index=pair_key, columns="booking_horizon", values="total_fare").reindex(columns=HORIZON_ORDER)
 
     def premium(h):
         pairs = wide[[h, "T+45"]].dropna()

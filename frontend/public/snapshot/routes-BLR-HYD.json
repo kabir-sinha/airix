@@ -11,8 +11,8 @@
   "T+7": 5213.0,
   "T+1": 7531.0
  },
- "premium_t1_pct": 90.7,
- "premium_t21_pct": 17.1,
+ "premium_t1_pct": 100.7,
+ "premium_t21_pct": 18.7,
  "lead_time_elasticity": -0.171,
  "sold_out_rate_pct": 2.9,
  "average_fare_t21": 4559.0,

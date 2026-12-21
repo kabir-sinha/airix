@@ -17,6 +17,7 @@ client = TestClient(main.app)
 HORIZONS = [45, 30, 21, 15, 7, 1]
 WEIGHTS = {"DEL-BOM": 0.210238, "DEL-BLR": 0.150984}   # from config/basket.csv
 SHA = "ab" * 32
+BASKET_SHA = "cd" * 32
 
 # Route values of the seeded run: index -> freq -> [(start, end, method, {route: value})].
 SEEDED = {
@@ -84,7 +85,8 @@ def seed_database():
         PeriodIndex(run_id=run.id, freq="weekly", period_start="2026-07-06", period_end="2026-07-12", series="AIRIX", value=100.61),
         PeriodIndex(run_id=run.id, freq="weekly", period_start="2026-07-06", period_end="2026-07-12", series="DEL-BOM", value=101.234),
         SoldOutRate(run_id=run.id, collection_round=2, route="DEL-BOM", sold_out_rate=0.25),
-        DataVersion(run_id=run.id, data_as_of="2026-07-02", fares_cleaned_sha256=SHA, method_version="1.1"),
+        DataVersion(run_id=run.id, data_as_of="2026-07-02", fares_cleaned_sha256=SHA, basket_sha256=BASKET_SHA,
+                    method_version="1.1"),
         *seeded_series(run.id),
     ])
     # Round 1 is older and must not reach the route detail.
@@ -240,13 +242,16 @@ def test_download_json_matches_csv_and_carries_the_version_stamp():
     assert response.headers["content-type"].startswith("application/json")
     body = response.json()
     assert [{k: str(v) for k, v in row.items()} for row in body["rows"]] == csv_rows
-    assert body["data_version"] == {"data_as_of": "2026-07-02", "fares_cleaned_sha256": SHA, "method_version": "1.1"}
+    assert body["data_version"] == {"data_as_of": "2026-07-02", "fares_cleaned_sha256": SHA,
+                                    "basket_sha256": BASKET_SHA, "method_version": "1.1"}
+    assert client.get("/api/metadata").json()["data_version"] == body["data_version"]
 
 
 def test_download_csv_stamp_has_no_host_user_or_path():
     comments, _ = read_csv_download("/api/download/routes?freq=monthly&format=csv")
     stamp = comments[1]
-    assert stamp == f"# data_version: data_as_of=2026-07-02; fares_cleaned_sha256={SHA}; method_version=1.1"
+    assert stamp == (f"# data_version: data_as_of=2026-07-02; fares_cleaned_sha256={SHA}; "
+                     f"basket_sha256={BASKET_SHA}; method_version=1.1")
     text = "\n".join(comments)
     assert "/" not in text.replace("1-7 July 2026 = 100", "") and "\\" not in text
 

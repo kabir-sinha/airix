@@ -1,5 +1,7 @@
 import pytest
-from backtest_metrics import mean_absolute_error, root_mean_squared_error, mean_absolute_pct_error, mean_error
+from backtest_metrics import (
+    max_absolute_error, mean_absolute_error, mean_absolute_pct_error, mean_error, root_mean_squared_error,
+)
 
 
 def test_mean_absolute_error_perfect_match_is_zero():
@@ -33,3 +35,7 @@ def test_metrics_reject_empty_input():
 def test_mean_error_keeps_the_sign():
     # Errors -2 and +1: mean error -0.5, while MAE would be 1.5.
     assert mean_error([98, 101], [100, 100]) == pytest.approx(-0.5)
+
+
+def test_max_absolute_error_ignores_the_sign():
+    assert max_absolute_error([100, 98, 101], [101, 101, 100]) == 3

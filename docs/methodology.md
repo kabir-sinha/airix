@@ -11,7 +11,7 @@ The figures below come from the demonstration dataset: 62 collection days, 1 Jul
 
 ## 1. Basket
 
-Ten domestic city pairs: DEL-BOM, DEL-BLR, BOM-BLR, DEL-CCU, DEL-HYD, BOM-HYD, BLR-HYD, DEL-MAA, BOM-MAA and CCU-BLR, read with their weights from `backend/config/basket.csv` (section 5). On every route, 3 airlines with 2 flights each are quoted at 6 booking horizons: T+45, T+30, T+21, T+15, T+7 and T+1.
+Ten domestic city pairs among the six metro hubs (Delhi, Mumbai, Bengaluru, Hyderabad, Chennai and Kolkata): DEL-BOM, DEL-BLR, BOM-BLR, DEL-CCU, DEL-HYD, BOM-HYD, BLR-HYD, DEL-MAA, BOM-MAA and CCU-BLR, read with their weights from `backend/config/basket.csv` (section 5). On every route, 3 airlines with 2 flights each are quoted at 6 booking horizons: T+45, T+30, T+21, T+15, T+7 and T+1.
 
 ## 2. Price specification and collection
 
@@ -75,6 +75,10 @@ The file is checked before it is installed and again when the index is computed:
 
 **DGCA weights.** `backend/calculate_dgca_weights.py` sums DGCA passenger traffic in both directions for each city pair over November 2025 to October 2026 and divides by the basket total; Mumbai and Navi Mumbai both count towards Mumbai. Weights are rounded to 6 decimals by the largest remainder and sum to exactly 1. Passengers and weights are kept in `backend/route_weights.csv`.
 
+**Coverage.** The ten routes carry 19.77 % of passenger traffic in the bundled DGCA file for the weight window: 32,639,833 of 165,131,036 passengers, both directions, all city pairs in the file.
+
+**Timing.** Weights from November 2025 to October 2026 are retrospective for a July–August 2026 demonstration. A live deployment fixes the basket before the reference period. Section 9 gives the index with weights from July 2025 to June 2026 instead.
+
 | Route | Passengers | Weight |
 |---|---:|---:|
 | DEL-BOM | 6,862,123 | 0.210238 |
@@ -111,25 +115,34 @@ P̄ᵢ(m) is the geometric mean of item *i*'s daily prices (observed or imputed)
 
 With every item priced in both months, the chain and the direct index coincide; they differ when items leave or join. All values, by index, method, frequency and series, are in `backend/index_series.csv`.
 
-**Release calendar and revisions.** The pipeline runs daily at 02:00 and publishes the latest collection day; a weekly value once its Sunday is collected, a monthly value once its last day is collected. Every published value is final when published: quality checks use only past and same-day data, base prices are fixed once the base week is complete, imputation looks back only, and periods are complete. Values for 1–7 July 2026 are provisional until the base week is complete. A test reruns the pipeline on data cut at 31 July and at 15 August and checks that every earlier daily, weekly and monthly value (AIRIX, AIRIX-21, every route) is identical to the full run. A change of method changes the method version in the data-version stamp.
+**Release calendar and revisions.** The pipeline runs daily at 02:00 and publishes the latest collection day; a weekly value once its Sunday is collected, a monthly value once its last day is collected. Published values are not revised as later data arrive, under a fixed method version and basket: quality checks use only past and same-day data, base prices are fixed once the base week is complete, imputation looks back only, and periods are complete. Values for 1–7 July 2026 are provisional until the base week is complete. A test reruns the pipeline on data cut at 31 July and at 15 August and checks that every earlier daily, weekly and monthly value (AIRIX, AIRIX-21, every route) is identical to the full run. A change of method changes the method version in the data-version stamp, and a change of basket changes the basket's SHA-256.
 
 ## 7. Lead-time measures and sold-out rate
 
 On the latest collection day, for each route (`lead_time_measures` in `backend/calculate_index.py`):
 
 - **Lead-time elasticity:** the least-squares slope of log fare on log days to departure. −0.18 means a 1 % shorter lead time goes with a fare about 0.18 % higher. It runs from −0.193 (DEL-CCU) to −0.156 (BOM-HYD).
-- **Premiums over T+45:** for the same flights, the geometric mean of the T+1 (or T+21) to T+45 fare ratio, minus 1. The T+1 premium runs from 83 % to 110 %, the T+21 premium from 9 % to 22 %.
+- **Premiums over T+45:** each T+1 (or T+21) quote is paired with the T+45 quote of the same airline, flight and channel; the premium is the geometric mean of the fare ratios over all the route's pairs, minus 1. The T+1 premium runs from 80 % to 115 %, the T+21 premium from 13 % to 20 %.
 - **T+21 fare:** the geometric mean of the route's valid T+21 quotes.
 
 The daily sold-out rate is the share of a route's recorded quotes that were sold out (`GET /api/sold-out`); it averages 3.1 %.
 
 ## 8. Downloads
 
-`GET /api/download/series` (All-India) and `GET /api/download/routes` (route indices), with `freq` = `daily`, `weekly` or `monthly` and `format` = `csv` or `json`, return both indices and both monthly methods in long form: `index`, `method`, `freq`, `period_start`, `period_end`, `series`, `value` (6 decimals). Each carries a data-version stamp: the data as-of date, the SHA-256 of `backend/fares_cleaned.csv` and the method version (`1.1`), so rebuilding the same data gives byte-identical files. In CSV the stamp is in two leading `#` lines; in JSON it is the `data_version` object. The same files are in the published snapshot (`frontend/public/snapshot/download-*`).
+`GET /api/download/series` (All-India) and `GET /api/download/routes` (route indices), with `freq` = `daily`, `weekly` or `monthly` and `format` = `csv` or `json`, return both indices and both monthly methods in long form: `index`, `method`, `freq`, `period_start`, `period_end`, `series`, `value` (6 decimals). Each carries a data-version stamp: the data as-of date, the SHA-256 of `backend/fares_cleaned.csv`, the SHA-256 of the basket file `backend/config/basket.csv` and the method version (`1.1`), so rebuilding the same data with the same basket gives byte-identical files. In CSV the stamp is in two leading `#` lines; in JSON it is the `data_version` object. The same files are in the published snapshot (`frontend/public/snapshot/download-*`).
 
 ## 9. Validation
 
-**Recovery test.** `backend/backtest_index.py` compares the daily AIRIX with the simulated true index (data source `simulated_true_index`): each route's common price movement, base 1–7 July 2026 = 100, weighted like AIRIX. Over 62 days: MAE 0.14 points, RMSE 0.20 points, bias −0.03 points. A monthly external series can be passed with `--reference` and `--label` (columns `month` or `date`, `route` or `All-India`, `value`); both series are rebased to their first common month.
+**Recovery test.** `backend/backtest_index.py` compares the daily AIRIX with the simulated true index (data source `simulated_true_index`): each route's common price movement, base 1–7 July 2026 = 100, weighted like AIRIX. Over 62 days, in index points:
+
+| Index | MAE | RMSE | Largest error | Bias |
+|---|---:|---:|---:|---:|
+| AIRIX-21, headline (120 matched items) | 0.43 | 0.53 | 1.20 | 0.21 |
+| AIRIX, composite (720 matched items) | 0.14 | 0.20 | 0.57 | −0.03 |
+
+The headline uses the T+21 quotes only (120 matched items, the advance-purchase window of CPI 2024, section 3.9) for comparability; the composite uses all 720 for precision. The recovery test compares against the demonstration model's own true index.
+
+A monthly external series can be passed with `--reference` and `--label` (columns `month` or `date`, `route` or `All-India`, `value`); both series are rebased to their first common month.
 
 **Method comparison.** `backend/method_comparison.py` runs the panel model 200 times per scenario and scores the v1.0 method (one pooled base per route, sold-out and outlier quotes kept, rounding before aggregation) and the current method against the true AIRIX (`backend/method_comparison.json`):
 
@@ -150,8 +163,10 @@ Figures other than flag counts are in index points; day-to-day noise is the root
 | Dutot, basket weights | 106.83 | 105.71 |
 | Carli, basket weights | 106.83 | 105.80 |
 | Jevons, equal weights | 104.20 | 103.28 |
+| Jevons, weights from Jul 2025–Jun 2026 (available before the base week) | 106.51 | 105.49 |
+| Jevons, basket weights, without the collector channel | 106.79 | 105.67 |
 
-Dutot is the ratio of summed prices to summed base prices; Carli the arithmetic mean of relatives.
+Dutot is the ratio of summed prices to summed base prices; Carli the arithmetic mean of relatives. The July 2025 to June 2026 weights come from the same DGCA file by the same method. Without the collector channel, the quote statuses are kept and the imputation and indices are computed again from the panel's 360 items.
 
 **Official CPI series.** The Method page shows the official CPI (Base 2024 = 100) All India Airfare index (07.3.3.1.2.01) for the latest five months: Rural, Urban and Combined, with the Combined change on the previous month computed by AIRIX. The file in `backend/data_official/` is saved unchanged by `backend/fetch_cpi_official.py` (source in `SOURCE.md` there); the dashboard downloads nothing. AIRIX's figures are demonstration data, so the two are not compared as levels.
 
@@ -162,3 +177,10 @@ Under the Bharatiya Vayuyan Niyam, 2026, Rule 192 (notified by the Ministry of C
 ## 11. Schedule
 
 `backend/pipeline.py` runs the seven stages once; `backend/scheduler.py` runs it daily at 02:00. Each run is stored as a dated snapshot, and the last stage writes the API responses and downloads to `frontend/public/snapshot/`, which the dashboard uses when the live API is unavailable and which the static site on GitHub Pages reads alone.
+
+## 12. Limitations
+
+- The fares are demonstration data, not market prices.
+- The collector reads the same simulated prices as the panel, so it is not an independent source.
+- The recovery test is against the demonstration model's own true index, not an outside measure of airfares.
+- The weights are retrospective: their window (November 2025 to October 2026) ends after the period the index covers.

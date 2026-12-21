@@ -1,7 +1,9 @@
 """
 backtest_index.py
 Recovery test: compares the computed AIRIX with a reference series and
-reports MAE, RMSE, MAPE and bias (mean error), in index points.
+reports MAE, RMSE, the largest error, MAPE and bias (mean error), in index
+points. The daily test also scores AIRIX-21, the headline, against the same
+reference.
 
 Default reference: the simulated true index (true_index_daily.csv), the
 common price movement of each route in the demonstration data. Each route is
@@ -26,7 +28,9 @@ from pathlib import Path
 
 import pandas as pd
 from basket import load_weights
-from backtest_metrics import mean_absolute_error, mean_absolute_pct_error, mean_error, root_mean_squared_error
+from backtest_metrics import (
+    max_absolute_error, mean_absolute_error, mean_absolute_pct_error, mean_error, root_mean_squared_error,
+)
 from index_math import rebase, weighted_airix
 
 HERE = Path(__file__).resolve().parent
@@ -74,6 +78,25 @@ def monthly_airix():
     return {str(start)[:7]: value for start, value in zip(monthly["period_start"], monthly["value"])}
 
 
+def daily_airix_21():
+    """The daily All-India AIRIX-21 values, by collection round."""
+    series = pd.read_csv(HERE / "index_series.csv")
+    daily = series[(series["index"] == "AIRIX-21") & (series["method"] == "direct")
+                   & (series["freq"] == "daily") & (series["series"] == ALL_INDIA)]
+    rounds = pd.read_csv(HERE / "round_dates.csv").set_index("date")["collection_round"].to_dict()
+    return {rounds[day]: value for day, value in zip(daily["period_start"], daily["value"])}
+
+
+def error_metrics(computed, reference):
+    return {
+        "mae": round(mean_absolute_error(computed, reference), 4),
+        "rmse": round(root_mean_squared_error(computed, reference), 4),
+        "max_error": round(max_absolute_error(computed, reference), 4),
+        "mape_pct": round(mean_absolute_pct_error(computed, reference), 4),
+        "bias": round(mean_error(computed, reference), 4),
+    }
+
+
 def run_recovery_test(reference_path=None, source_label=DEFAULT_SOURCE):
     weights = load_weights()
     if reference_path is None:
@@ -101,11 +124,11 @@ def run_recovery_test(reference_path=None, source_label=DEFAULT_SOURCE):
         "data_source": source_label,
         "frequency": frequency,
         "periods_compared": len(common),
-        "mae": round(mean_absolute_error(computed_vals, reference_vals), 4),
-        "rmse": round(root_mean_squared_error(computed_vals, reference_vals), 4),
-        "mape_pct": round(mean_absolute_pct_error(computed_vals, reference_vals), 4),
-        "bias": round(mean_error(computed_vals, reference_vals), 4),
+        **error_metrics(computed_vals, reference_vals),
     }
+    if frequency == "daily":
+        headline = daily_airix_21()
+        metrics["airix_21"] = error_metrics([float(headline[p]) for p in common], reference_vals)
     period_col = "collection_round" if frequency == "daily" else "month"
     pd.DataFrame({
         period_col: common,
@@ -117,7 +140,9 @@ def run_recovery_test(reference_path=None, source_label=DEFAULT_SOURCE):
         f.write("\n")
 
     print(f"Recovery test ({source_label}, {frequency}): {len(common)} periods compared.")
-    print(f"MAE={metrics['mae']}  RMSE={metrics['rmse']}  MAPE={metrics['mape_pct']}%  bias={metrics['bias']}")
+    for name, m in [("AIRIX", metrics)] + ([("AIRIX-21", metrics["airix_21"])] if "airix_21" in metrics else []):
+        print(f"{name}: MAE={m['mae']}  RMSE={m['rmse']}  max={m['max_error']}  "
+              f"MAPE={m['mape_pct']}%  bias={m['bias']}")
     print("Saved: recovery_test_series.csv, recovery_test_summary.json")
     return metrics
 

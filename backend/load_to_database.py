@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
+from basket import BASKET_PATH
 from calculate_index import METHOD_VERSION
 from sqlalchemy import delete, insert, select, text
 
@@ -113,7 +114,8 @@ def main():
             for r in periods.to_dict(orient="records")
         ],
         DataVersion: [{"data_as_of": round_dates[last_round], "method_version": METHOD_VERSION,
-                       "fares_cleaned_sha256": file_sha256(HERE / "fares_cleaned.csv")}],
+                       "fares_cleaned_sha256": file_sha256(HERE / "fares_cleaned.csv"),
+                       "basket_sha256": file_sha256(BASKET_PATH)}],
         IndexSeries: [
             {"index_name": r["index"], "method": r["method"], "freq": r["freq"], "period_start": str(r["period_start"]),
              "period_end": str(r["period_end"]), "series": r["series"], "value": float(r["value"])}

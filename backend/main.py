@@ -136,14 +136,14 @@ def series_values(session, run_id, index_name, method, freq, series=ALL_INDIA):
 def data_version(session, run_id):
     """
     The run's data-version stamp: data as-of date (last collection day),
-    SHA-256 of fares_cleaned.csv and method version. Rebuilding the same data
-    gives the same stamp.
+    SHA-256 of fares_cleaned.csv and of the basket file, and method version.
+    Rebuilding the same data with the same basket gives the same stamp.
     """
     stamp = session.query(DataVersion).filter(DataVersion.run_id == run_id).first()
     if not stamp:
         raise HTTPException(status_code=404, detail="No data version for the latest run. Run load_to_database.py.")
     return {"data_as_of": stamp.data_as_of, "fares_cleaned_sha256": stamp.fares_cleaned_sha256,
-            "method_version": stamp.method_version}
+            "basket_sha256": stamp.basket_sha256, "method_version": stamp.method_version}
 
 
 def check_freq(freq):
@@ -408,7 +408,7 @@ def get_data_quality():
 
 @app.get("/api/backtest")
 def get_backtest():
-    """Recovery test results (backtest_index.py)."""
+    """Recovery test results (backtest_index.py): the composite's errors, AIRIX-21's under airix_21, and the series."""
     summary_path = DATA_DIR / "recovery_test_summary.json"
     series_path = DATA_DIR / "recovery_test_series.csv"
     if not summary_path.exists() or not series_path.exists():
@@ -452,8 +452,9 @@ def get_heatmap(freq: str = "weekly"):
 def get_sensitivity():
     """
     Latest AIRIX-21 and AIRIX under the Jevons, Dutot and Carli elementary
-    formulas with the basket weights, and under Jevons with equal weights;
-    with the method comparison over simulated runs (method_comparison.json).
+    formulas with the basket weights, and under Jevons with equal weights,
+    with DGCA weights from before the base week and without the collector's
+    quotes; with the method comparison over simulated runs (method_comparison.json).
     """
     path = DATA_DIR / "sensitivity.json"
     if not path.exists():
@@ -540,7 +541,8 @@ def download_body(dataset, freq, fmt):
     out = io.StringIO()
     out.write(f"# AIRIX {dataset}, {freq}; base period {METHOD['base_period']}\n")
     out.write(f"# data_version: data_as_of={version['data_as_of']}; "
-              f"fares_cleaned_sha256={version['fares_cleaned_sha256']}; method_version={version['method_version']}\n")
+              f"fares_cleaned_sha256={version['fares_cleaned_sha256']}; "
+              f"basket_sha256={version['basket_sha256']}; method_version={version['method_version']}\n")
     writer = csv.DictWriter(out, fieldnames=DOWNLOAD_COLUMNS, lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
@@ -552,7 +554,8 @@ def get_download(dataset: str, freq: str = "daily", format: str = "csv"):
     """
     All-India values (dataset series) or route indices (dataset routes) of
     AIRIX-21 and AIRIX, by frequency, as CSV or JSON, with the data-version
-    stamp: data as-of date, SHA-256 of fares_cleaned.csv and method version.
+    stamp: data as-of date, SHA-256 of fares_cleaned.csv and of the basket
+    file, and method version.
     """
     body, media_type = download_body(dataset, freq, format)
     filename = f"airix-{dataset}-{freq}.{format}"

@@ -1,5 +1,5 @@
 # AIRIX routes, monthly; base period 1-7 July 2026 = 100
-# data_version: data_as_of=2026-08-31; fares_cleaned_sha256=1c7fd0b3238295607b4180f36cac22d99bf5dd4ed1cdacd6682921bae0ecfc7d; method_version=1.1
+# data_version: data_as_of=2026-08-31; fares_cleaned_sha256=1c7fd0b3238295607b4180f36cac22d99bf5dd4ed1cdacd6682921bae0ecfc7d; basket_sha256=f758d38bdf44faf034ca33543ce15020a37d1b4ee6bf8b285da935f7e7c8174f; method_version=1.1
 index,method,freq,period_start,period_end,series,value
 AIRIX-21,direct,monthly,2026-07-01,2026-07-31,BLR-HYD,97.832712
 AIRIX-21,direct,monthly,2026-07-01,2026-07-31,BOM-BLR,101.259822

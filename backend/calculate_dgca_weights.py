@@ -63,6 +63,24 @@ def route_traffic(recent, code_a, code_b):
     return float(recent.loc[mask, "total_pax"].sum())
 
 
+def coverage_pct(recent, traffic):
+    """Share of all passengers in the window, on every city pair in the file, that fly the given routes, in %."""
+    return sum(traffic.values()) / float(recent["total_pax"].sum()) * 100
+
+
+def basket_weights(routes, start, end):
+    """
+    DGCA weights of the given routes over another window, by the same method.
+    None when a route is not between the cities named above or has no traffic.
+    """
+    pairs = {route: route.split("-") for route in routes}
+    if any(code not in CITY_NAMES for pair in pairs.values() for code in pair):
+        return None
+    recent = window_traffic(pd.read_csv(HERE / "dgca_data" / "city_traffic.csv"), start, end)
+    traffic = {route: route_traffic(recent, a, b) for route, (a, b) in pairs.items()}
+    return normalise_weights(traffic) if min(traffic.values()) > 0 else None
+
+
 def main():
     df = pd.read_csv(HERE / "dgca_data" / "city_traffic.csv")
     recent = window_traffic(df)
@@ -72,6 +90,8 @@ def main():
     if min(traffic.values()) <= 0:
         raise SystemExit("a basket route has no traffic in the window; check the city names")
     weights = normalise_weights(traffic)
+    print(f"The routes carry {int(sum(traffic.values())):,} of {int(recent['total_pax'].sum()):,} passengers "
+          f"in the window ({coverage_pct(recent, traffic):.2f} %).")
 
     out = pd.DataFrame([
         {"route": route, "passengers": int(traffic[route]), "weight": weights[route]}

@@ -153,7 +153,7 @@ function Contributions({ rows, latest }) {
   const sorted = [...rows].sort((a, b) => b.contribution_pp - a.contribution_pp);
   const max = Math.max(...sorted.map((r) => Math.abs(r.contribution_pp)), 0.01);
   return (
-    <Card title="Chart 2. What moved the composite" stamp={`Latest day, ${latest}`} source={withWeights()}
+    <Card title="Chart 2. What moved the composite (all booking windows)" stamp={`Latest day, ${latest}`} source={withWeights()}
       subtitle="Each route's contribution to the day's change in the composite, in index points. It is the day's change, not the route's level.">
       <ul className="space-y-2" aria-label="Contribution by route">
         {sorted.map((r) => {
@@ -176,6 +176,7 @@ function Contributions({ rows, latest }) {
         })}
       </ul>
       <p className="t-12 muted mt-4 flex justify-between"><span>◀ pulled the composite down</span><span>pushed it up ▶</span></p>
+      <p className="t-13 muted mt-3">AIRIX-21 moves on T+21 quotes only, so its change on the day can differ.</p>
     </Card>
   );
 }
@@ -236,7 +237,7 @@ const STEPS = [
   ["Check", "Each quote is kept, filled in or replaced, with a reason; implausible fares are judged on past and same-day data only."],
   ["Index", "Each flight is compared with its own base-week fare; the route index is the geometric mean (Jevons)."],
   ["Weight", "Routes are weighted by DGCA passenger traffic into the all-India figure."],
-  ["Publish", "Daily, weekly and monthly values, final when published, with downloads and a data stamp."],
+  ["Publish", "Daily, weekly and monthly values, not revised as later data arrive, under a fixed method version and basket."],
 ];
 
 function HowItWorks() {

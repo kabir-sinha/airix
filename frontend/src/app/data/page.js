@@ -83,16 +83,18 @@ export default function DataPage() {
               </tbody>
             </table>
           </div>
-          <p className="t-12 muted mt-4">Every published value is final: later data never change it.</p>
+          <p className="t-12 muted mt-4">Published values are not revised as later data arrive, under a fixed method version and basket.</p>
         </Card>
       </div>
 
-      <Card title="Which data you have" subtitle="Every download carries this stamp; the same data always give the same stamp.">
+      <Card title="Which data you have" subtitle="Every download carries this stamp; the same quotes and basket always give the same stamp.">
         <dl className="grid gap-4 sm:grid-cols-[200px_1fr] t-14">
           <dt className="muted">Data up to</dt><dd>{longDate(v.data_as_of)}</dd>
           <dt className="muted">Method version</dt><dd>{v.method_version}</dd>
           <dt className="muted">Fingerprint of the cleaned quotes</dt>
           <dd><span className="code">{v.fares_cleaned_sha256}</span><span className="block t-12 muted">SHA-256 of fares_cleaned.csv</span></dd>
+          <dt className="muted">Fingerprint of the basket</dt>
+          <dd><span className="code">{v.basket_sha256 ?? "Not recorded"}</span><span className="block t-12 muted">SHA-256 of basket.csv, the routes and weights</span></dd>
           <dt className="muted">Classification</dt>
           <dd>COICOP 2018 {meta.classification.item_code} {meta.classification.item}, under {meta.classification.class_code} {meta.classification.class}</dd>
           <dt className="muted flex items-center gap-2">Base period <InfoTip term="base-period" /></dt><dd>1–7 July 2026 = 100</dd>

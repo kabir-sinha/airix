@@ -8,7 +8,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Index
+from sqlalchemy import create_engine, inspect, text, Column, Integer, String, Float, DateTime, Index
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 HERE = Path(__file__).resolve().parent
@@ -90,7 +90,8 @@ class DataVersion(Base):
     """
     Version stamp of a run's data, the same for every build of the same data:
     the data as-of date (last collection day), the SHA-256 of
-    fares_cleaned.csv and the method version. No time, host, user or path.
+    fares_cleaned.csv and of the basket file, and the method version. No time,
+    host, user or path.
     """
     __tablename__ = "data_stamps"
 
@@ -98,6 +99,7 @@ class DataVersion(Base):
     run_id = Column(Integer, index=True)
     data_as_of = Column(String)
     fares_cleaned_sha256 = Column(String)
+    basket_sha256 = Column(String)
     method_version = Column(String)
 
 
@@ -146,8 +148,11 @@ KEEP_RUNS = 3  # pipeline runs kept in the database; older runs are deleted
 
 
 def init_db():
-    """Creates all tables and indexes that do not exist yet (indexes too on tables made earlier)."""
+    """Creates all tables, columns and indexes that do not exist yet (columns and indexes too on tables made earlier)."""
     Base.metadata.create_all(engine)
+    if "basket_sha256" not in {c["name"] for c in inspect(engine).get_columns(DataVersion.__tablename__)}:
+        with engine.begin() as connection:
+            connection.execute(text(f"ALTER TABLE {DataVersion.__tablename__} ADD COLUMN basket_sha256 VARCHAR"))
     for table in Base.metadata.sorted_tables:
         for index in table.indexes:
             index.create(bind=engine, checkfirst=True)

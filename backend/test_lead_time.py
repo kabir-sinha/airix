@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from calculate_index import lead_time_measures
+from calculate_dgca_weights import basket_weights
 
 
 BACKEND = Path(__file__).resolve().parent
@@ -60,3 +61,9 @@ def test_a_horizon_with_no_quotes_has_no_premium():
     only = quotes()
     measures = lead_time_measures(only[only["booking_horizon"] != "T+21"])
     assert math.isnan(measures["premium_t21_pct"]) and not math.isnan(measures["premium_t1_pct"])
+
+
+def test_prior_weights_need_dgca_city_pairs():
+    weights = basket_weights(["DEL-BOM", "BOM-BLR"], "2025-07", "2026-06")
+    assert sum(weights.values()) == pytest.approx(1) and weights["DEL-BOM"] > weights["BOM-BLR"]
+    assert basket_weights(["DEL-BOM", "GOI-BOM"], "2025-07", "2026-06") is None

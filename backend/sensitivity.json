@@ -5,49 +5,85 @@
       "index": "AIRIX-21",
       "formula": "Jevons",
       "weights": "basket",
+      "channels": "all",
       "value": 106.6685
     },
     {
       "index": "AIRIX-21",
       "formula": "Dutot",
       "weights": "basket",
+      "channels": "all",
       "value": 106.8329
     },
     {
       "index": "AIRIX-21",
       "formula": "Carli",
       "weights": "basket",
+      "channels": "all",
       "value": 106.8321
     },
     {
       "index": "AIRIX-21",
       "formula": "Jevons",
       "weights": "equal",
+      "channels": "all",
       "value": 104.203
+    },
+    {
+      "index": "AIRIX-21",
+      "formula": "Jevons",
+      "weights": "DGCA, July 2025 to June 2026",
+      "channels": "all",
+      "value": 106.5091
+    },
+    {
+      "index": "AIRIX-21",
+      "formula": "Jevons",
+      "weights": "basket",
+      "channels": "without collector",
+      "value": 106.7885
     },
     {
       "index": "AIRIX",
       "formula": "Jevons",
       "weights": "basket",
+      "channels": "all",
       "value": 105.6527
     },
     {
       "index": "AIRIX",
       "formula": "Dutot",
       "weights": "basket",
+      "channels": "all",
       "value": 105.7102
     },
     {
       "index": "AIRIX",
       "formula": "Carli",
       "weights": "basket",
+      "channels": "all",
       "value": 105.7979
     },
     {
       "index": "AIRIX",
       "formula": "Jevons",
       "weights": "equal",
+      "channels": "all",
       "value": 103.2769
+    },
+    {
+      "index": "AIRIX",
+      "formula": "Jevons",
+      "weights": "DGCA, July 2025 to June 2026",
+      "channels": "all",
+      "value": 105.4913
+    },
+    {
+      "index": "AIRIX",
+      "formula": "Jevons",
+      "weights": "basket",
+      "channels": "without collector",
+      "value": 105.6674
     }
   ]
 }

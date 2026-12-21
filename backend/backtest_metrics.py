@@ -31,6 +31,11 @@ def mean_absolute_pct_error(computed, reference):
     return sum(errors) / len(errors) * 100
 
 
+def max_absolute_error(computed, reference):
+    _check_inputs(computed, reference)
+    return max(abs(c - r) for c, r in zip(computed, reference))
+
+
 def mean_error(computed, reference):
     """Average signed error: negative when the computed index runs below the reference."""
     _check_inputs(computed, reference)

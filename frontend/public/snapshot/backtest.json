@@ -6,8 +6,16 @@
   "periods_compared": 62,
   "mae": 0.1435,
   "rmse": 0.1971,
+  "max_error": 0.5687,
   "mape_pct": 0.1402,
-  "bias": -0.0275
+  "bias": -0.0275,
+  "airix_21": {
+   "mae": 0.4287,
+   "rmse": 0.5258,
+   "max_error": 1.2027,
+   "mape_pct": 0.4175,
+   "bias": 0.2149
+  }
  },
  "series": [
   {

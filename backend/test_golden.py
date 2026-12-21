@@ -72,6 +72,19 @@ def test_recovery_test_metrics(run_dir):
     assert metrics["mae"] == pytest.approx(0.1435, abs=1e-4)
     assert metrics["rmse"] == pytest.approx(0.1971, abs=1e-4)
     assert metrics["bias"] == pytest.approx(-0.0275, abs=1e-4)
+    assert metrics["max_error"] == pytest.approx(0.5687, abs=1e-4)
+
+
+def test_recovery_test_scores_the_headline_too(run_dir):
+    headline = json.loads((run_dir / "recovery_test_summary.json").read_text())["airix_21"]
+    assert headline["mae"] == pytest.approx(0.4287, abs=1e-4)
+    assert headline["rmse"] == pytest.approx(0.5258, abs=1e-4)
+    assert headline["max_error"] == pytest.approx(1.2027, abs=1e-4)
+    assert headline["bias"] == pytest.approx(0.2149, abs=1e-4)
+    # The same figures from the published files.
+    reference = pd.read_csv(run_dir / "recovery_test_series.csv")["reference_airix"].to_numpy()
+    published = all_india(pd.read_csv(run_dir / "index_series.csv"), "AIRIX-21").to_numpy()
+    assert np.abs(published - reference).mean() == pytest.approx(headline["mae"], abs=1e-4)
 
 
 def test_dgca_weights(run_dir):
@@ -79,6 +92,29 @@ def test_dgca_weights(run_dir):
     assert weights["DEL-BOM"] == 0.210238
     assert weights["DEL-BLR"] == 0.150984
     assert sum(Decimal(str(w)) for w in weights) == Decimal("1")
+
+
+def test_basket_share_of_dgca_traffic(run_dir):
+    """The figure given in docs/methodology.md and on the Method page."""
+    from calculate_dgca_weights import coverage_pct, window_traffic
+
+    traffic = pd.read_csv(run_dir / "route_weights.csv").set_index("route")["passengers"].to_dict()
+    recent = window_traffic(pd.read_csv(run_dir / "dgca_data" / "city_traffic.csv"))
+    assert sum(traffic.values()) == 32_639_833
+    assert recent["total_pax"].sum() == 165_131_036
+    assert round(coverage_pct(recent, traffic), 2) == 19.77
+
+
+def test_sensitivity_variants(run_dir):
+    rows = json.loads((run_dir / "sensitivity.json").read_text())["rows"]
+    value = {(r["index"], r["formula"], r["weights"], r["channels"]): r["value"] for r in rows}
+    assert len(value) == len(rows) == 12
+    assert value["AIRIX-21", "Jevons", "basket", "all"] == 106.6685
+    assert value["AIRIX", "Jevons", "basket", "all"] == 105.6527
+    for index_name in ("AIRIX-21", "AIRIX"):
+        published = value[index_name, "Jevons", "basket", "all"]
+        assert value[index_name, "Jevons", "DGCA, July 2025 to June 2026", "all"] != published
+        assert value[index_name, "Jevons", "basket", "without collector"] != published
 
 
 def test_base_week_averages_about_100_per_route(run_dir):

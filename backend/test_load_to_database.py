@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 import load_to_database
+from basket import BASKET_PATH
 from database import (
     Base, engine, SessionLocal, PipelineRun, FareObservation, PeriodIndex, SoldOutRate, IndexSeries, DataVersion,
 )
@@ -67,6 +68,7 @@ def test_outputs_are_stored(outputs):
         stamp = session.query(DataVersion).one()
         expected = hashlib.sha256(load_to_database.HERE.joinpath("fares_cleaned.csv").read_bytes()).hexdigest()
         assert stamp.fares_cleaned_sha256 == expected
+        assert stamp.basket_sha256 == hashlib.sha256(BASKET_PATH.read_bytes()).hexdigest()
         assert stamp.data_as_of == "2026-07-02"          # the last collection day
         assert stamp.method_version == "1.1"
         assert stamp.run_id == run.id
@@ -94,6 +96,19 @@ def test_only_the_latest_three_runs_are_kept(outputs):
         for model in RUN_TABLES:
             stored = {rid for (rid,) in session.query(model.run_id).distinct()}
             assert stored == set(runs), model.__tablename__
+    finally:
+        session.close()
+
+
+def test_a_database_made_before_the_basket_stamp_gains_the_column(outputs):
+    from sqlalchemy import text
+    Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE data_stamps DROP COLUMN basket_sha256"))
+    load_to_database.main()
+    session = SessionLocal()
+    try:
+        assert len(session.query(DataVersion).one().basket_sha256) == 64
     finally:
         session.close()
 

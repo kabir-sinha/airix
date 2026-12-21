@@ -34,6 +34,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from basket import check_routes_in_data, read_basket
+from calculate_dgca_weights import basket_weights
 from clean_data import BASE_DAYS, ITEM_KEY
 from index_math import (
     complete_periods, horizon_premium_pct, item_base_prices, item_relatives,
@@ -48,6 +49,9 @@ HEADLINE_HORIZON = "T+21"
 COMPOSITE, HEADLINE = "AIRIX", "AIRIX-21"
 ALL_INDIA = "All-India"
 DIRECT, SHORT_INDEX = "direct", "short index"
+COLLECTOR_CHANNEL = "collector"
+PRIOR_WINDOW = ("2025-07", "2026-06")  # the 12 months before the base week
+PRIOR_WEIGHTS = "DGCA, July 2025 to June 2026"
 SERIES_COLUMNS = ["index", "method", "freq", "period_start", "period_end", "series", "value"]
 
 
@@ -110,22 +114,39 @@ def index_series_rows(name, relatives, route_idx, route_ids, routes, weights, da
     return rows
 
 
-def sensitivity_rows(name, base, relatives, route_ids, routes, weights):
+def sensitivity_rows(name, base, relatives, route_ids, routes, weights, prior_weights=None):
     """
     Latest-day value of one index under each elementary formula with the
-    basket weights, and under Jevons with equal weights.
+    basket weights, and under Jevons with equal weights and with prior_weights
+    (DGCA traffic before the base week; None when the basket is not made of
+    DGCA city pairs).
     """
     rows = []
     for formula in ELEMENTARY_FORMULAS:
         values = route_index_by_formula(relatives, base, route_ids, len(routes), formula)[:, -1]
         by_route = {r: float(v) for r, v in zip(routes, values) if not np.isnan(v)}
-        rows.append({"index": name, "formula": formula, "weights": "basket",
+        rows.append({"index": name, "formula": formula, "weights": "basket", "channels": "all",
                      "value": weighted_airix(by_route, weights)})
     jevons = route_index(relatives, route_ids, len(routes))[:, -1]
     by_route = {r: float(v) for r, v in zip(routes, jevons) if not np.isnan(v)}
     equal = {r: 1 / len(weights) for r in weights}
-    rows.append({"index": name, "formula": "Jevons", "weights": "equal", "value": weighted_airix(by_route, equal)})
+    alternatives = [("equal", equal)] + ([(PRIOR_WEIGHTS, prior_weights)] if prior_weights else [])
+    for label, alternative in alternatives:
+        rows.append({"index": name, "formula": "Jevons", "weights": label, "channels": "all",
+                     "value": weighted_airix(by_route, alternative)})
     return rows
+
+
+def without_collector_row(name, items, fares, usable, route_ids, routes, weights):
+    """
+    Latest-day value of one index from the panel's items only: the same quote
+    statuses, with the imputation and the route indices computed again
+    without the collector's items.
+    """
+    panel = (items["channel"] != COLLECTOR_CHANNEL).to_numpy()
+    _, _, _, route_idx = index_from_panel(fares[panel], usable[panel], route_ids[panel], len(routes))
+    return {"index": name, "formula": "Jevons", "weights": "basket", "channels": "without collector",
+            "value": float(airix_series(route_idx[:, -1:], routes, weights)[0])}
 
 
 def lead_time_measures(latest):
@@ -225,11 +246,15 @@ def main():
     contrib.to_csv(HERE / "route_contributions.csv")
     periods.to_csv(HERE / "period_indices.csv", index=False)
     series.to_csv(HERE / "index_series.csv", index=False)
+    prior_weights = basket_weights(basket["route"], *PRIOR_WINDOW)
     sensitivity = {
         "date": dates[current],
         "rows": [{**row, "value": round(row["value"], 4)} for row in
-                 sensitivity_rows(HEADLINE, base_21, relatives_21, route_ids[headline], routes, weights)
-                 + sensitivity_rows(COMPOSITE, base, relatives, route_ids, routes, weights)],
+                 sensitivity_rows(HEADLINE, base_21, relatives_21, route_ids[headline], routes, weights, prior_weights)
+                 + [without_collector_row(HEADLINE, items[headline], fares[headline], usable[headline],
+                                          route_ids[headline], routes, weights)]
+                 + sensitivity_rows(COMPOSITE, base, relatives, route_ids, routes, weights, prior_weights)
+                 + [without_collector_row(COMPOSITE, items, fares, usable, route_ids, routes, weights)]],
     }
     with open(HERE / "sensitivity.json", "w") as f:
         json.dump(sensitivity, f, indent=2)

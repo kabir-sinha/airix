@@ -1,27 +1,27 @@
 # Runtime dependencies for the pipeline and the API (Python 3.13).
 # Tests: requirements-dev.txt. Scraper: ../scraper/requirements.txt.
-annotated-doc==0.0.5
-annotated-types==0.8.0
-anyio==4.14.2
-APScheduler==3.11.0
-click==8.5.0
+annotated-doc==0.0.7
+annotated-types==0.9.0
+anyio==4.16.0
+APScheduler==3.11.4
+click==8.5.1
 et_xmlfile==2.0.0
-fastapi==0.141.1
-greenlet==3.5.5
+fastapi==0.170.1
+greenlet==3.5.6
 h11==0.16.0
-idna==3.19
-numpy==2.5.2
+idna==3.22
+numpy==2.6.0
 openpyxl==3.1.5
 defusedxml==0.7.1  # openpyxl uses it to parse workbooks safely
-pandas==3.0.5
-pydantic==2.13.5
-pydantic_core==2.46.5
-python-dateutil==2.9.0.post0
+pandas==3.1.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-dateutil==4.0.0
 scipy==1.18.1
 six==1.17.0
-SQLAlchemy==2.0.52
-starlette==1.6.0
-typing-inspection==0.4.4
+SQLAlchemy==2.1.10
+starlette==1.11.2
+typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzlocal==5.4.5
-uvicorn==0.52.4
+uvicorn==0.58.0
